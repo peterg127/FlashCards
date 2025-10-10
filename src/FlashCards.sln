@@ -1,0 +1,37 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36518.9 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FlashCards.Api.DAL", "FlashCards.Api.DAL\FlashCards.Api.DAL.csproj", "{1CAC7AD9-EC0F-4EF8-8B68-AAF391388612}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Api", "Api", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FlashCards.Api.App", "FlashCards.Api.App\FlashCards.Api.App.csproj", "{1F804830-3E7A-400F-9735-12F4A9371908}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{1CAC7AD9-EC0F-4EF8-8B68-AAF391388612}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1CAC7AD9-EC0F-4EF8-8B68-AAF391388612}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1CAC7AD9-EC0F-4EF8-8B68-AAF391388612}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1CAC7AD9-EC0F-4EF8-8B68-AAF391388612}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1F804830-3E7A-400F-9735-12F4A9371908}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1F804830-3E7A-400F-9735-12F4A9371908}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1F804830-3E7A-400F-9735-12F4A9371908}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1F804830-3E7A-400F-9735-12F4A9371908}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{1CAC7AD9-EC0F-4EF8-8B68-AAF391388612} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{1F804830-3E7A-400F-9735-12F4A9371908} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {7CCBE68E-01B8-4A4B-A1D4-209F7512856B}
+	EndGlobalSection
+EndGlobal
