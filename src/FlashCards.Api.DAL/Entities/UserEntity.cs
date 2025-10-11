@@ -5,7 +5,8 @@ namespace FlashCards.Api.DAL.Entities;
 public record UserEntity : IEntity
 {
     public Guid Id { get; set; }
-    public required string Name { get; set; }
+    public required string GivenName { get; set; }
+    public required string Surname { get; set; }
     public string? PhotoUrl { get; set; } 
     public required string Role { get; set; }
     public required Guid AnswerResultId { get; set; }
