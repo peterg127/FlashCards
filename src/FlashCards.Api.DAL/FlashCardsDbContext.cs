@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FlashCards.Api.DAL;
 
-public class CookBookDbContext : DbContext
+public class FlashCardsDbContext : DbContext
 {
     public DbSet<CardCollectionEntity> CardCollection => Set<CardCollectionEntity>();
     public DbSet<CardEntity> Cards => Set<CardEntity>();
