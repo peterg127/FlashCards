@@ -3,7 +3,7 @@ using FlashCards.Common.Enums;
 
 namespace FlashCards.Api.DAL.Entities;
 
-public record Card : IEntity
+public record CardEntity : IEntity
 {
     public Guid Id { get; set; }
     public required CardQuestionType QuestionType { get; set; }
