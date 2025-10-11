@@ -1,8 +1,15 @@
 ﻿using FlashCards.Api.DAL.Entities.Interfaces;
+using FlashCards.Common.Enums;
 
 namespace FlashCards.Api.DAL.Entities;
 
 public record Card : IEntity
 {
     public Guid Id { get; set; }
+    public required CardQuestionType QuestionType { get; set; }
+    public string? QuestionText { get; set; }
+    public string? QuestionImageUrl { get; set; }
+    public required CardAnswerType AnswerType { get; set; }
+    public string? CorrectAnswerText { get; set; }
+    public string? Description { get; set; }
 }
