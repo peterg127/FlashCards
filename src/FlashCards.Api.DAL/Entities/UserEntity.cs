@@ -1,0 +1,13 @@
+﻿using FlashCards.Api.DAL.Entities.Interfaces;
+
+namespace FlashCards.Api.DAL.Entities;
+
+public record UserEntity : IEntity
+{
+    public Guid Id { get; set; }
+    public required string Name { get; set; }
+    public string? PhotoUrl { get; set; } 
+    public required string Role { get; set; }
+    public required Guid AnswerResultId { get; set; }
+    public CardResultEntity? AnswerResult { get; init; }
+}

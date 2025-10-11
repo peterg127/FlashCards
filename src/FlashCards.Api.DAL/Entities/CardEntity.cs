@@ -12,4 +12,6 @@ public record CardEntity : IEntity
     public required CardAnswerType AnswerType { get; set; }
     public string? CorrectAnswerText { get; set; }
     public string? Description { get; set; }
+    public required Guid CardResultId { get; set; }
+    public CardResultEntity? CardResult { get; init; }
 }
