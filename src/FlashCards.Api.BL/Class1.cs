@@ -1,4 +1,4 @@
-﻿namespace FlashCards.Api.DAL
+﻿namespace FlashCards.Api.BL
 {
     public class Class1
     {

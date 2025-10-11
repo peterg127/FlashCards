@@ -6,4 +6,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\FlashCards.Common.Objects\FlashCards.Common.Objects.csproj" />
+    <ProjectReference Include="..\FlashCards.Common\FlashCards.Common.csproj" />
+  </ItemGroup>
+
 </Project>
