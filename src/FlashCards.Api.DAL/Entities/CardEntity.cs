@@ -14,4 +14,6 @@ public record CardEntity : IEntity
     public string? Description { get; set; }
     public required Guid CardResultId { get; set; }
     public CardResultEntity? CardResult { get; init; }
+    public required Guid CardCollectionId { get; set; }
+    public CardCollectionEntity? CardCollection { get; init; }
 }

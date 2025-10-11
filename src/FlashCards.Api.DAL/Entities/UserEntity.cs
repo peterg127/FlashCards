@@ -10,4 +10,5 @@ public record UserEntity : IEntity
     public required string Role { get; set; }
     public required Guid AnswerResultId { get; set; }
     public CardResultEntity? AnswerResult { get; init; }
+    public ICollection<CardCollectionForUserEntity> CardCollections { get; init; } = [];
 }
