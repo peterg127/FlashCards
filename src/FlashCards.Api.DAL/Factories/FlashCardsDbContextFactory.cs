@@ -8,12 +8,18 @@ public class FlashCardsDbContextFactory : IDesignTimeDbContextFactory<FlashCards
 {
     public FlashCardsDbContext CreateDbContext(string[] args)
     {
+        // Point to your startup project's appsettings.json
+        var basePath = Path.Combine(Directory.GetCurrentDirectory(), "../FlashCards.Api.App");
         var configuration = new ConfigurationBuilder()
-            .AddUserSecrets<FlashCardsDbContext>(optional: true)
+            .SetBasePath(basePath)
+            .AddJsonFile("appsettings.json", optional: false)
             .Build();
 
+        var connectionString = configuration.GetConnectionString("DefaultConnection");
+
         var optionsBuilder = new DbContextOptionsBuilder<FlashCardsDbContext>();
-        optionsBuilder.UseSqlServer(configuration.GetConnectionString("DefaultConnection"));
-        return new FlashCardsDbContext();
+        optionsBuilder.UseSqlServer(connectionString);
+
+        return new FlashCardsDbContext(optionsBuilder.Options);
     }
 }
