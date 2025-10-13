@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace FlashCards.Api.DAL.Migrations
 {
     [DbContext(typeof(FlashCardsDbContext))]
-    [Migration("20251011224429_InitialMigration")]
+    [Migration("20251013214653_InitialMigration")]
     partial class InitialMigration
     {
         /// <inheritdoc />
@@ -30,6 +30,12 @@ namespace FlashCards.Api.DAL.Migrations
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CardsAvailableFrom")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("CardsAvailableUntil")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
@@ -79,9 +85,6 @@ namespace FlashCards.Api.DAL.Migrations
                     b.Property<Guid>("CardCollectionId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("CardResultId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<string>("CorrectAnswerText")
                         .HasColumnType("nvarchar(max)");
 
@@ -122,10 +125,16 @@ namespace FlashCards.Api.DAL.Migrations
                     b.Property<Guid>("UserId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid>("UserLessonResultId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("CardId")
-                        .IsUnique();
+                    b.HasIndex("CardId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("UserLessonResultId");
 
                     b.ToTable("CardResults");
                 });
@@ -134,9 +143,6 @@ namespace FlashCards.Api.DAL.Migrations
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("AnswerResultId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("GivenName")
@@ -157,6 +163,33 @@ namespace FlashCards.Api.DAL.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("FlashCards.Api.DAL.Entities.UserLessonResultEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CardCollectionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("TotalAnswersCorrect")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TotalCollectionsCompleted")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CardCollectionId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("UserLessonResults");
                 });
 
             modelBuilder.Entity("FlashCards.Api.DAL.Entities.CardCollectionForUserEntity", b =>
@@ -192,18 +225,45 @@ namespace FlashCards.Api.DAL.Migrations
             modelBuilder.Entity("FlashCards.Api.DAL.Entities.CardResultEntity", b =>
                 {
                     b.HasOne("FlashCards.Api.DAL.Entities.CardEntity", "Card")
-                        .WithOne("CardResult")
-                        .HasForeignKey("FlashCards.Api.DAL.Entities.CardResultEntity", "CardId")
+                        .WithMany("CardResults")
+                        .HasForeignKey("CardId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("FlashCards.Api.DAL.Entities.UserEntity", "User")
-                        .WithOne("AnswerResult")
-                        .HasForeignKey("FlashCards.Api.DAL.Entities.CardResultEntity", "CardId")
+                        .WithMany("CardResults")
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("FlashCards.Api.DAL.Entities.UserLessonResultEntity", "UserLessonResult")
+                        .WithMany("CardResults")
+                        .HasForeignKey("UserLessonResultId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.Navigation("Card");
+
+                    b.Navigation("User");
+
+                    b.Navigation("UserLessonResult");
+                });
+
+            modelBuilder.Entity("FlashCards.Api.DAL.Entities.UserLessonResultEntity", b =>
+                {
+                    b.HasOne("FlashCards.Api.DAL.Entities.CardCollectionEntity", "CardCollection")
+                        .WithMany("LessonResults")
+                        .HasForeignKey("CardCollectionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("FlashCards.Api.DAL.Entities.UserEntity", "User")
+                        .WithMany("LessonResults")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CardCollection");
 
                     b.Navigation("User");
                 });
@@ -212,19 +272,28 @@ namespace FlashCards.Api.DAL.Migrations
                 {
                     b.Navigation("Cards");
 
+                    b.Navigation("LessonResults");
+
                     b.Navigation("Users");
                 });
 
             modelBuilder.Entity("FlashCards.Api.DAL.Entities.CardEntity", b =>
                 {
-                    b.Navigation("CardResult");
+                    b.Navigation("CardResults");
                 });
 
             modelBuilder.Entity("FlashCards.Api.DAL.Entities.UserEntity", b =>
                 {
-                    b.Navigation("AnswerResult");
-
                     b.Navigation("CardCollections");
+
+                    b.Navigation("CardResults");
+
+                    b.Navigation("LessonResults");
+                });
+
+            modelBuilder.Entity("FlashCards.Api.DAL.Entities.UserLessonResultEntity", b =>
+                {
+                    b.Navigation("CardResults");
                 });
 #pragma warning restore 612, 618
         }
