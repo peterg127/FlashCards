@@ -1,9 +1,8 @@
-﻿using System.Numerics;
-using FlashCards.Api.DAL.Entities.Interfaces;
+﻿using FlashCards.Api.DAL.Entities.Interfaces;
 
 namespace FlashCards.Api.DAL.Entities;
 
-public record UserLessonResultsEntity : IEntity
+public record UserLessonResultEntity : IEntity
 {
     public Guid Id { get; set; }
     public required int TotalCollectionsCompleted { get; set; }

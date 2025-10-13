@@ -9,9 +9,11 @@ public partial class UserMapper : IEntityMapper<UserEntity>
 {
     [MapperIgnoreSource(nameof(UserEntity.Id))]
     [MapperIgnoreTarget(nameof(UserEntity.Id))]
-    [MapperIgnoreSource(nameof(UserEntity.AnswerResult))]
-    [MapperIgnoreTarget(nameof(UserEntity.AnswerResult))]
+    [MapperIgnoreSource(nameof(UserEntity.CardResults))]
+    [MapperIgnoreTarget(nameof(UserEntity.CardResults))]
     [MapperIgnoreSource(nameof(UserEntity.CardCollections))]
     [MapperIgnoreTarget(nameof(UserEntity.CardCollections))]
+    [MapperIgnoreSource(nameof(UserEntity.LessonResults))]
+    [MapperIgnoreTarget(nameof(UserEntity.LessonResults))]
     public partial void MapToExistingEntity(UserEntity source, UserEntity target);
 }

@@ -10,7 +10,7 @@ public record CardResultEntity : IEntity
     public required Guid UserId { get; set; }
     public UserEntity? User { get; init; }
     public required Guid UserLessonResultId { get; set; }
-    public UserLessonResultsEntity? UserLessonResult { get; init; }
+    public UserLessonResultEntity? UserLessonResult { get; init; }
     public bool IsCorrect { get; set; }
     public DateTime AnsweredAt { get; set; }
 

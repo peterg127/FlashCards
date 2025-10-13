@@ -11,5 +11,5 @@ public record UserEntity : IEntity
     public required string Role { get; set; }
     public ICollection<CardResultEntity> CardResults { get; init; } = [];
     public ICollection<CardCollectionForUserEntity> CardCollections { get; init; } = [];
-    public ICollection<UserLessonResultsEntity> LessonResults { get; init; } = [];
+    public ICollection<UserLessonResultEntity> LessonResults { get; init; } = [];
 }

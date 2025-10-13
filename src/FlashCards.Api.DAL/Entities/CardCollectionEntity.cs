@@ -11,5 +11,5 @@ public record CardCollectionEntity : IEntity
     public  string? Description { get; set; }
     public ICollection<CardEntity> Cards { get; init; } = [];
     public ICollection<CardCollectionForUserEntity> Users { get; init; } = [];
-    public ICollection<UserLessonResultsEntity> LessonResults { get; init; } = [];
+    public ICollection<UserLessonResultEntity> LessonResults { get; init; } = [];
 }
