@@ -15,20 +15,6 @@ public class FlashCardsDbContext : DbContext
         : base(options)
     {
     }
-
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
-    {
-        base.OnModelCreating(modelBuilder);
-
-        modelBuilder.Entity<CardEntity>()
-            .HasOne(c => c.CardResult)                
-            .WithOne(cr => cr.Card)                   
-            .HasForeignKey<CardResultEntity>(cr => cr.CardId);
-        modelBuilder.Entity<UserEntity>()
-            .HasOne(c => c.AnswerResult)                
-            .WithOne(cr => cr.User)                   
-            .HasForeignKey<CardResultEntity>(cr => cr.CardId);
-    }
 }
 
  
