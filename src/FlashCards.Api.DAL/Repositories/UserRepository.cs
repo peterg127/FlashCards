@@ -50,13 +50,13 @@ public class UserRepository(FlashCardsDbContext dbContext, IEntityMapper<UserEnt
     private IQueryable<UserEntity> BuildUserQuery(UserFilter filter, bool tracking)
     {
         var query = Query(tracking);
-        if (filter.WithAnswerResult)
+        if (filter.WithCardResults)
         {
-            query = query.Include(u => u.AnswerResult);
+            query = query.Include(u => u.CardResults);
         }
         if (filter.WithCardCollections)
         {
-            query = query.Include(u => u.CardCollections);
+            query = query.Include(u => u.CardCollections).ThenInclude(u => u.CardCollection);
         }
         return query;
     }
