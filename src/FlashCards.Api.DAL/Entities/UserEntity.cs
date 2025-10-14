@@ -10,6 +10,6 @@ public record UserEntity : IEntity
     public string? PhotoUrl { get; set; } 
     public required string Role { get; set; }
     public ICollection<CardResultEntity> CardResults { get; init; } = [];
-    public ICollection<CardCollectionForUserEntity> CardCollections { get; init; } = [];
-    public ICollection<UserLessonResultEntity> LessonResults { get; init; } = [];
+    public ICollection<LectureEntity> CardCollections { get; init; } = [];
+    public ICollection<CardCollectionEntity> CreatedCollections { get; init; } = [];
 }

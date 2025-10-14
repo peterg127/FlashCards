@@ -46,7 +46,7 @@ namespace FlashCards.Api.DAL.Migrations
                     b.ToTable("CardCollection");
                 });
 
-            modelBuilder.Entity("FlashCards.Api.DAL.Entities.CardCollectionForUserEntity", b =>
+            modelBuilder.Entity("FlashCards.Api.DAL.Entities.LectureEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -189,7 +189,7 @@ namespace FlashCards.Api.DAL.Migrations
                     b.ToTable("UserLessonResults");
                 });
 
-            modelBuilder.Entity("FlashCards.Api.DAL.Entities.CardCollectionForUserEntity", b =>
+            modelBuilder.Entity("FlashCards.Api.DAL.Entities.LectureEntity", b =>
                 {
                     b.HasOne("FlashCards.Api.DAL.Entities.CardCollectionEntity", "CardCollection")
                         .WithMany("Users")

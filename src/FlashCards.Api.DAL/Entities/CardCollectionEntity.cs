@@ -9,7 +9,8 @@ public record CardCollectionEntity : IEntity
     public required DateTime CardsAvailableFrom { get; set; }
     public required DateTime CardsAvailableUntil { get; set; }
     public  string? Description { get; set; }
+    public required Guid CreatorId { get; set; }
+    public UserEntity? Creator { get; set; }
     public ICollection<CardEntity> Cards { get; init; } = [];
-    public ICollection<CardCollectionForUserEntity> Users { get; init; } = [];
-    public ICollection<UserLessonResultEntity> LessonResults { get; init; } = [];
+    public ICollection<LectureEntity> Users { get; init; } = [];
 }
