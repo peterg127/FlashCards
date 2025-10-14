@@ -10,4 +10,6 @@ public sealed class CardFilter : IFilterObject
     public int PageSize { get; set; } = 10;
     public bool Ascending { get; set; } = true;
     public bool SortByCardQuestionType { get; set; } = false;
+    public bool FilterByQuestionType { get; set; } = false;
+    public bool FilterByAnswerType { get; set; } = false;
 }

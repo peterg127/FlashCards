@@ -14,6 +14,7 @@ public class UserRepository(FlashCardsDbContext dbContext, IEntityMapper<UserEnt
         var query = BuildUserQuery(filter, tracking);
 
         // filtering
+        query = query.ApplyRoleEquals(filter);
 
         // sorting
         var sortFields = new List<string>();
@@ -57,6 +58,10 @@ public class UserRepository(FlashCardsDbContext dbContext, IEntityMapper<UserEnt
         if (filter.WithCardCollections)
         {
             query = query.Include(u => u.CardCollections).ThenInclude(u => u.CardCollection);
+        }
+        if (filter.WithLessonResults)
+        {
+            query = query.Include(u => u.LessonResults);
         }
         return query;
     }
