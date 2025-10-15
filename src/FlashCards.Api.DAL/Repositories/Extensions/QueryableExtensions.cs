@@ -2,7 +2,7 @@
 using FlashCards.Common.Objects.FilterObjects;
 using FlashCards.Common.Objects.FilterObjects.Interfaces;
 
-namespace FlashCards.Api.DAL.Repositories;
+namespace FlashCards.Api.DAL.Repositories.Extensions;
 
 public static class QueryableExtensions
 {

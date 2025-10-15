@@ -1,5 +1,6 @@
 ﻿using FlashCards.Api.DAL.Entities;
 using FlashCards.Api.DAL.Mappers.Interfaces;
+using FlashCards.Api.DAL.Repositories.Extensions;
 using FlashCards.Common.Objects.FilterObjects;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Dynamic.Core;
@@ -9,6 +10,8 @@ namespace FlashCards.Api.DAL.Repositories;
 public class UserRepository(FlashCardsDbContext dbContext, IEntityMapper<UserEntity> entityMapper) 
     : RepositoryBase<UserEntity>(dbContext, entityMapper)
 {
+
+
     public IQueryable<UserEntity> GetUsersFilteredQuery(UserFilter filter, bool tracking = false)
     {
         var query = BuildUserQuery(filter, tracking);
@@ -18,14 +21,12 @@ public class UserRepository(FlashCardsDbContext dbContext, IEntityMapper<UserEnt
 
         // sorting
         var sortFields = new List<string>();
-
-        if (filter.SortByGivenName)
+        
+        if (filter.SortFields != null)
         {
-            sortFields.Add(nameof(UserEntity.GivenName));
-        }
-        if (filter.SortBySurname)
-        {
-            sortFields.Add(nameof(UserEntity.Surname));
+            sortFields.AddRange(from field in filter.SortFields 
+                where SortingMappings.ContainsKey(field) 
+                select SortingMappings[field]);
         }
 
         if (sortFields.Count == 0)
@@ -51,18 +52,22 @@ public class UserRepository(FlashCardsDbContext dbContext, IEntityMapper<UserEnt
     private IQueryable<UserEntity> BuildUserQuery(UserFilter filter, bool tracking)
     {
         var query = Query(tracking);
-        if (filter.WithCardResults)
+
+        if (filter.WithAttendedLectures)
         {
-            query = query.Include(u => u.CardResults);
+            query = query.Include(u => u.AttendedLectures).ThenInclude(u => u.CardCollection);
         }
-        if (filter.WithCardCollections)
+        if (filter.WithCreatedCollections)
         {
-            query = query.Include(u => u.CardCollections).ThenInclude(u => u.CardCollection);
-        }
-        if (filter.WithLessonResults)
-        {
-            query = query.Include(u => u.LessonResults);
+            query = query.Include(u => u.CreatedCollections);
         }
         return query;
     }
+
+    private static readonly Dictionary<string, string> SortingMappings = new(StringComparer.OrdinalIgnoreCase)
+    {
+        { "givenName", nameof(UserEntity.GivenName) },
+        { "surname", nameof(UserEntity.Surname) },
+        { "role", nameof(UserEntity.Role) },
+    };
 }
