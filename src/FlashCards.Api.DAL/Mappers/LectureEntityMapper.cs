@@ -5,7 +5,7 @@ using Riok.Mapperly.Abstractions;
 namespace FlashCards.Api.DAL.Mappers;
 
 [Mapper]
-public partial class CardCollectionForUserEntityMapper : IEntityMapper<LectureEntity>
+public partial class LectureEntityMapper : IEntityMapper<LectureEntity>
 {
     [MapperIgnoreTarget(nameof(LectureEntity.Id))]
     [MapperIgnoreSource(nameof(LectureEntity.Id))]
@@ -13,5 +13,7 @@ public partial class CardCollectionForUserEntityMapper : IEntityMapper<LectureEn
     [MapperIgnoreSource(nameof(LectureEntity.CardCollection))]
     [MapperIgnoreTarget(nameof(LectureEntity.User))]
     [MapperIgnoreSource(nameof(LectureEntity.User))]
+    [MapperIgnoreTarget(nameof(LectureEntity.CardResults))]
+    [MapperIgnoreSource(nameof(LectureEntity.CardResults))]
     public partial void MapToExistingEntity(LectureEntity source, LectureEntity target);
 }

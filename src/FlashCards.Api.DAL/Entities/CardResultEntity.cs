@@ -13,7 +13,4 @@ public record CardResultEntity : IEntity
     public DateTime AnsweredAt { get; set; }
     public required Guid LectureId { get; set; }
     public LectureEntity? Lecture { get; init; }
-
-
-
 }
