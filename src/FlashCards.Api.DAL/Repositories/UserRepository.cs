@@ -44,7 +44,7 @@ public class UserRepository(FlashCardsDbContext dbContext, IEntityMapper<UserEnt
         }
 
         // pagination
-        query.ApplyPagination(filter);
+        query = query.ApplyPagination(filter);
 
         return query;
     }
