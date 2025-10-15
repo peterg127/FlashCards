@@ -9,7 +9,6 @@ public record CardResultEntity : IEntity
     public CardEntity? Card { get; init; }
     public required Guid UserId { get; set; }
     public UserEntity? User { get; init; }
-    public required Guid UserLessonResultId { get; set; }
     public DateTime AnsweredAt { get; set; }
     public required Guid LectureId { get; set; }
     public LectureEntity? Lecture { get; init; }
