@@ -12,5 +12,5 @@ public record CardCollectionEntity : IEntity
     public required Guid CreatorId { get; set; }
     public UserEntity? Creator { get; set; }
     public ICollection<CardEntity> Cards { get; init; } = [];
-    public ICollection<LectureEntity> Users { get; init; } = [];
+    public ICollection<LectureEntity> Lectures { get; init; } = [];
 }

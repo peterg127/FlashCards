@@ -11,8 +11,8 @@ public partial class CardCollectionEntityMapper : IEntityMapper<CardCollectionEn
     [MapperIgnoreSource(nameof(CardCollectionEntity.Id))]
     [MapperIgnoreTarget(nameof(CardCollectionEntity.Cards))]
     [MapperIgnoreSource(nameof(CardCollectionEntity.Cards))]
-    [MapperIgnoreTarget(nameof(CardCollectionEntity.Users))]
-    [MapperIgnoreSource(nameof(CardCollectionEntity.Users))]
+    [MapperIgnoreTarget(nameof(CardCollectionEntity.Lectures))]
+    [MapperIgnoreSource(nameof(CardCollectionEntity.Lectures))]
     [MapperIgnoreTarget(nameof(CardCollectionEntity.Creator))]
     [MapperIgnoreSource(nameof(CardCollectionEntity.Creator))]
     public partial void MapToExistingEntity(CardCollectionEntity source, CardCollectionEntity target);
