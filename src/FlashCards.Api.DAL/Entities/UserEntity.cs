@@ -9,7 +9,6 @@ public record UserEntity : IEntity
     public required string Surname { get; set; }
     public string? PhotoUrl { get; set; } 
     public required string Role { get; set; }
-    public ICollection<CardResultEntity> CardResults { get; init; } = [];
-    public ICollection<LectureEntity> CardCollections { get; init; } = [];
+    public ICollection<LectureEntity> AttendedLectures { get; init; } = [];
     public ICollection<CardCollectionEntity> CreatedCollections { get; init; } = [];
 }
