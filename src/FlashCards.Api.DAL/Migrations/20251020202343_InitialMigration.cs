@@ -12,21 +12,6 @@ namespace FlashCards.Api.DAL.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "CardCollection",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Title = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    CardsAvailableFrom = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    CardsAvailableUntil = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    Description = table.Column<string>(type: "nvarchar(max)", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_CardCollection", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "Users",
                 columns: table => new
                 {
@@ -39,6 +24,28 @@ namespace FlashCards.Api.DAL.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Users", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "CardCollection",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Title = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CardsStartTime = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CardsEndTime = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    CreatorId = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_CardCollection", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_CardCollection_Users_CreatorId",
+                        column: x => x.CreatorId,
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -66,7 +73,7 @@ namespace FlashCards.Api.DAL.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "CardCollectionForUsers",
+                name: "Lectures",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
@@ -76,46 +83,19 @@ namespace FlashCards.Api.DAL.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_CardCollectionForUsers", x => x.Id);
+                    table.PrimaryKey("PK_Lectures", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_CardCollectionForUsers_CardCollection_CardCollectionId",
+                        name: "FK_Lectures_CardCollection_CardCollectionId",
                         column: x => x.CardCollectionId,
                         principalTable: "CardCollection",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_CardCollectionForUsers_Users_UserId",
+                        name: "FK_Lectures_Users_UserId",
                         column: x => x.UserId,
                         principalTable: "Users",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "UserLessonResults",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    TotalCollectionsCompleted = table.Column<int>(type: "int", nullable: false),
-                    TotalAnswersCorrect = table.Column<int>(type: "int", nullable: false),
-                    UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    CardCollectionId = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_UserLessonResults", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_UserLessonResults_CardCollection_CardCollectionId",
-                        column: x => x.CardCollectionId,
-                        principalTable: "CardCollection",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_UserLessonResults_Users_UserId",
-                        column: x => x.UserId,
-                        principalTable: "Users",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -125,9 +105,8 @@ namespace FlashCards.Api.DAL.Migrations
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     CardId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    UserLessonResultId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    IsCorrect = table.Column<bool>(type: "bit", nullable: false),
-                    AnsweredAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                    AnsweredAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    LectureId = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -139,9 +118,9 @@ namespace FlashCards.Api.DAL.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_CardResults_UserLessonResults_UserLessonResultId",
-                        column: x => x.UserLessonResultId,
-                        principalTable: "UserLessonResults",
+                        name: "FK_CardResults_Lectures_LectureId",
+                        column: x => x.LectureId,
+                        principalTable: "Lectures",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
@@ -149,18 +128,13 @@ namespace FlashCards.Api.DAL.Migrations
                         column: x => x.UserId,
                         principalTable: "Users",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_CardCollectionForUsers_CardCollectionId",
-                table: "CardCollectionForUsers",
-                column: "CardCollectionId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_CardCollectionForUsers_UserId",
-                table: "CardCollectionForUsers",
-                column: "UserId");
+                name: "IX_CardCollection_CreatorId",
+                table: "CardCollection",
+                column: "CreatorId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_CardResults_CardId",
@@ -168,14 +142,14 @@ namespace FlashCards.Api.DAL.Migrations
                 column: "CardId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_CardResults_LectureId",
+                table: "CardResults",
+                column: "LectureId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_CardResults_UserId",
                 table: "CardResults",
                 column: "UserId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_CardResults_UserLessonResultId",
-                table: "CardResults",
-                column: "UserLessonResultId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Cards_CardCollectionId",
@@ -183,13 +157,13 @@ namespace FlashCards.Api.DAL.Migrations
                 column: "CardCollectionId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_UserLessonResults_CardCollectionId",
-                table: "UserLessonResults",
+                name: "IX_Lectures_CardCollectionId",
+                table: "Lectures",
                 column: "CardCollectionId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_UserLessonResults_UserId",
-                table: "UserLessonResults",
+                name: "IX_Lectures_UserId",
+                table: "Lectures",
                 column: "UserId");
         }
 
@@ -197,16 +171,13 @@ namespace FlashCards.Api.DAL.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "CardCollectionForUsers");
-
-            migrationBuilder.DropTable(
                 name: "CardResults");
 
             migrationBuilder.DropTable(
                 name: "Cards");
 
             migrationBuilder.DropTable(
-                name: "UserLessonResults");
+                name: "Lectures");
 
             migrationBuilder.DropTable(
                 name: "CardCollection");
