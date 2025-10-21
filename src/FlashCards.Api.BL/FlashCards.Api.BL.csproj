@@ -6,4 +6,13 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Riok.Mapperly" Version="4.2.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FlashCards.Api.DAL\FlashCards.Api.DAL.csproj" />
+    <ProjectReference Include="..\FlashCards.Common\FlashCards.Common.csproj" />
+  </ItemGroup>
+
 </Project>

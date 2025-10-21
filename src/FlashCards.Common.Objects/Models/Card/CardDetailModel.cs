@@ -4,7 +4,7 @@ using FlashCards.Common.Objects.Models.CardResult;
 
 namespace FlashCards.Common.Objects.Models;
 
-public record CardListModel : IWithId
+public record CardDetailModel : IWithId
 {
     public Guid Id { get; set; }
     public required CardQuestionType QuestionType { get; set; }
