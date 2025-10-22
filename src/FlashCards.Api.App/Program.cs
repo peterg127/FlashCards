@@ -4,7 +4,9 @@ using FlashCards.Api.DAL;
 using FlashCards.Api.DAL.Entities;
 using FlashCards.Api.DAL.Mappers.Interfaces;
 using FlashCards.Api.DAL.Repositories;
+using FlashCards.Common.Objects.FilterObjects;
 using FlashCards.Common.Objects.Models.Card;
+using FlashCards.Common.Objects.Models.CardCollection;
 using FlashCards.Common.Objects.Models.User;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -16,14 +18,18 @@ builder.Services.AddDbContext<FlashCardsDbContext>(options =>
 
 builder.Services.AddSingleton<CardMapper>();
 builder.Services.AddSingleton<UserMapper>();
+builder.Services.AddSingleton<CardCollectionMapper>();
 
 // Treba zrobit installer na DAL A BL a dat tam vsetok tento bordel
 builder.Services.AddScoped<CardRepository>();
 builder.Services.AddScoped<UserRepository>();
+builder.Services.AddScoped<CardCollectionRepository>();
 builder.Services.AddScoped<IEntityMapper<CardEntity>, FlashCards.Api.DAL.Mappers.CardEntityMapper>();
 builder.Services.AddScoped<IEntityMapper<UserEntity>, FlashCards.Api.DAL.Mappers.UserEntityMapper>();
+builder.Services.AddScoped<IEntityMapper<CardCollectionEntity>, FlashCards.Api.DAL.Mappers.CardCollectionEntityMapper>();
 builder.Services.AddScoped<ICardFacade, CardFacade>();
 builder.Services.AddScoped<IUserFacade, UserFacade>();
+builder.Services.AddScoped<ICardCollectionFacade, CardCollectionFacade>();
 
 // TOtotk tiez nejako inak podla cookbooku zatial aby slo
 builder.Services.AddEndpointsApiExplorer();
@@ -159,5 +165,77 @@ users.MapDelete("/{id:guid}", async ([FromServices] IUserFacade userFacade, Guid
     })
     .WithName("DeleteUser")
     .WithOpenApi();
+
+
+
+var cardCollections = app.MapGroup("/api/cardcollections");
+
+// GET ALL with filter
+cardCollections.MapGet("/", async (
+        [FromServices] ICardCollectionFacade facade,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 10,
+        [FromQuery] bool ascending = true,
+        [FromQuery] string[]? sortFields = null,
+        [FromQuery] bool filterAvailableCollections = false,
+        [FromQuery] DateTime? cardsStartTime = null,
+        [FromQuery] DateTime? cardsEndTime = null
+    ) =>
+{
+    var filter = new CardCollectionFilter
+    {
+        Page = page,
+        PageSize = pageSize,
+        Ascending = ascending,
+        SortFields = sortFields?.ToList(),
+        FilterAvailableCollections = filterAvailableCollections,
+        CardsStartTime = cardsStartTime,
+        CardsEndTime = cardsEndTime
+    };
+
+    var result = await facade.GetAllAsync(filter);
+    return Results.Ok(result);
+})
+.WithName("GetAllCardCollections")
+.WithOpenApi();
+
+// GET BY ID
+cardCollections.MapGet("/{id:guid}", async ([FromServices] ICardCollectionFacade facade, Guid id) =>
+{
+    var result = await facade.GetByIdAsync(id);
+    return result != null ? Results.Ok(result) : Results.NotFound();
+})
+.WithName("GetCardCollectionById")
+.WithOpenApi();
+
+// POST
+cardCollections.MapPost("/", async ([FromServices] ICardCollectionFacade facade, CardCollectionCreateModel model) =>
+{
+    var result = await facade.CreateAsync(model);
+    return Results.Created($"/api/cardcollections/{result.Id}", result);
+})
+.WithName("CreateCardCollection")
+.WithOpenApi();
+
+// PUT
+cardCollections.MapPut("/{id:guid}", async ([FromServices] ICardCollectionFacade facade, Guid id, CardCollectionUpdateModel model) =>
+{
+    if (id != model.Id)
+        return Results.BadRequest("ID in URL does not match model ID.");
+
+    var result = await facade.UpdateAsync(model);
+    return result != null ? Results.Ok(result) : Results.NotFound();
+})
+.WithName("UpdateCardCollection")
+.WithOpenApi();
+
+// DELETE
+cardCollections.MapDelete("/{id:guid}", async ([FromServices] ICardCollectionFacade facade, Guid id) =>
+{
+    var success = await facade.DeleteAsync(id);
+    return success ? Results.NoContent() : Results.NotFound();
+})
+.WithName("DeleteCardCollection")
+.WithOpenApi();
 
 app.Run();
