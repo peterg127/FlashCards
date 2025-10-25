@@ -2,8 +2,10 @@ using FlashCards.Api.BL.Facades;
 using FlashCards.Api.BL.Mappers;
 using FlashCards.Api.DAL;
 using FlashCards.Api.DAL.Entities;
+using FlashCards.Api.DAL.Installers;
 using FlashCards.Api.DAL.Mappers.Interfaces;
 using FlashCards.Api.DAL.Repositories;
+using FlashCards.Api.DAL.Extensions;
 using FlashCards.Common.Objects.FilterObjects;
 using FlashCards.Common.Objects.Models.Card;
 using FlashCards.Common.Objects.Models.CardCollection;
@@ -12,21 +14,19 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+ConfigureDependencies(builder.Services, builder.Configuration);
 
-builder.Services.AddDbContext<FlashCardsDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+void ConfigureDependencies(IServiceCollection serviceCollection, IConfiguration configuration)
+{
+    var connectionString = configuration.GetConnectionString("DefaultConnection")
+                           ?? throw new ArgumentException("The connection string is missing");
+    serviceCollection.AddInstaller<ApiDALInstaller>(connectionString);
+}
+
 
 builder.Services.AddSingleton<CardMapper>();
 builder.Services.AddSingleton<UserMapper>();
 builder.Services.AddSingleton<CardCollectionMapper>();
-
-// Treba zrobit installer na DAL A BL a dat tam vsetok tento bordel
-builder.Services.AddScoped<CardRepository>();
-builder.Services.AddScoped<UserRepository>();
-builder.Services.AddScoped<CardCollectionRepository>();
-builder.Services.AddScoped<IEntityMapper<CardEntity>, FlashCards.Api.DAL.Mappers.CardEntityMapper>();
-builder.Services.AddScoped<IEntityMapper<UserEntity>, FlashCards.Api.DAL.Mappers.UserEntityMapper>();
-builder.Services.AddScoped<IEntityMapper<CardCollectionEntity>, FlashCards.Api.DAL.Mappers.CardCollectionEntityMapper>();
 builder.Services.AddScoped<ICardFacade, CardFacade>();
 builder.Services.AddScoped<IUserFacade, UserFacade>();
 builder.Services.AddScoped<ICardCollectionFacade, CardCollectionFacade>();
