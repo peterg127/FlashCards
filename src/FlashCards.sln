@@ -21,6 +21,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FlashCards.Common.Objects",
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FlashCards.Api.BL", "FlashCards.Api.BL\FlashCards.Api.BL.csproj", "{FA019D43-60F7-4FDC-B9FD-1C38B84CA720}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FlashCards.Api.DAL.Tests", "FlashCards.Api.DAL.Tests\FlashCards.Api.DAL.Tests.csproj", "{1CF3A21D-1B9F-4D33-AA17-33E83F58DBBA}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -47,6 +49,10 @@ Global
 		{FA019D43-60F7-4FDC-B9FD-1C38B84CA720}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{FA019D43-60F7-4FDC-B9FD-1C38B84CA720}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{FA019D43-60F7-4FDC-B9FD-1C38B84CA720}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1CF3A21D-1B9F-4D33-AA17-33E83F58DBBA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1CF3A21D-1B9F-4D33-AA17-33E83F58DBBA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1CF3A21D-1B9F-4D33-AA17-33E83F58DBBA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1CF3A21D-1B9F-4D33-AA17-33E83F58DBBA}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -60,6 +66,7 @@ Global
 		{75E5EBDD-5617-4F61-99CC-6D3F1F59C550} = {C2C06F30-CB2B-46A4-BBA6-8BE8929E6A61}
 		{6F85BD29-57BC-4479-8666-29392EB2CD62} = {C2C06F30-CB2B-46A4-BBA6-8BE8929E6A61}
 		{FA019D43-60F7-4FDC-B9FD-1C38B84CA720} = {D44E6933-64CE-4072-93E1-36694CFEAB78}
+		{1CF3A21D-1B9F-4D33-AA17-33E83F58DBBA} = {5976BD8D-BB0C-4945-9D86-E9802C6C4577}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {7CCBE68E-01B8-4A4B-A1D4-209F7512856B}
