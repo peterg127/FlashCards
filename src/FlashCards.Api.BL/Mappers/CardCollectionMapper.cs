@@ -1,31 +1,67 @@
 ﻿using FlashCards.Api.DAL.Entities;
 using FlashCards.Common.Objects.Models.CardCollection;
+using FlashCards.Common.Objects.Models.User;
 using Riok.Mapperly.Abstractions;
 
 namespace FlashCards.Api.BL.Mappers;
 
 [Mapper]
-public partial class CardCollectionMapper
+public static partial class CardCollectionMapper
 {
-    [MapperIgnoreSource(nameof(CardCollectionEntity.Description))]
+    // Get list
+    public static IQueryable<CardCollectionListModel> ProjectToListModel(
+        this IQueryable<CardCollectionEntity> query, Guid currentUserId)
+    {
+        return query.Select(c => new CardCollectionListModel
+        {
+            Id = c.Id,
+            Title = c.Title,
+            CardsStartTime = c.CardsStartTime,
+            CardsEndTime = c.CardsEndTime,
+            CreatorId = c.CreatorId,
+            Creator = c.Creator != null ? MapToCreatorModel(c.Creator) : null,
+            IsCompleted = c.Lectures.Any(l => l.UserId == currentUserId && l.IsCompleted)
+        });
+    }
+
+    [MapperIgnoreSource(nameof(UserEntity.Role))]
+    [MapperIgnoreSource(nameof(UserEntity.AttendedLectures))]
+    [MapperIgnoreSource(nameof(UserEntity.CreatedCollections))]
+    [MapperIgnoreSource(nameof(UserEntity.CardResults))]
+    private static partial CreatorModel MapToCreatorModel(UserEntity entity);
+
+    // Get detail
+
+    [MapperIgnoreSource(nameof(CardCollectionEntity.Creator))]
+    [MapperIgnoreTarget(nameof(CardCollectionDetailModel.Creator))]
     [MapperIgnoreSource(nameof(CardCollectionEntity.Cards))]
+    [MapperIgnoreTarget(nameof(CardCollectionDetailModel.Cards))]
     [MapperIgnoreSource(nameof(CardCollectionEntity.Lectures))]
-    public partial CardCollectionListModel ToListModel(CardCollectionEntity entity);
+    internal static partial CardCollectionDetailModel MapToDetailModelInternal(this CardCollectionEntity entity);
 
-    
-    public partial List<CardCollectionListModel> ToListModels(IEnumerable<CardCollectionEntity> entities);
+    public static CardCollectionDetailModel MapToDetailModel(this CardCollectionEntity entity)
+    {
+        var model = entity.MapToDetailModelInternal();
+        
+        model.Creator = entity.Creator is null ? null : MapToCreatorModel(entity.Creator);
+        model.Cards = entity.Cards
+            .AsQueryable()
+            .ProjectToListModel()
+            .ToList();
 
-    public partial CardCollectionDetailModel ToDetailModel(CardCollectionEntity entity);
+        return model;
+    }
 
-
+    // POST create
     [MapperIgnoreTarget(nameof(CardCollectionEntity.Id))]
     [MapperIgnoreTarget(nameof(CardCollectionEntity.Creator))]
     [MapperIgnoreTarget(nameof(CardCollectionEntity.Cards))]
     [MapperIgnoreTarget(nameof(CardCollectionEntity.Lectures))]
-    public partial CardCollectionEntity ToEntity(CardCollectionCreateModel model);
+    public static partial CardCollectionEntity MapToItemEntity(this CardCollectionCreateModel model);
 
+    // PUT update
     [MapperIgnoreTarget(nameof(CardCollectionEntity.Creator))]
     [MapperIgnoreTarget(nameof(CardCollectionEntity.Cards))]
     [MapperIgnoreTarget(nameof(CardCollectionEntity.Lectures))]
-    public partial void UpdateEntity(CardCollectionUpdateModel model, CardCollectionEntity entity);
+    public static partial CardCollectionEntity MapToItemEntity(this CardCollectionUpdateModel model);
 }

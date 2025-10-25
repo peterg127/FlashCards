@@ -5,28 +5,46 @@ using Riok.Mapperly.Abstractions;
 namespace FlashCards.Api.BL.Mappers;
 
 [Mapper]
-public partial class UserMapper
+public static partial class UserMapper
 {
+    // Get list
+    public static partial IQueryable<UserListModel> ProjectToListModel(this IQueryable<UserEntity> query);
 
-    [MapperIgnoreSource(nameof(UserEntity.CreatedCollections))]
     [MapperIgnoreSource(nameof(UserEntity.AttendedLectures))]
+    [MapperIgnoreSource(nameof(UserEntity.CreatedCollections))]
     [MapperIgnoreSource(nameof(UserEntity.CardResults))]
-    public partial UserListModel ToListModel(UserEntity entity);
-    public partial List<UserListModel> ToListModels(IEnumerable<UserEntity> entities);
+    private static partial UserListModel Map(UserEntity entity);
 
-    public partial UserDetailModel ToDetailModel(UserEntity entity);
+    // Get detail
 
+    [MapperIgnoreSource(nameof(UserEntity.AttendedLectures))]
+    [MapperIgnoreSource(nameof(UserEntity.CreatedCollections))]
+    [MapperIgnoreTarget(nameof(UserDetailModel.CreatedCollections))]
+    [MapperIgnoreSource(nameof(UserEntity.CardResults))]
+    internal static partial UserDetailModel MapToDetailModelInternal(this UserEntity entity);
 
+    public static UserDetailModel MapToDetailModel(this UserEntity entity, Guid currentUserId)
+    {
+        var model = entity.MapToDetailModelInternal();
+        
+        model.CreatedCollections = entity.CreatedCollections
+            .AsQueryable()
+            .ProjectToListModel(currentUserId)
+            .ToList();
+
+        return model;
+    }
+
+    // POST create
     [MapperIgnoreTarget(nameof(UserEntity.Id))]
-    [MapperIgnoreTarget(nameof(UserEntity.CreatedCollections))]
     [MapperIgnoreTarget(nameof(UserEntity.AttendedLectures))]
-    [MapperIgnoreTarget(nameof(UserEntity.CardResults))]
-    public partial UserEntity ToEntity(UserCreateModel model);
-
-
     [MapperIgnoreTarget(nameof(UserEntity.CreatedCollections))]
-    [MapperIgnoreTarget(nameof(UserEntity.AttendedLectures))]
     [MapperIgnoreTarget(nameof(UserEntity.CardResults))]
-    public partial void UpdateEntity(UserUpdateModel model, UserEntity entity);
+    public static partial UserEntity MapToItemEntity(this UserCreateModel model);
 
+    // PUT update
+    [MapperIgnoreTarget(nameof(UserEntity.AttendedLectures))]
+    [MapperIgnoreTarget(nameof(UserEntity.CreatedCollections))]
+    [MapperIgnoreTarget(nameof(UserEntity.CardResults))]
+    public static partial UserEntity MapToItemEntity(this UserListModel model);
 }

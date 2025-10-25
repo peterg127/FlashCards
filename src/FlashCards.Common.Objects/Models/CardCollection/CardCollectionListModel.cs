@@ -9,5 +9,6 @@ public record CardCollectionListModel : IWithId
     public required DateTime CardsStartTime { get; set; }
     public required DateTime CardsEndTime { get; set; }
     public required Guid CreatorId { get; set; }
-    public UserListModel? Creator { get; set; }
+    public CreatorModel? Creator { get; set; }
+    public bool IsCompleted { get; set; }
 }

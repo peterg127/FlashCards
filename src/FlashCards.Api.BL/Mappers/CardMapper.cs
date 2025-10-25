@@ -5,27 +5,45 @@ using Riok.Mapperly.Abstractions;
 
 namespace FlashCards.Api.BL.Mappers;
 [Mapper]
-public partial class CardMapper
+public static partial class CardMapper 
 {
+    // Get list
+    public static partial IQueryable<CardListModel> ProjectToListModel(this IQueryable<CardEntity> query);
+
+    [MapperIgnoreSource(nameof(CardEntity.QuestionImageUrl))]
     [MapperIgnoreSource(nameof(CardEntity.CorrectAnswerText))]
     [MapperIgnoreSource(nameof(CardEntity.Description))]
-    [MapperIgnoreSource(nameof(CardEntity.QuestionImageUrl))]
-    [MapperIgnoreSource(nameof(CardEntity.CardResults))]
-    [MapperIgnoreSource(nameof(CardEntity.CardCollection))]
     [MapperIgnoreSource(nameof(CardEntity.CardCollectionId))]
-    public partial CardListModel ToListModel(CardEntity entity);
-    public partial List<CardListModel> ToListModels(IEnumerable<CardEntity> entities);
+    [MapperIgnoreSource(nameof(CardEntity.CardCollection))]
+    [MapperIgnoreSource(nameof(CardEntity.CardResults))]
+    private static partial CardListModel Map(CardEntity entity);
 
-    public partial CardDetailModel ToDetailModel(CardEntity entity);
+    // Get detail
 
+    [MapperIgnoreSource(nameof(CardEntity.CardCollection))]
+    //[MapperIgnoreTarget(nameof(CardEntity.CardCollection))]
+    [MapperIgnoreSource(nameof(CardEntity.CardResults))]
+    [MapperIgnoreTarget(nameof(CardDetailModel.CardResults))]
+    internal static partial CardDetailModel MapToDetailModelInternal(this CardEntity entity);
+
+    public static CardDetailModel MapToDetailModel(this CardEntity entity)
+    {
+        var model = entity.MapToDetailModelInternal();
+
+        model.CardResults = entity.CardResults
+            .MapToDetailModel();
+
+        return model;
+    }
+
+    // POST create
     [MapperIgnoreTarget(nameof(CardEntity.Id))]
     [MapperIgnoreTarget(nameof(CardEntity.CardCollection))]
     [MapperIgnoreTarget(nameof(CardEntity.CardResults))]
-    public partial CardEntity ToEntity(CardCreateModel model);
+    public static partial CardEntity MapToItemEntity(this CardCreateModel model);
 
-    [MapperIgnoreTarget(nameof(CardEntity.Id))]
+    // PUT update
     [MapperIgnoreTarget(nameof(CardEntity.CardCollection))]
     [MapperIgnoreTarget(nameof(CardEntity.CardResults))]
-    public partial void UpdateEntity(CardUpdateModel model, CardEntity entity);
-
+    public static partial CardEntity MapToItemEntity(this CardUpdateModel model);
 }
