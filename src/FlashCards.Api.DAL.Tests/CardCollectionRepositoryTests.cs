@@ -200,7 +200,7 @@ public class CardCollectionRepositoryTests : IClassFixture<InMemoryDatabaseFixtu
         var exists = await cardCollRepository.ExistsAsync(Guid.NewGuid());
 
         //Assert
-        Assert.True(!exists);
+        Assert.False(exists);
     }
 
     [Fact]
@@ -210,7 +210,7 @@ public class CardCollectionRepositoryTests : IClassFixture<InMemoryDatabaseFixtu
         var cardCollRepository = dbFixture.GetCardCollectionRepository();
 
         //Act
-        var results = await cardCollRepository.Search(i => i.Description.Contains("Simple arithmetic and number sense"));
+        var results = await cardCollRepository.Search(i => i.Description!.Contains("Simple arithmetic and number sense"));
 
         //Assert
         Assert.NotEmpty(results);
@@ -224,7 +224,7 @@ public class CardCollectionRepositoryTests : IClassFixture<InMemoryDatabaseFixtu
         var cardCollRepository = dbFixture.GetCardCollectionRepository();
 
         //Act
-        var results = await cardCollRepository.Search(i => i.Description.Contains("No match"));
+        var results = await cardCollRepository.Search(i => i.Description!.Contains("No match"));
 
         //Assert
         Assert.Empty(results);
@@ -239,13 +239,13 @@ public class CardCollectionRepositoryTests : IClassFixture<InMemoryDatabaseFixtu
 
         //Act
         var untrackedCollection = await cardCollRepository.Query(tracking: false)
-            .FirstAsync(i => i.Id == collection.Id);
+            .FirstAsync(i => i.Id == collection!.Id);
         untrackedCollection.Description = "No persist";
         await dbFixture.DbContext.SaveChangesAsync();
 
         //Assert
         var nonUpdatedCollection = await cardCollRepository.GetByIdAsync(dbFixture.CardCollectionGuids[0]);
-        Assert.NotEqual("No persist", nonUpdatedCollection.Description);
+        Assert.NotEqual("No persist", nonUpdatedCollection!.Description);
     }
 
     [Fact]
@@ -257,13 +257,13 @@ public class CardCollectionRepositoryTests : IClassFixture<InMemoryDatabaseFixtu
 
         //Act
         var trackedCollection = await cardCollRepository.Query(tracking: true)
-            .FirstAsync(i => i.Id == collection.Id);
+            .FirstAsync(i => i.Id == collection!.Id);
         trackedCollection.Description = "Persisted";
         await dbFixture.DbContext.SaveChangesAsync();
 
         //Assert
         var uppdatedCollection = await cardCollRepository.GetByIdAsync(dbFixture.CardCollectionGuids[0]);
-        Assert.Equal("Persisted", uppdatedCollection.Description);
+        Assert.Equal("Persisted", uppdatedCollection!.Description);
     }
 
     [Fact]
@@ -336,7 +336,7 @@ public class CardCollectionRepositoryTests : IClassFixture<InMemoryDatabaseFixtu
     {
         //Arrange
         var cardCollRepository = dbFixture.GetCardCollectionRepository();
-        var filter = new CardCollectionFilter { SortFields = new() { "Title" }, Ascending = false };
+        var filter = new CardCollectionFilter { SortFields = ["Title"], Ascending = false };
 
         //Act
         var collections = await cardCollRepository.GetCardCollectionFilteredQuery(filter).ToListAsync();
@@ -359,7 +359,7 @@ public class CardCollectionRepositoryTests : IClassFixture<InMemoryDatabaseFixtu
         var collections = await cardCollRepository.GetCardCollectionFilteredQuery(filter).ToListAsync();
 
         //Assert
-        Assert.Equal(1, collections.Count);
+        Assert.Single(collections);
         var allCollections = await dbFixture.DbContext.CardCollection
             .OrderBy(i => i.Title)
             .ToListAsync();

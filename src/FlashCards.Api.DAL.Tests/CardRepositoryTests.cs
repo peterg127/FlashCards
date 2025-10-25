@@ -222,7 +222,7 @@ public class CardRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
         var cardRepository = dbFixture.GetCardRepository();
 
         //Act
-        var results = await cardRepository.Search(i => i.Description.Contains("Basic"));
+        var results = await cardRepository.Search(i => i.Description!.Contains("Basic"));
 
         //Assert
         Assert.NotEmpty(results);
@@ -236,7 +236,7 @@ public class CardRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
         var cardRepository = dbFixture.GetCardRepository();
 
         //Act
-        var results = await cardRepository.Search(i => i.Description.Contains("Update"));
+        var results = await cardRepository.Search(i => i.Description!.Contains("Update"));
 
         //Assert
         Assert.Empty(results);
@@ -251,13 +251,13 @@ public class CardRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
 
         //Act
         var untrackedCard = await cardRepository.Query(tracking: false)
-            .FirstAsync(i => i.Id == card.Id);
+            .FirstAsync(i => i.Id == card!.Id);
         untrackedCard.Description = "No persist";
         await dbFixture.DbContext.SaveChangesAsync();
 
         //Assert
-        var nonUpdatedCard = await cardRepository.GetByIdAsync(card.Id);
-        Assert.NotEqual("No persist", nonUpdatedCard.Description);
+        var nonUpdatedCard = await cardRepository.GetByIdAsync(card!.Id);
+        Assert.NotEqual("No persist", nonUpdatedCard!.Description);
     }
 
     [Fact]
@@ -269,13 +269,13 @@ public class CardRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
 
         //Act
         var trackedCard = await cardRepository.Query(tracking: true)
-            .FirstAsync(i => i.Id == card.Id);
+            .FirstAsync(i => i.Id == card!.Id);
         trackedCard.Description = "Persisted";
         await dbFixture.DbContext.SaveChangesAsync();
 
         //Assert
-        var updatedCard = await cardRepository.GetByIdAsync(card.Id);
-        Assert.Equal("Persisted", updatedCard.Description);
+        var updatedCard = await cardRepository.GetByIdAsync(card!.Id);
+        Assert.Equal("Persisted", updatedCard!.Description);
     }
 
     [Fact]
