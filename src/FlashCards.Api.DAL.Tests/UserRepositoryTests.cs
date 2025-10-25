@@ -245,13 +245,13 @@ public class UserRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
 
         //Act
         var untrackedUser = await userRepository.Query(tracking: false)
-            .FirstAsync(i => i.Id == user.Id);
+            .FirstAsync(i => i.Id == user!.Id);
         untrackedUser.Role = "No persist";
         await dbFixture.DbContext.SaveChangesAsync();
 
         //Assert
-        var nonUpdatedUser = await userRepository.GetByIdAsync(user.Id);
-        Assert.NotEqual("No persist", nonUpdatedUser.Role);
+        var nonUpdatedUser = await userRepository.GetByIdAsync(user!.Id);
+        Assert.NotEqual("No persist", nonUpdatedUser!.Role);
     }
 
     [Fact]
@@ -263,13 +263,13 @@ public class UserRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
 
         //Act
         var trackedUser = await userRepository.Query(tracking: true)
-            .FirstAsync(i => i.Id == user.Id);
+            .FirstAsync(i => i.Id == user!.Id);
         trackedUser.Role = "Persist";
         await dbFixture.DbContext.SaveChangesAsync();
 
         //Assert
-        var updatedUser = await userRepository.GetByIdAsync(user.Id);
-        Assert.Equal("Persist", updatedUser.Role);
+        var updatedUser = await userRepository.GetByIdAsync(user!.Id);
+        Assert.Equal("Persist", updatedUser!.Role);
     }
 
     [Fact]
@@ -360,7 +360,7 @@ public class UserRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
         var users = await userRepository.GetUsersFilteredQuery(filter).ToListAsync();
 
         //Assert
-        Assert.Equal(1, users.Count);
+        Assert.Single(users);
         var allUsers = await dbFixture.DbContext.Users
             .OrderBy(i => i.GivenName)
             .ThenBy(i => i.Surname)
