@@ -1,6 +1,6 @@
 ﻿using FlashCards.Common.Objects.Models.User;
 
-namespace FlashCards.Api.BL.Facades;
+namespace FlashCards.Api.BL.Facades.Interfaces;
 
 public interface IUserFacade
 {

@@ -12,6 +12,7 @@ using FlashCards.Common.Objects.Models.CardCollection;
 using FlashCards.Common.Objects.Models.User;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using FlashCards.Api.BL.Facades.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 ConfigureDependencies(builder.Services, builder.Configuration);
