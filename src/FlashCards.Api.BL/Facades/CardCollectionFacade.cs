@@ -65,14 +65,14 @@ public class CardCollectionFacade(CardCollectionRepository cardCollectionReposit
 
     public async Task<List<CardCollectionListModel>> FindByTitleAsync(string titlePart)
         => await SearchInternalAsync(c =>
-            c.Title.Contains(titlePart, StringComparison.OrdinalIgnoreCase));
+            c.Title.ToLower().Contains(titlePart.ToLower()));
 
     public async Task<List<CardCollectionListModel>> FindByCreatorNameAsync(string namePart)
         => await SearchInternalAsync(c =>
             c.Creator != null &&
             (
-                c.Creator.GivenName.Contains(namePart, StringComparison.OrdinalIgnoreCase) ||
-                c.Creator.Surname.Contains(namePart, StringComparison.OrdinalIgnoreCase)
+                c.Creator.GivenName.ToLower().Contains(namePart.ToLower()) ||
+                c.Creator.Surname.ToLower().Contains(namePart.ToLower())
             ));
 
 

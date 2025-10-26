@@ -54,7 +54,7 @@ if (app.Environment.IsDevelopment())
 
 // PRvy endpoint na karty A CRUD operacie
 
-var cards = app.MapGroup("/api/cards");
+var cards = app.MapGroup("/api/cards").WithTags("Card");
 
 // GET /api/cards
 cards.MapGet("/", async ([FromServices] ICardFacade cardFacade, [FromQuery] int page = 1, [FromQuery] int pageSize = 10 ) =>
@@ -121,7 +121,7 @@ cards.MapDelete("/{id:guid}", async ([FromServices] ICardFacade cardFacade, Guid
 
 
 
-var users = app.MapGroup("/api/users");
+var users = app.MapGroup("/api/users").WithTags("User");
 
 users.MapGet("/", async (
         [FromServices] IUserFacade userFacade,
@@ -192,7 +192,7 @@ users.MapDelete("/{id:guid}", async ([FromServices] IUserFacade userFacade, Guid
 
 
 
-var cardCollections = app.MapGroup("/api/cardcollections");
+var cardCollections = app.MapGroup("/api/cardcollections").WithTags("CardCollection");
 
 // GET ALL with filter
 cardCollections.MapGet("/", async (
@@ -266,5 +266,36 @@ cardCollections.MapDelete("/{id:guid}", async ([FromServices] ICardCollectionFac
 })
 .WithName("DeleteCardCollection")
 .WithOpenApi();
+
+cardCollections.MapGet("/search", async (
+        [FromServices] ICardCollectionFacade facade,
+        [FromQuery] string? titlePart,
+        [FromQuery] string? creatorNamePart
+    ) =>
+    {
+        if (string.IsNullOrWhiteSpace(titlePart) && string.IsNullOrWhiteSpace(creatorNamePart))
+            return Results.BadRequest("At least one search parameter must be provided.");
+
+        List<CardCollectionListModel> results = [];
+
+        if (!string.IsNullOrWhiteSpace(titlePart))
+        {
+            var byTitle = await facade.FindByTitleAsync(titlePart);
+            results.AddRange(byTitle);
+        }
+
+        if (!string.IsNullOrWhiteSpace(creatorNamePart))
+        {
+            var byCreator = await facade.FindByCreatorNameAsync(creatorNamePart);
+            results.AddRange(byCreator);
+        }
+
+        // Optional: remove duplicates i both searches return overlapping collections
+        var distinctResults = results.GroupBy(c => c.Id).Select(g => g.First()).ToList();
+
+        return Results.Ok(distinctResults);
+    })
+    .WithName("SearchCardCollections")
+    .WithOpenApi();
 
 app.Run();
