@@ -12,33 +12,23 @@ namespace FlashCards.Api.BL.Facades;
 
 public class UserFacade(UserRepository userRepository) : IUserFacade
 {
-    //public async Task<List<UserListModel>> GetAllAsync(
-    //    int? page = null,
-    //    int? pageSize = null,
-    //    bool? ascending = null,
-    //    string? roleEquals = null,
-    //    string[]? sortFields = null)
-    //{
-    //    var filter = new UserFilter
-    //    {
-    //        Page = page ?? 1,
-    //        PageSize = pageSize ?? 10,
-    //        Ascending = ascending ?? true,
-    //        RoleEquals = roleEquals,
-    //        SortFields = sortFields?.ToList() ?? new List<string>()
-    //    };
+    public IQueryable<UserListModel> GetQuery(UserFilter filter, bool tracking = false)
+        => userRepository
+            .GetUsersFilteredQuery(filter, tracking)
+            .ProjectToListModel();
+    public async Task<UserListModel?> GetByIdAsync(Guid id,  bool tracking = false)
+        => await userRepository
+            .Query(tracking)
+            .Where(i => i.Id == id)
+            .ProjectToListModel()
+            .FirstOrDefaultAsync()
+            .ConfigureAwait(false);
 
-    //    var query = userRepository.GetUsersFilteredQuery(filter, tracking: false);
-    //    var entities = await query.ToListAsync();
-
-    //    return UserMapper.ToListModels(entities);
-    //}
-
-    public async Task<UserDetailModel?> GetByIdAsync(Guid id)
-    {
-        var entity = await userRepository.GetByIdAsync(id);
-        return entity?.MapToDetailModel(id);
-    }
+    public async Task<int> GetCountAsync(UserFilter filter, bool tracking = false)
+        => await userRepository
+            .GetUsersFilteredQuery(filter, tracking)
+            .CountAsync()
+            .ConfigureAwait(false);
 
     public async Task<UserDetailModel> CreateAsync(UserCreateModel model, Guid userId)
     {
