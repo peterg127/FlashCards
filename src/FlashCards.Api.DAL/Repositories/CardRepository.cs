@@ -15,7 +15,7 @@ public class CardRepository(FlashCardsDbContext dbContext, IEntityMapper<CardEnt
         return query;
     }
 
-    private IQueryable<CardEntity> BuildCardQuery(CardFilter filter,bool tracking)
+    private IQueryable<CardEntity> BuildCardQuery(CardFilter filter, bool tracking)
     {
         var query = Query(tracking);
         if (filter.WithCardResult)
