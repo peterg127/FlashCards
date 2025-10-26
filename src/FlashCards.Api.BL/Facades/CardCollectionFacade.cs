@@ -63,8 +63,18 @@ public class CardCollectionFacade(CardCollectionRepository cardCollectionReposit
     public async Task<bool> ExistsAsync(Guid id)
         => await cardCollectionRepository.ExistsAsync(id);
 
-    public async Task<List<CardCollectionListModel>> FindByTitleAsync(string titleFragment)
-        => await SearchInternalAsync(c => EF.Functions.Like(c.Title, "%" + titleFragment + "%"));
+    public async Task<List<CardCollectionListModel>> FindByTitleAsync(string titlePart)
+        => await SearchInternalAsync(c =>
+            c.Title.Contains(titlePart, StringComparison.OrdinalIgnoreCase));
+
+    public async Task<List<CardCollectionListModel>> FindByCreatorNameAsync(string namePart)
+        => await SearchInternalAsync(c =>
+            c.Creator != null &&
+            (
+                c.Creator.GivenName.Contains(namePart, StringComparison.OrdinalIgnoreCase) ||
+                c.Creator.Surname.Contains(namePart, StringComparison.OrdinalIgnoreCase)
+            ));
+
 
     private async Task<List<CardCollectionListModel>> SearchInternalAsync(Expression<Func<CardCollectionEntity, bool>> predicate)
     {

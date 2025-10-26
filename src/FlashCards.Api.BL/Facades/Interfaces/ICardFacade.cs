@@ -1,7 +1,5 @@
 ﻿using FlashCards.Common.Objects.FilterObjects;
-using FlashCards.Common.Objects.Models;
 using FlashCards.Common.Objects.Models.Card;
-using FlashCards.Common.Objects.Models.CardCollection;
 
 namespace FlashCards.Api.BL.Facades.Interfaces;
 

@@ -3,7 +3,6 @@ using FlashCards.Api.BL.Mappers;
 using FlashCards.Api.DAL.Entities;
 using FlashCards.Api.DAL.Repositories;
 using FlashCards.Common.Objects.FilterObjects;
-using FlashCards.Common.Objects.Models.CardCollection;
 using FlashCards.Common.Objects.Models.User;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
@@ -58,9 +57,14 @@ public class UserFacade(UserRepository userRepository) : IUserFacade
         return true;
     }
 
-    public async Task<List<UserListModel>> SearchAsync(Expression<Func<UserEntity, bool>> predicate)
+    public async Task<List<UserListModel>> SearchByNameAsync(string namePart)
+        => await SearchInternalAsync(u =>
+            u.GivenName.Contains(namePart, StringComparison.OrdinalIgnoreCase) ||
+            u.Surname.Contains(namePart, StringComparison.OrdinalIgnoreCase));
+
+    private async Task<List<UserListModel>> SearchInternalAsync(Expression<Func<UserEntity, bool>> predicate)
     {
         var query = userRepository.SearchQuery(predicate);
-        return await query.ProjectToListModel().ToListAsync(); 
+        return await query.ProjectToListModel().ToListAsync();
     }
 }

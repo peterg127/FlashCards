@@ -41,6 +41,7 @@ public class CardFacade(CardRepository cardRepository) : ICardFacade
         var updatedEntity = await cardRepository.UpdateAsync(entity);
         return updatedEntity.MapToDetailModel();
     }
+
     public async Task<bool> DeleteAsync(Guid id)
     {
         var exists = await cardRepository.ExistsAsync(id);
@@ -49,7 +50,7 @@ public class CardFacade(CardRepository cardRepository) : ICardFacade
         await cardRepository.DeleteAsync(id);
         return true;
     }
-
+    
     public async Task<bool> ExistsAsync(Guid id)
         => await cardRepository.ExistsAsync(id);
 }
