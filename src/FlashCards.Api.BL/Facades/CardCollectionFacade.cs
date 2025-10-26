@@ -9,7 +9,7 @@ using FlashCards.Common.Objects.FilterObjects;
 
 namespace FlashCards.Api.BL.Facades;
 
-public class CardCollectionFacade(CardCollectionRepository cardCollectionRepository) : ICardCollectionFacade
+public class CardCollectionFacade(CardCollectionRepository cardCollectionRepository, CardRepository cardRepository) : ICardCollectionFacade
 {
     public IQueryable<CardCollectionListModel> GetQuery(CardCollectionFilter filter, Guid userId, bool tracking = false)
         => cardCollectionRepository
@@ -80,5 +80,21 @@ public class CardCollectionFacade(CardCollectionRepository cardCollectionReposit
     {
         var query = cardCollectionRepository.SearchQuery(predicate);
         return await query.ProjectToListModel(Guid.Empty).ToListAsync();
+    }
+
+    public async Task<CardCollectionListModel?> AddCardToCardCollection(Guid cardId, Guid cardCollectionId, Guid userId)
+    {
+        if (!await cardCollectionRepository.ExistsAsync(cardCollectionId)) return null;
+
+        var cardEntity = await cardRepository.GetByIdAsync(cardId);
+        if (cardEntity is null) return null;
+
+        if (cardEntity.CardCollectionId == cardCollectionId)
+            return await GetByIdAsync(cardCollectionId, userId);
+
+        cardEntity.CardCollectionId = cardCollectionId;
+        await cardRepository.UpdateAsync(cardEntity);
+
+        return await GetByIdAsync(cardCollectionId, userId);
     }
 }
