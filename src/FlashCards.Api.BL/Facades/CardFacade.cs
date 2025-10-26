@@ -7,50 +7,36 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FlashCards.Api.BL.Facades;
 
-public  class CardFacade: ICardFacade
+public class CardFacade(CardRepository cardRepository) : ICardFacade
 {
-    private readonly CardMapper mapper;
-    private readonly CardRepository cardRepository;
-
-    public CardFacade(CardMapper mapper, CardRepository cardRepository)
-    {
-        this.mapper = mapper;
-        this.cardRepository = cardRepository;
-    }
-    public async Task<List<CardListModel>> GetAllAsync(CardFilter? filter = null)
-    {
-       // filter ??= new CardFilter();
-        var query = cardRepository.GetCardsFilteredQuery(filter, tracking: false);
-        var entities = await query.ToListAsync();
-        return mapper.ToListModels(entities);
-    }
+    //public async Task<List<CardListModel>> GetAllAsync(CardFilter? filter = null)
+    //{
+    //   // filter ??= new CardFilter();
+    //    var query = cardRepository.GetCardsFilteredQuery(filter, tracking: false);
+    //    var entities = await query.ToListAsync();
+    //    return mapper.ToListModels(entities);
+    //}
 
     public async Task<CardDetailModel?> GetByIdAsync(Guid id)
     {
         var entity = await cardRepository.GetByIdAsync(id);
 
-        if (entity is null)
-            return null;
-
-        return mapper.ToDetailModel(entity);
+        return entity?.MapToDetailModel();
     }
 
-    public async Task<CardListModel> CreateAsync(CardCreateModel model)
+    public async Task<CardDetailModel> CreateAsync(CardCreateModel model)
     {
-        var entity = mapper.ToEntity(model);
+        var entity = model.MapToItemEntity();
         var createdEntity = await cardRepository.InsertAsync(entity);
-        return mapper.ToListModel(createdEntity);
+        return createdEntity.MapToDetailModel();
     }
 
-    public async Task<CardListModel?> UpdateAsync(CardUpdateModel model)
+    public async Task<CardDetailModel?> UpdateAsync(CardUpdateModel model)
     {
-        var entity = await cardRepository.GetByIdAsync(model.Id);
-        if (entity == null) return null;
-
-        mapper.UpdateEntity(model, entity);
-
+        if (!await cardRepository.ExistsAsync(model.Id)) return null;
+        var entity = model.MapToItemEntity();
         var updatedEntity = await cardRepository.UpdateAsync(entity);
-        return mapper.ToListModel(updatedEntity);
+        return updatedEntity.MapToDetailModel();
     }
     public async Task<bool> DeleteAsync(Guid id)
     {

@@ -7,13 +7,13 @@ namespace FlashCards.Api.BL.Facades;
 
 public interface ICardFacade
 {
-    Task<List<CardListModel>> GetAllAsync(CardFilter? filter = null);
+    //Task<List<CardListModel>> GetAllAsync(CardFilter? filter = null);
 
     Task<CardDetailModel?> GetByIdAsync(Guid id);
 
-    Task<CardListModel> CreateAsync(CardCreateModel model);
+    Task<CardDetailModel> CreateAsync(CardCreateModel model);
 
-    Task<CardListModel?> UpdateAsync(CardUpdateModel model);
+    Task<CardDetailModel?> UpdateAsync(CardUpdateModel model);
 
     Task<bool> DeleteAsync(Guid id);
 }
