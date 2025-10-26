@@ -59,8 +59,8 @@ public class UserFacade(UserRepository userRepository) : IUserFacade
 
     public async Task<List<UserListModel>> SearchByNameAsync(string namePart)
         => await SearchInternalAsync(u =>
-            u.GivenName.Contains(namePart, StringComparison.OrdinalIgnoreCase) ||
-            u.Surname.Contains(namePart, StringComparison.OrdinalIgnoreCase));
+            u.GivenName.ToLower().Contains(namePart.ToLower()) ||
+            u.Surname.ToLower().Contains(namePart.ToLower()));
 
     private async Task<List<UserListModel>> SearchInternalAsync(Expression<Func<UserEntity, bool>> predicate)
     {

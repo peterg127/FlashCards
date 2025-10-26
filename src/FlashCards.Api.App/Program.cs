@@ -190,6 +190,20 @@ users.MapDelete("/{id:guid}", async ([FromServices] IUserFacade userFacade, Guid
     .WithName("DeleteUser")
     .WithOpenApi();
 
+users.MapGet("/search", async (
+        [FromServices] IUserFacade userFacade,
+        [FromQuery] string namePart
+    ) =>
+    {
+        if (string.IsNullOrWhiteSpace(namePart))
+            return Results.BadRequest("Search parameter 'namePart' is required.");
+
+        var results = await userFacade.SearchByNameAsync(namePart);
+        return Results.Ok(results);
+    })
+    .WithName("SearchUsers")
+    .WithOpenApi();
+
 
 
 var cardCollections = app.MapGroup("/api/cardcollections").WithTags("CardCollection");
