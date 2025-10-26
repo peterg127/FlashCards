@@ -33,7 +33,7 @@ public class CardCollectionFacade(CardCollectionRepository cardCollectionReposit
     public async Task<CardCollectionDetailModel> CreateAsync(CardCollectionCreateModel model)
     {
 
-        var entity = model.MapToItemEntity();
+        var entity = model.MapToEntity();
 
         var createdEntity = await cardCollectionRepository.InsertAsync(entity);
 
@@ -44,7 +44,7 @@ public class CardCollectionFacade(CardCollectionRepository cardCollectionReposit
     {
         if (!await cardCollectionRepository.ExistsAsync(model.Id)) return null;
 
-        var entity = model.MapToItemEntity();
+        var entity = model.MapToEntity();
         var updatedEntity = await cardCollectionRepository.UpdateAsync(entity);
 
         return updatedEntity.MapToDetailModel();

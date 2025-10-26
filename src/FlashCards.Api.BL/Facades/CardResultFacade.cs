@@ -9,7 +9,7 @@ public class CardResultFacade(CardResultRepository cardResultRepository) : ICard
 {
     public async Task<bool> CreateAsync(CardResultCreateModel model)
     {
-        var entity = model.MapToItemEntity();
+        var entity = model.MapToEntity();
         await cardResultRepository.InsertAsync(entity);
         
         return true;

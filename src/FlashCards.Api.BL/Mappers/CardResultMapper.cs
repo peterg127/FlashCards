@@ -26,5 +26,5 @@ public static partial class CardResultMapper
     [MapperIgnoreTarget(nameof(CardResultEntity.Card))]
     [MapperIgnoreTarget(nameof(CardResultEntity.User))]
     [MapperIgnoreTarget(nameof(CardResultEntity.Lecture))]
-    public static partial CardResultEntity MapToItemEntity(this CardResultCreateModel model);
+    public static partial CardResultEntity MapToEntity(this CardResultCreateModel model);
 }

@@ -57,11 +57,11 @@ public static partial class CardCollectionMapper
     [MapperIgnoreTarget(nameof(CardCollectionEntity.Creator))]
     [MapperIgnoreTarget(nameof(CardCollectionEntity.Cards))]
     [MapperIgnoreTarget(nameof(CardCollectionEntity.Lectures))]
-    public static partial CardCollectionEntity MapToItemEntity(this CardCollectionCreateModel model);
+    public static partial CardCollectionEntity MapToEntity(this CardCollectionCreateModel model);
 
     // PUT update
     [MapperIgnoreTarget(nameof(CardCollectionEntity.Creator))]
     [MapperIgnoreTarget(nameof(CardCollectionEntity.Cards))]
     [MapperIgnoreTarget(nameof(CardCollectionEntity.Lectures))]
-    public static partial CardCollectionEntity MapToItemEntity(this CardCollectionUpdateModel model);
+    public static partial CardCollectionEntity MapToEntity(this CardCollectionUpdateModel model);
 }
