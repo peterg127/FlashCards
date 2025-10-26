@@ -6,4 +6,5 @@ public record CardResultCreateModel
     public required Guid UserId { get; set; }
     public required Guid LectureId { get; set; }
     public DateTime AnsweredAt { get; set; } = DateTime.UtcNow;
+    public bool? IsCorrect { get; set; }
 }
