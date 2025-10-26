@@ -31,7 +31,7 @@ public class UserFacade(UserRepository userRepository) : IUserFacade
 
     public async Task<UserDetailModel> CreateAsync(UserCreateModel model, Guid userId)
     {
-        var entity = model.MapToItemEntity();
+        var entity = model.MapToEntity();
         var createdEntity = await userRepository.InsertAsync(entity);
         return createdEntity.MapToDetailModel(userId);
     }
@@ -39,7 +39,7 @@ public class UserFacade(UserRepository userRepository) : IUserFacade
     public async Task<UserDetailModel?> UpdateAsync(UserUpdateModel model, Guid userId)
     {
         if (!await userRepository.ExistsAsync(model.Id)) return null;
-        var entity = model.MapToItemEntity();
+        var entity = model.MapToEntity();
         var updatedEntity = await userRepository.UpdateAsync(entity);
         return updatedEntity.MapToDetailModel(userId);
     }

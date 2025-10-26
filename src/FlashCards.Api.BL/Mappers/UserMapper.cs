@@ -40,11 +40,11 @@ public static partial class UserMapper
     [MapperIgnoreTarget(nameof(UserEntity.AttendedLectures))]
     [MapperIgnoreTarget(nameof(UserEntity.CreatedCollections))]
     [MapperIgnoreTarget(nameof(UserEntity.CardResults))]
-    public static partial UserEntity MapToItemEntity(this UserCreateModel model);
+    public static partial UserEntity MapToEntity(this UserCreateModel model);
 
     // PUT update
     [MapperIgnoreTarget(nameof(UserEntity.AttendedLectures))]
     [MapperIgnoreTarget(nameof(UserEntity.CreatedCollections))]
     [MapperIgnoreTarget(nameof(UserEntity.CardResults))]
-    public static partial UserEntity MapToItemEntity(this UserUpdateModel model);
+    public static partial UserEntity MapToEntity(this UserUpdateModel model);
 }

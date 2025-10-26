@@ -3,6 +3,7 @@ using FlashCards.Api.BL.Mappers;
 using FlashCards.Api.DAL.Repositories;
 using FlashCards.Common.Objects.FilterObjects;
 using FlashCards.Common.Objects.Models.Card;
+using FlashCards.Common.Objects.Models.CardCollection;
 using Microsoft.EntityFrameworkCore;
 
 namespace FlashCards.Api.BL.Facades;
@@ -29,7 +30,7 @@ public class CardFacade(CardRepository cardRepository) : ICardFacade
             .ConfigureAwait(false);
     public async Task<CardDetailModel> CreateAsync(CardCreateModel model)
     {
-        var entity = model.MapToItemEntity();
+        var entity = model.MapToEntity();
         var createdEntity = await cardRepository.InsertAsync(entity);
         return createdEntity.MapToDetailModel();
     }
@@ -37,7 +38,7 @@ public class CardFacade(CardRepository cardRepository) : ICardFacade
     public async Task<CardDetailModel?> UpdateAsync(CardUpdateModel model)
     {
         if (!await cardRepository.ExistsAsync(model.Id)) return null;
-        var entity = model.MapToItemEntity();
+        var entity = model.MapToEntity();
         var updatedEntity = await cardRepository.UpdateAsync(entity);
         return updatedEntity.MapToDetailModel();
     }

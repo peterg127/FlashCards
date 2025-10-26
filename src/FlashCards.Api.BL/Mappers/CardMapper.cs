@@ -40,10 +40,10 @@ public static partial class CardMapper
     [MapperIgnoreTarget(nameof(CardEntity.Id))]
     [MapperIgnoreTarget(nameof(CardEntity.CardCollection))]
     [MapperIgnoreTarget(nameof(CardEntity.CardResults))]
-    public static partial CardEntity MapToItemEntity(this CardCreateModel model);
+    public static partial CardEntity MapToEntity(this CardCreateModel model);
 
     // PUT update
     [MapperIgnoreTarget(nameof(CardEntity.CardCollection))]
     [MapperIgnoreTarget(nameof(CardEntity.CardResults))]
-    public static partial CardEntity MapToItemEntity(this CardUpdateModel model);
+    public static partial CardEntity MapToEntity(this CardUpdateModel model);
 }
