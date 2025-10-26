@@ -1,6 +1,7 @@
 ﻿using FlashCards.Api.DAL.Entities;
 using FlashCards.Api.DAL.Mappers.Interfaces;
 using FlashCards.Api.DAL.Repositories.Extensions;
+using FlashCards.Api.DAL.Repositories.Interfaces;
 using FlashCards.Common.Objects.FilterObjects;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Dynamic.Core;
@@ -8,7 +9,7 @@ using System.Linq.Dynamic.Core;
 namespace FlashCards.Api.DAL.Repositories;
 
 public class UserRepository(FlashCardsDbContext dbContext, IEntityMapper<UserEntity> entityMapper) 
-    : RepositoryBase<UserEntity>(dbContext, entityMapper)
+    : RepositoryBase<UserEntity>(dbContext, entityMapper), IUserRepository
 {
 
     public IQueryable<UserEntity> GetUsersFilteredQuery(UserFilter filter, bool tracking = false)

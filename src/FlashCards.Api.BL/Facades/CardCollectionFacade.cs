@@ -6,10 +6,11 @@ using FlashCards.Common.Objects.Models.CardCollection;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 using FlashCards.Common.Objects.FilterObjects;
+using FlashCards.Api.DAL.Repositories.Interfaces;
 
 namespace FlashCards.Api.BL.Facades;
 
-public class CardCollectionFacade(CardCollectionRepository cardCollectionRepository) : ICardCollectionFacade
+public class CardCollectionFacade(ICardCollectionRepository cardCollectionRepository) : ICardCollectionFacade
 {
     public IQueryable<CardCollectionListModel> GetQuery(CardCollectionFilter filter, Guid userId, bool tracking = false)
         => cardCollectionRepository

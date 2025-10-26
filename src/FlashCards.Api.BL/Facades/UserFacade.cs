@@ -1,7 +1,7 @@
 ﻿using FlashCards.Api.BL.Facades.Interfaces;
 using FlashCards.Api.BL.Mappers;
 using FlashCards.Api.DAL.Entities;
-using FlashCards.Api.DAL.Repositories;
+using FlashCards.Api.DAL.Repositories.Interfaces;
 using FlashCards.Common.Objects.FilterObjects;
 using FlashCards.Common.Objects.Models.User;
 using Microsoft.EntityFrameworkCore;
@@ -9,7 +9,7 @@ using System.Linq.Expressions;
 
 namespace FlashCards.Api.BL.Facades;
 
-public class UserFacade(UserRepository userRepository) : IUserFacade
+public class UserFacade(IUserRepository userRepository) : IUserFacade
 {
     public IQueryable<UserListModel> GetQuery(UserFilter filter, bool tracking = false)
         => userRepository

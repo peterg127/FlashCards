@@ -1,13 +1,14 @@
 ﻿using FlashCards.Api.BL.Facades.Interfaces;
 using FlashCards.Api.BL.Mappers;
 using FlashCards.Api.DAL.Repositories;
+using FlashCards.Api.DAL.Repositories.Interfaces;
 using FlashCards.Common.Objects.FilterObjects;
 using FlashCards.Common.Objects.Models.Card;
 using Microsoft.EntityFrameworkCore;
 
 namespace FlashCards.Api.BL.Facades;
 
-public class CardFacade(CardRepository cardRepository) : ICardFacade
+public class CardFacade(ICardRepository cardRepository) : ICardFacade
 {
     public IQueryable<CardListModel> GetQuery(CardFilter filter, bool tracking = false)
         => cardRepository
