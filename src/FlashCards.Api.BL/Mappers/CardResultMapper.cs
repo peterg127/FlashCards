@@ -15,6 +15,7 @@ public static partial class CardResultMapper
     [MapperIgnoreSource(nameof(CardResultEntity.UserId))]
     [MapperIgnoreSource(nameof(CardResultEntity.Lecture))]
     [MapperIgnoreSource(nameof(CardResultEntity.LectureId))]
+    [MapperIgnoreTarget(nameof(CardResultDetailModel.AnswerText))]
     public static partial CardResultDetailModel MapToReDetailModel(this CardResultEntity entity);
 
     public static partial IList<CardResultDetailModel> MapToDetailModel(this IEnumerable<CardResultEntity> entities);
