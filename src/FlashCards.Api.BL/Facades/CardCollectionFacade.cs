@@ -5,30 +5,30 @@ using FlashCards.Api.DAL.Repositories;
 using FlashCards.Common.Objects.Models.CardCollection;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
+using FlashCards.Common.Objects.FilterObjects;
 
 namespace FlashCards.Api.BL.Facades;
 
 public class CardCollectionFacade(CardCollectionRepository cardCollectionRepository) : ICardCollectionFacade
 {
-    //public async Task<List<CardCollectionListModel>> GetAllAsync(CardCollectionFilter? filter = null)
-    //{
-    //    filter.WithCreator = true;
-    //    var query = cardCollectionRepository.GetCardCollectionFilteredQuery(filter, tracking: false);
-    //    var entities = await query.ToListAsync();
+    public IQueryable<CardCollectionListModel> GetQuery(CardCollectionFilter filter, Guid userId, bool tracking = false)
+        => cardCollectionRepository
+            .GetCardCollectionFilteredQuery(filter, tracking)
+            .ProjectToListModel(userId);
 
-    //    return mapper.ToListModels(entities);
-    //}
+    public async Task<CardCollectionListModel?> GetByIdAsync(Guid id, Guid userId, bool tracking = false)
+        => await cardCollectionRepository
+            .Query(tracking)
+            .Where(i => i.Id == id)
+            .ProjectToListModel(userId)
+            .FirstOrDefaultAsync()
+            .ConfigureAwait(false);
 
-    //public async Task<CardCollectionDetailModel?> GetByIdAsync(Guid id)
-    //{
-
-    //    var entity = await cardCollectionRepository.GetByIdAsync(id);
-
-    //    if (entity is null)
-    //        return null;
-
-    //    return mapper.ToDetailModel(entity);
-    //}
+    public async Task<int> GetCountAsync(CardCollectionFilter filter, bool tracking = false)
+        => await cardCollectionRepository
+            .GetCardCollectionFilteredQuery(filter, tracking)
+            .CountAsync()
+            .ConfigureAwait(false);
 
     public async Task<CardCollectionDetailModel> CreateAsync(CardCollectionCreateModel model)
     {

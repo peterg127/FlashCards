@@ -1,7 +1,7 @@
-﻿using FlashCards.Api.BL.Mappers;
+﻿using FlashCards.Api.BL.Facades.Interfaces;
+using FlashCards.Api.BL.Mappers;
 using FlashCards.Api.DAL.Repositories;
 using FlashCards.Common.Objects.FilterObjects;
-using FlashCards.Common.Objects.Models;
 using FlashCards.Common.Objects.Models.Card;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,21 +9,24 @@ namespace FlashCards.Api.BL.Facades;
 
 public class CardFacade(CardRepository cardRepository) : ICardFacade
 {
-    //public async Task<List<CardListModel>> GetAllAsync(CardFilter? filter = null)
-    //{
-    //   // filter ??= new CardFilter();
-    //    var query = cardRepository.GetCardsFilteredQuery(filter, tracking: false);
-    //    var entities = await query.ToListAsync();
-    //    return mapper.ToListModels(entities);
-    //}
+    public IQueryable<CardListModel> GetQuery(CardFilter filter, bool tracking = false)
+        => cardRepository
+            .GetCardsFilteredQuery(filter, tracking)
+            .ProjectToListModel();
 
-    public async Task<CardDetailModel?> GetByIdAsync(Guid id)
-    {
-        var entity = await cardRepository.GetByIdAsync(id);
+    public async Task<CardListModel?> GetByIdAsync(Guid id, bool tracking = false)
+        => await cardRepository
+            .Query(tracking)
+            .Where(i => i.Id == id)
+            .ProjectToListModel()
+            .FirstOrDefaultAsync()
+            .ConfigureAwait(false);
 
-        return entity?.MapToDetailModel();
-    }
-
+    public async Task<int> GetCountAsync(CardFilter filter, bool tracking = false)
+        => await cardRepository
+            .GetCardsFilteredQuery(filter, tracking)
+            .CountAsync()
+            .ConfigureAwait(false);
     public async Task<CardDetailModel> CreateAsync(CardCreateModel model)
     {
         var entity = model.MapToItemEntity();

@@ -3,14 +3,13 @@ using FlashCards.Common.Objects.Models;
 using FlashCards.Common.Objects.Models.Card;
 using FlashCards.Common.Objects.Models.CardCollection;
 
-namespace FlashCards.Api.BL.Facades;
+namespace FlashCards.Api.BL.Facades.Interfaces;
 
 public interface ICardFacade
 {
-    //Task<List<CardListModel>> GetAllAsync(CardFilter? filter = null);
-
-    Task<CardDetailModel?> GetByIdAsync(Guid id);
-
+    IQueryable<CardListModel> GetQuery(CardFilter filter, bool tracking = false);
+    Task<CardListModel?> GetByIdAsync(Guid id, bool tracking = false);
+    Task<int> GetCountAsync(CardFilter filter, bool tracking = false);
     Task<CardDetailModel> CreateAsync(CardCreateModel model);
 
     Task<CardDetailModel?> UpdateAsync(CardUpdateModel model);
