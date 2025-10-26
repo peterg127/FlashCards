@@ -11,8 +11,7 @@ public interface ICardFacade
     Task<CardListModel?> GetByIdAsync(Guid id, bool tracking = false);
     Task<int> GetCountAsync(CardFilter filter, bool tracking = false);
     Task<CardDetailModel> CreateAsync(CardCreateModel model);
-
     Task<CardDetailModel?> UpdateAsync(CardUpdateModel model);
-
     Task<bool> DeleteAsync(Guid id);
+    Task<bool> ExistsAsync(Guid id);
 }
