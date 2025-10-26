@@ -1,18 +1,20 @@
 using FlashCards.Api.BL.Facades;
+using FlashCards.Api.BL.Facades.Interfaces;
 using FlashCards.Api.BL.Mappers;
 using FlashCards.Api.DAL;
 using FlashCards.Api.DAL.Entities;
+using FlashCards.Api.DAL.Extensions;
 using FlashCards.Api.DAL.Installers;
 using FlashCards.Api.DAL.Mappers.Interfaces;
 using FlashCards.Api.DAL.Repositories;
-using FlashCards.Api.DAL.Extensions;
+using FlashCards.Api.DAL.Repositories.Extensions;
 using FlashCards.Common.Objects.FilterObjects;
 using FlashCards.Common.Objects.Models.Card;
 using FlashCards.Common.Objects.Models.CardCollection;
 using FlashCards.Common.Objects.Models.User;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using FlashCards.Api.BL.Facades.Interfaces;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 var builder = WebApplication.CreateBuilder(args);
 ConfigureDependencies(builder.Services, builder.Configuration);
@@ -25,9 +27,9 @@ void ConfigureDependencies(IServiceCollection serviceCollection, IConfiguration 
 }
 
 
-builder.Services.AddSingleton<CardMapper>();
-builder.Services.AddSingleton<UserMapper>();
-builder.Services.AddSingleton<CardCollectionMapper>();
+//builder.Services.AddSingleton<CardMapper>();
+//builder.Services.AddSingleton<UserMapper>();
+//builder.Services.AddSingleton<CardCollectionMapper>();
 builder.Services.AddScoped<ICardFacade, CardFacade>();
 builder.Services.AddScoped<IUserFacade, UserFacade>();
 builder.Services.AddScoped<ICardCollectionFacade, CardCollectionFacade>();
@@ -55,10 +57,18 @@ if (app.Environment.IsDevelopment())
 var cards = app.MapGroup("/api/cards");
 
 // GET /api/cards
-cards.MapGet("/", async ([FromServices] ICardFacade cardFacade) =>
+cards.MapGet("/", async ([FromServices] ICardFacade cardFacade, [FromQuery] int page = 1, [FromQuery] int pageSize = 10 ) =>
 {
-    var result = await cardFacade.GetAllAsync();
-    return Results.Ok(result);
+    var filter = new CardFilter
+    {
+        WithCardCollections = false,
+        WithCardResult = false
+    };
+    var query =  cardFacade.GetQuery(filter);
+    var pageItems = await query
+        .ApplyPagination(filter)
+        .ToListAsync();
+    return Results.Ok(pageItems);
 })
 .WithName("GetAllCards")
 .WithOpenApi();
@@ -115,16 +125,29 @@ var users = app.MapGroup("/api/users");
 
 users.MapGet("/", async (
         [FromServices] IUserFacade userFacade,
-        [FromQuery] int? page,
-        [FromQuery] int? pageSize,
-        [FromQuery] bool? ascending,
-        [FromQuery] string? roleEquals,
-        [FromQuery] string[]? sortFields
-    ) =>
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 10,
+        [FromQuery] bool ascending = true,
+        [FromQuery] string? roleEquals = null,
+        [FromQuery] string[]? sortFields = null
+        ) =>
+{
+    var filter = new UserFilter
     {
-        var result = await userFacade.GetAllAsync(page, pageSize, ascending, roleEquals, sortFields);
-        return Results.Ok(result);
-    })
+        Page = page, 
+        PageSize = pageSize, 
+        Ascending = ascending,
+        RoleEquals = roleEquals, 
+        SortFields = sortFields?.ToList()
+    }; 
+    var query = userFacade.GetQuery(filter); 
+    var total = await query.CountAsync();
+    var pageItems = await query
+        .ApplyPagination(filter)       
+        .ToListAsync();
+
+    return Results.Ok(pageItems);
+})
     .WithName("GetAllUsers")
     .WithOpenApi();
 
@@ -140,7 +163,7 @@ users.MapGet("/{id:guid}", async ([FromServices] IUserFacade userFacade, Guid id
 // POST
 users.MapPost("/", async ([FromServices] IUserFacade userFacade, UserCreateModel model) =>
     {
-        var result = await userFacade.CreateAsync(model);
+        var result = await userFacade.CreateAsync(model, Guid.Empty);
         return Results.Created($"/api/users/{result.Id}", result);
     })
     .WithName("CreateUser")
@@ -152,7 +175,7 @@ users.MapPut("/{id:guid}", async ([FromServices] IUserFacade userFacade, Guid id
         if (id != model.Id)
             return Results.BadRequest("ID in URL does not match model ID.");
 
-        var result = await userFacade.UpdateAsync(model);
+        var result = await userFacade.UpdateAsync(model, Guid.Empty);
         return result != null ? Results.Ok(result) : Results.NotFound();
     })
     .WithName("UpdateUser")
@@ -194,8 +217,13 @@ cardCollections.MapGet("/", async (
         CardsEndTime = cardsEndTime
     };
 
-    var result = await facade.GetAllAsync(filter);
-    return Results.Ok(result);
+    var query =  facade.GetQuery(filter, Guid.Empty);
+    var total = await query.CountAsync();
+    var pageItems = await query
+        .ApplyPagination(filter)        // same DAL extension
+        .ToListAsync();
+
+    return Results.Ok(pageItems);
 })
 .WithName("GetAllCardCollections")
 .WithOpenApi();
@@ -203,7 +231,7 @@ cardCollections.MapGet("/", async (
 // GET BY ID
 cardCollections.MapGet("/{id:guid}", async ([FromServices] ICardCollectionFacade facade, Guid id) =>
 {
-    var result = await facade.GetByIdAsync(id);
+    var result = await facade.GetByIdAsync(id, Guid.Empty);
     return result != null ? Results.Ok(result) : Results.NotFound();
 })
 .WithName("GetCardCollectionById")
