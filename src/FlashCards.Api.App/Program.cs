@@ -11,6 +11,7 @@ using FlashCards.Api.DAL.Repositories.Extensions;
 using FlashCards.Common.Objects.FilterObjects;
 using FlashCards.Common.Objects.Models.Card;
 using FlashCards.Common.Objects.Models.CardCollection;
+using FlashCards.Common.Objects.Models.CardResult;
 using FlashCards.Common.Objects.Models.User;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -310,6 +311,30 @@ cardCollections.MapGet("/search", async (
         return Results.Ok(distinctResults);
     })
     .WithName("SearchCardCollections")
+    .WithOpenApi();
+
+
+var cardResults = app.MapGroup("/api/cardresults").WithTags("CardResult");
+
+// POST: Create a new card result
+cardResults.MapPost("/", async ([FromServices] ICardResultFacade cardResultFacade, CardResultCreateModel model) =>
+    {
+        var result = await cardResultFacade.CreateAsync(model);
+        if (result)
+            return Results.Ok();           // 200 OK
+        else
+            return Results.BadRequest();
+    })
+    .WithName("CreateCardResult")
+    .WithOpenApi();
+
+// DELETE: Delete a card result by ID
+cardResults.MapDelete("/{id:guid}", async ([FromServices] ICardResultFacade cardResultFacade, Guid id) =>
+    {
+        var success = await cardResultFacade.DeleteAsync(id);
+        return success ? Results.NoContent() : Results.NotFound();
+    })
+    .WithName("DeleteCardResult")
     .WithOpenApi();
 
 app.Run();
