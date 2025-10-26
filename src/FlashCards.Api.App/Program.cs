@@ -6,8 +6,10 @@ using FlashCards.Api.DAL.Entities;
 using FlashCards.Api.DAL.Extensions;
 using FlashCards.Api.DAL.Installers;
 using FlashCards.Api.DAL.Mappers.Interfaces;
+using FlashCards.Api.DAL.Options;
 using FlashCards.Api.DAL.Repositories;
 using FlashCards.Api.DAL.Repositories.Extensions;
+using FlashCards.Api.DAL.Seeds;
 using FlashCards.Common.Objects.FilterObjects;
 using FlashCards.Common.Objects.Models.Card;
 using FlashCards.Common.Objects.Models.CardCollection;
@@ -34,6 +36,9 @@ void ConfigureDependencies(IServiceCollection serviceCollection, IConfiguration 
 builder.Services.AddScoped<ICardFacade, CardFacade>();
 builder.Services.AddScoped<IUserFacade, UserFacade>();
 builder.Services.AddScoped<ICardCollectionFacade, CardCollectionFacade>();
+builder.Services.AddScoped<IDbSeeder, DbSeeder>();
+builder.Services.Configure<DALOptions>(
+    builder.Configuration.GetSection("DALOptions"));
 
 // TOtotk tiez nejako inak podla cookbooku zatial aby slo
 builder.Services.AddEndpointsApiExplorer();
@@ -43,6 +48,12 @@ builder.Services.AddSwaggerGen();
 
 // Tuto vsetko mui uz but zaregistrovane
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var seeder = scope.ServiceProvider.GetRequiredService<IDbSeeder>();
+    await seeder.SeedAsync();
+}
 
 // Nieco z chata ze ci sme v produkcii alebo v develper mode
 if (app.Environment.IsDevelopment())
