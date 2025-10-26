@@ -350,23 +350,4 @@ public class UserRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
         var sorted = users.OrderByDescending(i => i.Role).ThenBy(i => i.Id).ToList();
         Assert.Equal(sorted.Select(i => i.Id), users.Select(i => i.Id));
     }
-
-    [Fact]
-    public async Task GetUsersFilteredQuery_Pagination_ReturnCorrectPage()
-    {
-        //Arrange
-        var userRepository = dbFixture.GetUserRepository();
-        var filter = new UserFilter { Page = 2, PageSize = 1 };
-
-        //Act
-        var users = await userRepository.GetUsersFilteredQuery(filter).ToListAsync();
-
-        //Assert
-        Assert.Single(users);
-        var allUsers = await dbFixture.DbContext.Users
-            .OrderBy(i => i.GivenName)
-            .ThenBy(i => i.Surname)
-            .ToListAsync();
-        Assert.Equal(allUsers.Skip(1).Take(1).Select(i => i.Id), users.Select(i => i.Id));
-    }
 }

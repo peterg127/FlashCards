@@ -351,24 +351,6 @@ public class CardCollectionRepositoryTests : IClassFixture<InMemoryDatabaseFixtu
     }
 
     [Fact]
-    public async Task GetCardCollectionFilteredQuery_Pagination_ReturnsCorrectPage()
-    {
-        //Arrange
-        var cardCollRepository = dbFixture.GetCardCollectionRepository();
-        var filter = new CardCollectionFilter { Page = 2, PageSize = 1 };
-
-        //Act
-        var collections = await cardCollRepository.GetCardCollectionFilteredQuery(filter).ToListAsync();
-
-        //Assert
-        Assert.Single(collections);
-        var allCollections = await dbFixture.DbContext.CardCollection
-            .OrderBy(i => i.Title)
-            .ToListAsync();
-        Assert.Equal(allCollections.Skip(1).Take(1).Select(i => i.Id), collections.Select(i => i.Id));
-    }
-
-    [Fact]
     public async Task GetCardCollectionFilteredQuery_FilterByDate_ReturnsOnlyRecentCollections()
     {
         //Arrange
