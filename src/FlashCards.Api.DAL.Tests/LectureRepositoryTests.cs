@@ -211,29 +211,31 @@ public class LectureRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
     }
 
     [Fact]
-    public async Task Search_ReturnOnlyMatching()
+    public Task Search_ReturnOnlyMatching()
     {
         //Arrange
         var lectureRepository = dbFixture.GetLectureRepository();
 
         //Act
-        var results = await lectureRepository.Search(i => i.IsCompleted == true);
+        var results = lectureRepository.SearchQuery(i => i.IsCompleted == true);
 
         //Assert
         Assert.NotEmpty(results);
         Assert.All(results, i => Assert.True(i.IsCompleted));
+        return Task.CompletedTask;
     }
 
     [Fact]
-    public async Task Search_NoMatch()
+    public Task Search_NoMatch()
     {
         //Arrange
         var lectureRepository = dbFixture.GetLectureRepository();
 
         //Act
-        var results = await lectureRepository.Search(i => i.IsCompleted == false);
+        var results = lectureRepository.SearchQuery(i => i.IsCompleted == false);
 
         //Assert
         Assert.Empty(results);
+        return Task.CompletedTask;
     }
 }

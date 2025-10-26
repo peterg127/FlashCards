@@ -11,5 +11,5 @@ public interface IRepository<TEntity> where TEntity : class, IEntity
     Task<TEntity> UpdateAsync(TEntity sourceEntity);
     Task DeleteAsync(Guid id);
     Task<bool> ExistsAsync(Guid id);
-    Task<List<TEntity>> Search(Expression<Func<TEntity, bool>> expr);
+    IQueryable<TEntity> SearchQuery(Expression<Func<TEntity, bool>> expr);
 }

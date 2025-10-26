@@ -11,7 +11,6 @@ public class UserRepository(FlashCardsDbContext dbContext, IEntityMapper<UserEnt
     : RepositoryBase<UserEntity>(dbContext, entityMapper)
 {
 
-
     public IQueryable<UserEntity> GetUsersFilteredQuery(UserFilter filter, bool tracking = false)
     {
         var query = BuildUserQuery(filter, tracking);
@@ -42,9 +41,6 @@ public class UserRepository(FlashCardsDbContext dbContext, IEntityMapper<UserEnt
 
             query = query.OrderBy(sortExpression);
         }
-
-        // pagination
-        query = query.ApplyPagination(filter);
 
         return query;
     }

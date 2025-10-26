@@ -46,5 +46,5 @@ public static partial class UserMapper
     [MapperIgnoreTarget(nameof(UserEntity.AttendedLectures))]
     [MapperIgnoreTarget(nameof(UserEntity.CreatedCollections))]
     [MapperIgnoreTarget(nameof(UserEntity.CardResults))]
-    public static partial UserEntity MapToItemEntity(this UserListModel model);
+    public static partial UserEntity MapToItemEntity(this UserUpdateModel model);
 }

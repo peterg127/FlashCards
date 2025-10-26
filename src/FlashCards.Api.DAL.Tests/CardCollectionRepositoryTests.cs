@@ -204,30 +204,32 @@ public class CardCollectionRepositoryTests : IClassFixture<InMemoryDatabaseFixtu
     }
 
     [Fact]
-    public async Task Search_ReturnOnlyMathcing()
+    public Task Search_ReturnOnlyMathcing()
     {
         //Arrange
         var cardCollRepository = dbFixture.GetCardCollectionRepository();
 
         //Act
-        var results = await cardCollRepository.Search(i => i.Description!.Contains("Simple arithmetic and number sense"));
+        var results = cardCollRepository.SearchQuery(i => i.Description!.Contains("Simple arithmetic and number sense"));
 
         //Assert
         Assert.NotEmpty(results);
         Assert.All(results, i => Assert.Contains("Simple arithmetic and number sens", i.Description));
+        return Task.CompletedTask;
     }
 
     [Fact]
-    public async Task Search_NoMatch()
+    public Task Search_NoMatch()
     {
         //Arrange
         var cardCollRepository = dbFixture.GetCardCollectionRepository();
 
         //Act
-        var results = await cardCollRepository.Search(i => i.Description!.Contains("No match"));
+        var results = cardCollRepository.SearchQuery(i => i.Description!.Contains("No match"));
 
         //Assert
         Assert.Empty(results);
+        return Task.CompletedTask;
     }
 
     [Fact]

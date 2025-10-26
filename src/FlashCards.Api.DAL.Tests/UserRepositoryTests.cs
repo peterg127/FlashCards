@@ -210,30 +210,32 @@ public class UserRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
     }
 
     [Fact]
-    public async Task Search_ReturnOnlyMatching()
+    public Task Search_ReturnOnlyMatching()
     {
         //Arrange
         var userRepository = dbFixture.GetUserRepository();
 
         //Act
-        var results = await userRepository.Search(i => i.Role.Contains("Teacher"));
+        var results = userRepository.SearchQuery(i => i.Role.Contains("Teacher"));
 
         //Assert
         Assert.NotEmpty(results);
         Assert.All(results, i => Assert.Contains("Teacher", i.Role));
+        return Task.CompletedTask;
     }
 
     [Fact]
-    public async Task Search_NoMatch()
+    public Task Search_NoMatch()
     {
         //Arrange
         var userRepository = dbFixture.GetUserRepository();
 
         //Act
-        var results = await userRepository.Search(i => i.Role.Contains("Admin"));
+        var results = userRepository.SearchQuery(i => i.Role.Contains("Admin"));
 
         //Assert
         Assert.Empty(results);
+        return Task.CompletedTask;
     }
 
     [Fact]

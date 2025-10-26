@@ -43,9 +43,6 @@ public class CardCollectionRepository(FlashCardsDbContext dbContext, IEntityMapp
             query = query.OrderBy(sortExpression);
         }
 
-        // pagination
-        query = query.ApplyPagination(filter);
-
         return query;
     }
 

@@ -216,30 +216,32 @@ public class CardRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
     }
 
     [Fact]
-    public async Task Search_ReturnOnlyMatching()
+    public Task Search_ReturnOnlyMatching()
     {
         //Arrange
         var cardRepository = dbFixture.GetCardRepository();
 
         //Act
-        var results = await cardRepository.Search(i => i.Description!.Contains("Basic"));
+        var results = cardRepository.SearchQuery(i => i.Description!.Contains("Basic"));
 
         //Assert
         Assert.NotEmpty(results);
         Assert.All(results, i => Assert.Contains("Basic", i.Description));
+        return Task.CompletedTask;
     }
 
     [Fact]
-    public async Task Search_NoMatch()
+    public Task Search_NoMatch()
     {
         //Arrange
         var cardRepository = dbFixture.GetCardRepository();
 
         //Act
-        var results = await cardRepository.Search(i => i.Description!.Contains("Update"));
+        var results = cardRepository.SearchQuery(i => i.Description!.Contains("Update"));
 
         //Assert
         Assert.Empty(results);
+        return Task.CompletedTask;
     }
 
     [Fact]

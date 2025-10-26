@@ -198,29 +198,31 @@ public class CardResultRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
     }
 
     [Fact]
-    public async Task Search_ReturnOnlyMatching()
+    public Task Search_ReturnOnlyMatching()
     {
         //Arrange
         var cardResultRepository = dbFixture.GetCardResultRepository();
 
         //Act
-        var results = await cardResultRepository.Search(i => i.UserId == dbFixture.UserGuids[1]);
+        var results =  cardResultRepository.SearchQuery(i => i.UserId == dbFixture.UserGuids[1]);
 
         //Assert
         Assert.NotEmpty(results);
         Assert.All(results, i => Assert.Equal(dbFixture.UserGuids[1], i.UserId));
+        return Task.CompletedTask;
     }
 
     [Fact]
-    public async Task Search_NoMatch()
+    public Task Search_NoMatch()
     {
         //Arrange
         var cardResultRepository = dbFixture.GetCardResultRepository();
 
         //Act
-        var results = await cardResultRepository.Search(i => i.UserId == dbFixture.UserGuids[0]);
+        var results =  cardResultRepository.SearchQuery(i => i.UserId == dbFixture.UserGuids[0]);
 
         //Assert
         Assert.Empty(results);
+        return Task.CompletedTask;
     }
 }
