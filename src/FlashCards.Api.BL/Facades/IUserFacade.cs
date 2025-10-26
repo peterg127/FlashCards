@@ -4,18 +4,19 @@ namespace FlashCards.Api.BL.Facades;
 
 public interface IUserFacade
 {
-    Task<List<UserListModel>> GetAllAsync(
-        int? page = null,
-        int? pageSize = null,
-        bool? ascending = null,
-        string? roleEquals = null,
-        string[]? sortFields = null);
+    //Task<List<UserListModel>> GetAllAsync(
+    //    int? page = null,
+    //    int? pageSize = null,
+    //    bool? ascending = null,
+    //    string? roleEquals = null,
+    //    string[]? sortFields = null);
 
     Task<UserDetailModel?> GetByIdAsync(Guid id);
 
-    Task<UserListModel> CreateAsync(UserCreateModel model);
+    Task<UserDetailModel> CreateAsync(UserCreateModel model, Guid userId);
 
-    Task<UserListModel?> UpdateAsync(UserUpdateModel model);
+    Task<UserDetailModel?> UpdateAsync(UserUpdateModel model, Guid userId);
 
     Task<bool> DeleteAsync(Guid id);
+    Task<bool> ExistsAsync(Guid id);
 }
