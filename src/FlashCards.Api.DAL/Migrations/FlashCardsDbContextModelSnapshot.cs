@@ -97,6 +97,9 @@ namespace FlashCards.Api.DAL.Migrations
                     b.Property<Guid>("CardId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<bool?>("IsCorrect")
+                        .HasColumnType("bit");
+
                     b.Property<Guid>("LectureId")
                         .HasColumnType("uniqueidentifier");
 

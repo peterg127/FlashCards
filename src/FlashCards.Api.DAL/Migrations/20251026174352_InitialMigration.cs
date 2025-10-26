@@ -106,7 +106,8 @@ namespace FlashCards.Api.DAL.Migrations
                     CardId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     AnsweredAt = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    LectureId = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
+                    LectureId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    IsCorrect = table.Column<bool>(type: "bit", nullable: true)
                 },
                 constraints: table =>
                 {
