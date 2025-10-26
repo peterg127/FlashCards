@@ -1,4 +1,6 @@
 ﻿using FlashCards.Api.DAL.Entities;
+using FlashCards.Common.Objects.FilterObjects;
+using Microsoft.EntityFrameworkCore;
 
 namespace FlashCards.Api.DAL.Tests;
 
@@ -224,5 +226,47 @@ public class CardResultRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
         //Assert
         Assert.Empty(results);
         return Task.CompletedTask;
+    }
+
+    [Fact]
+    public async Task GetCardResultsFilteredQuery_WithUser()
+    {
+        //Arrange
+        var cardResultRepository = dbFixture.GetCardResultRepository();
+        var filter = new CardResultFilter { WithUser = true };
+
+        //Act
+        var cards = await cardResultRepository.GetCardResultsFilteredQuery(filter).ToListAsync();
+
+        //Assert
+        Assert.All(cards, i => Assert.NotNull(i.User));
+    }
+
+    [Fact]
+    public async Task GetCardResultsFilteredQuery_WithLecture()
+    {
+        //Arrange
+        var cardResultRepository = dbFixture.GetCardResultRepository();
+        var filter = new CardResultFilter { WithLecture = true };
+
+        //Act
+        var cards = await cardResultRepository.GetCardResultsFilteredQuery(filter).ToListAsync();
+
+        //Assert
+        Assert.All(cards, i => Assert.NotNull(i.Lecture));
+    }
+
+    [Fact]
+    public async Task GetCardResultsFilteredQuery_WithCard()
+    {
+        //Arrange
+        var cardResultRepository = dbFixture.GetCardResultRepository();
+        var filter = new CardResultFilter { WithCard = true };
+
+        //Act
+        var cards = await cardResultRepository.GetCardResultsFilteredQuery(filter).ToListAsync();
+
+        //Assert
+        Assert.All(cards, i => Assert.NotNull(i.Card));
     }
 }

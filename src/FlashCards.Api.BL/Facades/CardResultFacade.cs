@@ -1,11 +1,11 @@
 ﻿using FlashCards.Api.BL.Facades.Interfaces;
 using FlashCards.Api.BL.Mappers;
-using FlashCards.Api.DAL.Repositories;
+using FlashCards.Api.DAL.Repositories.Interfaces;
 using FlashCards.Common.Objects.Models.CardResult;
 
 namespace FlashCards.Api.BL.Facades;
 
-public class CardResultFacade(CardResultRepository cardResultRepository) : ICardResultFacade
+public class CardResultFacade(ICardResultRepository cardResultRepository) : ICardResultFacade
 {
     public async Task<bool> CreateAsync(CardResultCreateModel model)
     {

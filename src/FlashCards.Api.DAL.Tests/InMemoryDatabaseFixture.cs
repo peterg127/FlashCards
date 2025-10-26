@@ -235,8 +235,8 @@ public class InMemoryDatabaseFixture : IDatabaseFixture
         return new RepositoryBase<LectureEntity>(DbContext, new LectureEntityMapper());
     }
 
-    public RepositoryBase<CardResultEntity> GetCardResultRepository()
+    public CardResultRepository GetCardResultRepository()
     {
-        return new RepositoryBase<CardResultEntity>(DbContext, new CardResultMapper());
+        return new CardResultRepository(DbContext, new CardResultMapper());
     }
 }

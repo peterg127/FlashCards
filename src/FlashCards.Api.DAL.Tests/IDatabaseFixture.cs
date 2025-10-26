@@ -9,7 +9,7 @@ public interface IDatabaseFixture : IAsyncLifetime
     CardRepository GetCardRepository();
     CardCollectionRepository GetCardCollectionRepository();
     RepositoryBase<LectureEntity> GetLectureRepository();
-    RepositoryBase<CardResultEntity> GetCardResultRepository();
+    CardResultRepository GetCardResultRepository();
     UserRepository GetUserRepository();
     IList<Guid> CardGuids { get; }
     IList<Guid> CardCollectionGuids { get; }
