@@ -311,7 +311,7 @@ cardResults.MapPost("/", async ([FromServices] ICardResultFacade cardResultFacad
             model.IsCorrect
         );
 
-        return result ? Results.Ok() : // 200 OK
+        return result ? Results.Ok(model.IsCorrect) : // 200 OK
             Results.BadRequest("Failed to mark card result as correct.");
     })
     .WithName("MarkCardResultAsCorrect")
