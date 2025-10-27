@@ -1,0 +1,215 @@
+﻿using FlashCards.Api.DAL.Entities;
+using FlashCards.Api.DAL.Options;
+using FlashCards.Common.Enums;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+
+namespace FlashCards.Api.DAL.Seeds;
+
+public class DbSeeder(FlashCardsDbContext dbContext, IOptions<DALOptions> options) : IDbSeeder
+{
+    public void Seed() => SeedAsync().GetAwaiter().GetResult();
+
+    public IList<Guid> CardGuids { get; } = new List<Guid>
+    {
+        new("beac4442-bac7-4ef3-adea-be5f5c458b07"),
+        new("49783723-78fe-4a7a-a42a-1a624d41313a"),
+        new("ac92213f-c8b6-4b6e-b91c-932f033c7b57"),
+        new("04c2cac7-3b78-48e4-8c3c-a0287477d64f"),
+        new("4a551f5a-1662-4703-a122-fc857bbb4cb1"),
+        new("c8979236-d6c5-493e-bdf2-05211050ac5d"),
+        new("82d3b058-3edd-4e8e-a6f7-7fb141f4160b")
+    };
+
+    public IList<Guid> CardCollectionGuids { get; } = new List<Guid>
+    {
+        new("a04e7df3-dac2-48a7-ad99-654281449d65"),
+        new("75459f75-0703-4ef5-a5a0-3483454a9bd8")
+    };
+
+    public IList<Guid> CardResultGuids { get; } = new List<Guid>
+    {
+        new("c6b98cb5-0825-4b08-b554-780cabbd39a8"),
+        new("34f322d2-e145-47d8-b7c9-97d6c54c4831"),
+        new("505b8220-af23-4c7e-ac71-d258f0f2a642"),
+    };
+
+    public IList<Guid> LectureGuids { get; } = new List<Guid>
+    {
+        new("d547eec0-db16-413c-aaa0-3a69768b80f1"),
+    };
+
+    public IList<Guid> UserGuids { get; } = new List<Guid>
+    {
+        new("5076d826-2ce5-4c74-b613-76165abbd617"),
+        new("a417a088-e211-4c16-a08d-cd254a6faa27")
+    };
+
+    public async Task SeedAsync(CancellationToken cancellationToken = default)
+    {
+        await dbContext.Database.MigrateAsync(cancellationToken);
+
+        if (options.Value.SeedDemoData)
+        {
+            if (!dbContext.Users.Any())
+            {
+                dbContext.Users.AddRange(
+                    new UserEntity
+                    {
+                        Id = UserGuids[0],
+                        GivenName = "Jack",
+                        Surname = "Black",
+                        Role = "Teacher",
+                    },
+                    new UserEntity
+                    {
+                        Id = UserGuids[1],
+                        GivenName = "Adam",
+                        Surname = "White",
+                        Role = "Student",
+                    });
+            }
+
+            if (!dbContext.CardCollection.Any())
+            {
+                dbContext.CardCollection.AddRange(
+                    new CardCollectionEntity
+                    {
+                        Id = CardCollectionGuids[0],
+                        Title = "Math Basics",
+                        CardsStartTime = DateTime.UtcNow.AddDays(-30),
+                        CardsEndTime = DateTime.UtcNow.AddDays(7),
+                        Description = "Simple arithmetic and number sense",
+                        CreatorId = UserGuids[0]
+                    },
+                    new CardCollectionEntity
+                    {
+                        Id = CardCollectionGuids[1],
+                        Title = "Science Facts",
+                        CardsStartTime = DateTime.UtcNow.AddDays(1),
+                        CardsEndTime = DateTime.UtcNow.AddDays(4),
+                        Description = "Basic science trivia",
+                        CreatorId = UserGuids[0]
+                    });
+            }
+
+            if (!dbContext.Cards.Any())
+            {
+                dbContext.Cards.AddRange(
+                    new CardEntity
+                    {
+                        Id = CardGuids[0],
+                        QuestionType = CardQuestionType.Text,
+                        QuestionText = "What is 7 + 5?",
+                        AnswerType = CardAnswerType.Text,
+                        CorrectAnswerText = "12",
+                        Description = "Basic Addition",
+                        CardCollectionId = CardCollectionGuids[0],
+                    },
+                    new CardEntity
+                    {
+                        Id = CardGuids[1],
+                        QuestionType = CardQuestionType.Text,
+                        QuestionText = "What is the square root of 81?",
+                        AnswerType = CardAnswerType.Text,
+                        CorrectAnswerText = "9",
+                        Description = "Square root problem",
+                        CardCollectionId = CardCollectionGuids[0],
+                    },
+                    new CardEntity
+                    {
+                        Id = CardGuids[2],
+                        QuestionType = CardQuestionType.Text,
+                        QuestionText = "Solve for x: 2x + 3 = 11",
+                        AnswerType = CardAnswerType.Text,
+                        CorrectAnswerText = "4",
+                        Description = "Simple algebra",
+                        CardCollectionId = CardCollectionGuids[0],
+                    },
+                    new CardEntity
+                    {
+                        Id = CardGuids[3],
+                        QuestionType = CardQuestionType.Text,
+                        QuestionText = "What is the derivate of x^2?",
+                        AnswerType = CardAnswerType.Text,
+                        CorrectAnswerText = "2x",
+                        Description = "Basic calculus",
+                        CardCollectionId = CardCollectionGuids[0],
+                    },
+                    new CardEntity
+                    {
+                        Id = CardGuids[4],
+                        QuestionType = CardQuestionType.Text,
+                        QuestionText = "What gas do plants absorb from the atmosphere?",
+                        AnswerType = CardAnswerType.Text,
+                        CorrectAnswerText = "Carbon dioxide",
+                        Description = "Photosynthesis basics",
+                        CardCollectionId = CardCollectionGuids[1],
+                    },
+                    new CardEntity
+                    {
+                        Id = CardGuids[5],
+                        QuestionType = CardQuestionType.Image,
+                        QuestionText = "What is the chemical symbol for water?",
+                        AnswerType = CardAnswerType.None,
+                        CorrectAnswerText = "H2O",
+                        Description = "Periodic table",
+                        CardCollectionId = CardCollectionGuids[1],
+                    },
+                    new CardEntity
+                    {
+                        Id = CardGuids[6],
+                        QuestionType = CardQuestionType.Text,
+                        QuestionText = "What planet is known as the Red Planet?",
+                        AnswerType = CardAnswerType.Text,
+                        CorrectAnswerText = "Mars",
+                        Description = "Astronomy trivia",
+                        CardCollectionId = CardCollectionGuids[1],
+                    });
+            }
+
+            if (!dbContext.Lectures.Any())
+            {
+                dbContext.Lectures.AddRange(
+                    new LectureEntity
+                    {
+                        Id = LectureGuids[0],
+                        IsCompleted = true,
+                        CardCollectionId = CardCollectionGuids[0],
+                        UserId = UserGuids[1],
+                    });
+            }
+
+            if (!dbContext.CardResults.Any())
+            {
+                dbContext.CardResults.AddRange(
+                    new CardResultEntity
+                    {
+                        Id = CardResultGuids[0],
+                        CardId = CardGuids[0],
+                        UserId = UserGuids[1],
+                        LectureId = LectureGuids[0],
+                        AnsweredAt = DateTime.UtcNow.AddMinutes(60),
+                    },
+                    new CardResultEntity
+                    {
+                        Id = CardResultGuids[1],
+                        CardId = CardGuids[1],
+                        UserId = UserGuids[1],
+                        LectureId = LectureGuids[0],
+                        AnsweredAt = DateTime.UtcNow.AddMinutes(63),
+                    },
+                    new CardResultEntity
+                    {
+                        Id = CardResultGuids[2],
+                        CardId = CardGuids[2],
+                        UserId = UserGuids[1],
+                        LectureId = LectureGuids[0],
+                        AnsweredAt = DateTime.UtcNow.AddMinutes(65),
+                    });
+            }
+        }
+
+        await dbContext.SaveChangesAsync(cancellationToken);
+    }
+}

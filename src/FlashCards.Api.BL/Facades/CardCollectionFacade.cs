@@ -1,0 +1,98 @@
+﻿using FlashCards.Api.BL.Facades.Interfaces;
+using FlashCards.Api.BL.Mappers;
+using FlashCards.Api.DAL.Entities;
+using FlashCards.Common.Objects.Models.CardCollection;
+using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
+using FlashCards.Api.DAL.Repositories.Interfaces;
+using FlashCards.Common.Objects.FilterObjects;
+
+namespace FlashCards.Api.BL.Facades;
+
+public class CardCollectionFacade(ICardCollectionRepository cardCollectionRepository, ICardRepository cardRepository) : ICardCollectionFacade
+{
+    public IQueryable<CardCollectionListModel> GetQuery(CardCollectionFilter filter, Guid userId, bool tracking = false)
+        => cardCollectionRepository
+            .GetCardCollectionFilteredQuery(filter, tracking)
+            .ProjectToListModel(userId);
+
+    public async Task<CardCollectionDetailModel?> GetByIdAsync(Guid id, Guid userId)
+    {
+        var entity = await cardCollectionRepository.GetByIdAsync(id);
+        return entity?.MapToDetailModel();
+    }
+
+    public async Task<int> GetCountAsync(CardCollectionFilter filter, bool tracking = false)
+        => await cardCollectionRepository
+            .GetCardCollectionFilteredQuery(filter, tracking)
+            .CountAsync()
+            .ConfigureAwait(false);
+
+    public async Task<CardCollectionDetailModel> CreateAsync(CardCollectionCreateModel model)
+    {
+
+        var entity = model.MapToEntity();
+
+        var createdEntity = await cardCollectionRepository.InsertAsync(entity);
+
+        return createdEntity.MapToDetailModel();
+    }
+
+    public async Task<CardCollectionDetailModel?> UpdateAsync(CardCollectionUpdateModel model)
+    {
+        if (!await cardCollectionRepository.ExistsAsync(model.Id)) return null;
+
+        var entity = model.MapToEntity();
+        var updatedEntity = await cardCollectionRepository.UpdateAsync(entity);
+
+        return updatedEntity.MapToDetailModel();
+    }
+
+    public async Task<bool> DeleteAsync(Guid id)
+    {
+        var exists = await cardCollectionRepository.ExistsAsync(id);
+        if (!exists)
+            return false;
+
+        await cardCollectionRepository.DeleteAsync(id);
+        return true;
+    }
+
+    public async Task<bool> ExistsAsync(Guid id)
+        => await cardCollectionRepository.ExistsAsync(id);
+
+    public async Task<List<CardCollectionListModel>> FindByTitleAsync(string titlePart)
+        => await SearchInternalAsync(c =>
+            c.Title.ToLower().Contains(titlePart.ToLower()));
+
+    public async Task<List<CardCollectionListModel>> FindByCreatorNameAsync(string namePart)
+        => await SearchInternalAsync(c =>
+            c.Creator != null &&
+            (
+                c.Creator.GivenName.ToLower().Contains(namePart.ToLower()) ||
+                c.Creator.Surname.ToLower().Contains(namePart.ToLower())
+            ));
+
+
+    private async Task<List<CardCollectionListModel>> SearchInternalAsync(Expression<Func<CardCollectionEntity, bool>> predicate)
+    {
+        var query = cardCollectionRepository.SearchQuery(predicate);
+        return await query.ProjectToListModel(Guid.Empty).ToListAsync();
+    }
+
+    public async Task<CardCollectionDetailModel?> AddCardToCardCollection(Guid cardId, Guid cardCollectionId, Guid userId)
+    {
+        if (!await cardCollectionRepository.ExistsAsync(cardCollectionId)) return null;
+
+        var cardEntity = await cardRepository.GetByIdAsync(cardId);
+        if (cardEntity is null) return null;
+
+        if (cardEntity.CardCollectionId == cardCollectionId)
+            return await GetByIdAsync(cardCollectionId, userId);
+
+        cardEntity.CardCollectionId = cardCollectionId;
+        await cardRepository.UpdateAsync(cardEntity);
+
+        return await GetByIdAsync(cardCollectionId, userId);
+    }
+}
