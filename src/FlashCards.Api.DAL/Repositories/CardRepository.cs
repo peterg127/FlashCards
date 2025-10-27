@@ -1,12 +1,13 @@
 ﻿using FlashCards.Api.DAL.Entities;
 using FlashCards.Api.DAL.Mappers.Interfaces;
+using FlashCards.Api.DAL.Repositories.Interfaces;
 using FlashCards.Common.Objects.FilterObjects;
 using Microsoft.EntityFrameworkCore;
 
 namespace FlashCards.Api.DAL.Repositories;
 
 public class CardRepository(FlashCardsDbContext dbContext, IEntityMapper<CardEntity> entityMapper) 
-    : RepositoryBase<CardEntity>(dbContext, entityMapper)
+    : RepositoryBase<CardEntity>(dbContext, entityMapper), ICardRepository
 {
     public IQueryable<CardEntity> GetCardsFilteredQuery(CardFilter filter, bool tracking = false)
     {
@@ -15,7 +16,7 @@ public class CardRepository(FlashCardsDbContext dbContext, IEntityMapper<CardEnt
         return query;
     }
 
-    private IQueryable<CardEntity> BuildCardQuery(CardFilter filter,bool tracking)
+    private IQueryable<CardEntity> BuildCardQuery(CardFilter filter, bool tracking)
     {
         var query = Query(tracking);
         if (filter.WithCardResult)

@@ -8,5 +8,4 @@ public record CardListModel : IWithId
     public CardQuestionType QuestionType { get; set; }
     public string? QuestionText { get; set; }
     public CardAnswerType AnswerType { get; set; }
-    //public Guid CardCollectionId { get; set; }
 }

@@ -52,8 +52,6 @@ public class RepositoryBase<TEntity>(FlashCardsDbContext dbContext, IEntityMappe
     public async Task<bool> ExistsAsync(Guid id)
         => await dbContext.Set<TEntity>().AnyAsync(entity => entity.Id == id);
 
-    public async Task<List<TEntity>> Search(Expression<Func<TEntity, bool>> expr)
-        => await dbContext.Set<TEntity>()
-            .Where(expr)
-            .ToListAsync();
+    public IQueryable<TEntity> SearchQuery(Expression<Func<TEntity, bool>> expr)
+        => dbContext.Set<TEntity>().Where(expr);
 }

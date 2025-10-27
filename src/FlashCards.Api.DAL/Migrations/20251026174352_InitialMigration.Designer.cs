@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace FlashCards.Api.DAL.Migrations
 {
     [DbContext(typeof(FlashCardsDbContext))]
-    [Migration("20251020202343_InitialMigration")]
+    [Migration("20251026174352_InitialMigration")]
     partial class InitialMigration
     {
         /// <inheritdoc />
@@ -99,6 +99,9 @@ namespace FlashCards.Api.DAL.Migrations
 
                     b.Property<Guid>("CardId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool?>("IsCorrect")
+                        .HasColumnType("bit");
 
                     b.Property<Guid>("LectureId")
                         .HasColumnType("uniqueidentifier");

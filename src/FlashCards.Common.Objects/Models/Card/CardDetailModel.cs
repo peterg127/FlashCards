@@ -2,9 +2,9 @@
 using FlashCards.Common.Objects.Models.CardCollection;
 using FlashCards.Common.Objects.Models.CardResult;
 
-namespace FlashCards.Common.Objects.Models;
+namespace FlashCards.Common.Objects.Models.Card;
 
-public record CardListModel : IWithId
+public record CardDetailModel : IWithId
 {
     public Guid Id { get; set; }
     public required CardQuestionType QuestionType { get; set; }
@@ -14,6 +14,6 @@ public record CardListModel : IWithId
     public string? CorrectAnswerText { get; set; }
     public string? Description { get; set; }
     public required Guid CardCollectionId { get; set; }
-    public CardCollectionListModel? CardCollection { get; set; }
-    public IList<CardResultListModel> CardResults { get; set; } = [];
+    //public CardCollectionListModel? CardCollection { get; set; }
+    public IList<CardResultDetailModel> CardResults { get; set; } = [];
 }
