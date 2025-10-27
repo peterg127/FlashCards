@@ -1,8 +1,10 @@
 ﻿using FlashCards.Api.BL.Facades.Interfaces;
 using FlashCards.Api.BL.Mappers;
 using FlashCards.Api.DAL.Entities;
+using FlashCards.Api.DAL.Repositories;
 using FlashCards.Api.DAL.Repositories.Interfaces;
 using FlashCards.Common.Objects.FilterObjects;
+using FlashCards.Common.Objects.Models.CardCollection;
 using FlashCards.Common.Objects.Models.User;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
@@ -15,13 +17,11 @@ public class UserFacade(IUserRepository userRepository) : IUserFacade
         => userRepository
             .GetUsersFilteredQuery(filter, tracking)
             .ProjectToListModel();
-    public async Task<UserListModel?> GetByIdAsync(Guid id,  bool tracking = false)
-        => await userRepository
-            .Query(tracking)
-            .Where(i => i.Id == id)
-            .ProjectToListModel()
-            .FirstOrDefaultAsync()
-            .ConfigureAwait(false);
+    public async Task<UserDetailModel?> GetByIdAsync(Guid id, Guid userId)
+    {
+        var entity = await userRepository.GetByIdAsync(id);
+        return entity?.MapToDetailModel(userId);
+    }
 
     public async Task<int> GetCountAsync(UserFilter filter, bool tracking = false)
         => await userRepository

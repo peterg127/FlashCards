@@ -16,13 +16,11 @@ public class CardCollectionFacade(ICardCollectionRepository cardCollectionReposi
             .GetCardCollectionFilteredQuery(filter, tracking)
             .ProjectToListModel(userId);
 
-    public async Task<CardCollectionListModel?> GetByIdAsync(Guid id, Guid userId, bool tracking = false)
-        => await cardCollectionRepository
-            .Query(tracking)
-            .Where(i => i.Id == id)
-            .ProjectToListModel(userId)
-            .FirstOrDefaultAsync()
-            .ConfigureAwait(false);
+    public async Task<CardCollectionDetailModel?> GetByIdAsync(Guid id, Guid userId)
+    {
+        var entity = await cardCollectionRepository.GetByIdAsync(id);
+        return entity?.MapToDetailModel();
+    }
 
     public async Task<int> GetCountAsync(CardCollectionFilter filter, bool tracking = false)
         => await cardCollectionRepository
@@ -82,7 +80,7 @@ public class CardCollectionFacade(ICardCollectionRepository cardCollectionReposi
         return await query.ProjectToListModel(Guid.Empty).ToListAsync();
     }
 
-    public async Task<CardCollectionListModel?> AddCardToCardCollection(Guid cardId, Guid cardCollectionId, Guid userId)
+    public async Task<CardCollectionDetailModel?> AddCardToCardCollection(Guid cardId, Guid cardCollectionId, Guid userId)
     {
         if (!await cardCollectionRepository.ExistsAsync(cardCollectionId)) return null;
 

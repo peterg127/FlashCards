@@ -1,13 +1,8 @@
 using FlashCards.Api.BL.Facades;
 using FlashCards.Api.BL.Facades.Interfaces;
-using FlashCards.Api.BL.Mappers;
-using FlashCards.Api.DAL;
-using FlashCards.Api.DAL.Entities;
 using FlashCards.Api.DAL.Extensions;
 using FlashCards.Api.DAL.Installers;
-using FlashCards.Api.DAL.Mappers.Interfaces;
 using FlashCards.Api.DAL.Options;
-using FlashCards.Api.DAL.Repositories;
 using FlashCards.Api.DAL.Repositories.Extensions;
 using FlashCards.Api.DAL.Seeds;
 using FlashCards.Common.Objects.FilterObjects;
@@ -17,7 +12,6 @@ using FlashCards.Common.Objects.Models.CardResult;
 using FlashCards.Common.Objects.Models.User;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 var builder = WebApplication.CreateBuilder(args);
 ConfigureDependencies(builder.Services, builder.Configuration);
@@ -28,25 +22,15 @@ void ConfigureDependencies(IServiceCollection serviceCollection, IConfiguration 
                            ?? throw new ArgumentException("The connection string is missing");
     serviceCollection.AddInstaller<ApiDALInstaller>(connectionString);
 }
-
-
-//builder.Services.AddSingleton<CardMapper>();
-//builder.Services.AddSingleton<UserMapper>();
-//builder.Services.AddSingleton<CardCollectionMapper>();
 builder.Services.AddScoped<ICardFacade, CardFacade>();
 builder.Services.AddScoped<IUserFacade, UserFacade>();
 builder.Services.AddScoped<ICardCollectionFacade, CardCollectionFacade>();
 builder.Services.AddScoped<IDbSeeder, DbSeeder>();
 builder.Services.Configure<DALOptions>(
     builder.Configuration.GetSection("DALOptions"));
-
-// TOtotk tiez nejako inak podla cookbooku zatial aby slo
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-
-
-// Tuto vsetko mui uz but zaregistrovane
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
@@ -55,16 +39,11 @@ using (var scope = app.Services.CreateScope())
     await seeder.SeedAsync();
 }
 
-// Nieco z chata ze ci sme v produkcii alebo v develper mode
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
-
-
-
-// PRvy endpoint na karty A CRUD operacie
 
 var cards = app.MapGroup("/api/cards").WithTags("Card");
 
@@ -124,15 +103,6 @@ cards.MapDelete("/{id:guid}", async ([FromServices] ICardFacade cardFacade, Guid
 .WithName("DeleteCard")
 .WithOpenApi();
 
-
-
-////////USERS CRUD operacie ednpointy
-
-
-
-
-
-
 var users = app.MapGroup("/api/users").WithTags("User");
 
 users.MapGet("/", async (
@@ -166,7 +136,7 @@ users.MapGet("/", async (
 // GET BY ID
 users.MapGet("/{id:guid}", async ([FromServices] IUserFacade userFacade, Guid id) =>
     {
-        var result = await userFacade.GetByIdAsync(id);
+        var result = await userFacade.GetByIdAsync(id, Guid.Empty);
         return result != null ? Results.Ok(result) : Results.NotFound();
     })
     .WithName("GetUserById")
@@ -349,3 +319,7 @@ cardResults.MapDelete("/{id:guid}", async ([FromServices] ICardResultFacade card
     .WithOpenApi();
 
 app.Run();
+
+public partial class Program
+{
+}

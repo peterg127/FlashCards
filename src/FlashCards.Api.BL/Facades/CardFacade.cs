@@ -1,8 +1,10 @@
 ﻿using FlashCards.Api.BL.Facades.Interfaces;
 using FlashCards.Api.BL.Mappers;
+using FlashCards.Api.DAL.Repositories;
 using FlashCards.Api.DAL.Repositories.Interfaces;
 using FlashCards.Common.Objects.FilterObjects;
 using FlashCards.Common.Objects.Models.Card;
+using FlashCards.Common.Objects.Models.CardCollection;
 using Microsoft.EntityFrameworkCore;
 
 namespace FlashCards.Api.BL.Facades;
@@ -14,13 +16,11 @@ public class CardFacade(ICardRepository cardRepository) : ICardFacade
             .GetCardsFilteredQuery(filter, tracking)
             .ProjectToListModel();
 
-    public async Task<CardListModel?> GetByIdAsync(Guid id, bool tracking = false)
-        => await cardRepository
-            .Query(tracking)
-            .Where(i => i.Id == id)
-            .ProjectToListModel()
-            .FirstOrDefaultAsync()
-            .ConfigureAwait(false);
+    public async Task<CardDetailModel?> GetByIdAsync(Guid id, bool tracking = false)
+    {
+        var entity = await cardRepository.GetByIdAsync(id);
+        return entity?.MapToDetailModel();
+    }
 
     public async Task<int> GetCountAsync(CardFilter filter, bool tracking = false)
         => await cardRepository
