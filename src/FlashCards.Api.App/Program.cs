@@ -25,6 +25,7 @@ void ConfigureDependencies(IServiceCollection serviceCollection, IConfiguration 
 builder.Services.AddScoped<ICardFacade, CardFacade>();
 builder.Services.AddScoped<IUserFacade, UserFacade>();
 builder.Services.AddScoped<ICardCollectionFacade, CardCollectionFacade>();
+builder.Services.AddScoped<ICardResultFacade, CardResultFacade>();
 builder.Services.AddScoped<IDbSeeder, DbSeeder>();
 builder.Services.Configure<DALOptions>(
     builder.Configuration.GetSection("DALOptions"));
@@ -297,17 +298,25 @@ cardCollections.MapGet("/search", async (
 
 var cardResults = app.MapGroup("/api/cardresults").WithTags("CardResult");
 
-// POST: Create a new card result
+// POST: Marks a card result as correct or incorrect, creating it if it doesn't exist
 cardResults.MapPost("/", async ([FromServices] ICardResultFacade cardResultFacade, CardResultCreateModel model) =>
     {
-        var result = await cardResultFacade.CreateAsync(model);
-        if (result)
-            return Results.Ok();           // 200 OK
-        else
-            return Results.BadRequest();
+        if (model.CardId == Guid.Empty || model.UserId == Guid.Empty || model.LectureId == Guid.Empty)
+            return Results.BadRequest("CardId, UserId, and LectureId must be provided.");
+
+        var result = await cardResultFacade.MarkCardResultAsCorrectAsync(
+            model.CardId,
+            model.UserId,
+            model.LectureId,
+            model.IsCorrect
+        );
+
+        return result ? Results.Ok() : // 200 OK
+            Results.BadRequest("Failed to mark card result as correct.");
     })
-    .WithName("CreateCardResult")
+    .WithName("MarkCardResultAsCorrect")
     .WithOpenApi();
+
 
 // DELETE: Delete a card result by ID
 cardResults.MapDelete("/{id:guid}", async ([FromServices] ICardResultFacade cardResultFacade, Guid id) =>
