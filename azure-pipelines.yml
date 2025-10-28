@@ -1,0 +1,40 @@
+# ASP.NET Core (.NET 9)
+# Build, test, and publish a .NET 9 Web API
+
+trigger:
+- main
+
+pool:
+  vmImage: 'windows-latest'  # or 'ubuntu-latest' (both work)
+
+variables:
+  buildConfiguration: 'Release'
+
+steps:
+# 1. Install .NET 9 SDK
+- task: UseDotNet@2
+  inputs:
+    packageType: 'sdk'
+    version: '9.0.304'
+
+# 2. Restore NuGet packages
+- script: dotnet restore
+  displayName: 'Restore dependencies'
+
+# 3. Build
+- script: dotnet build --configuration $(buildConfiguration)
+  displayName: 'Build'
+
+# 4. Run tests (if you have them)
+- script: dotnet test --configuration $(buildConfiguration) --no-build
+  displayName: 'Run unit tests'
+
+# 5. Publish for deployment
+- script: dotnet publish --configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)
+  displayName: 'Publish'
+
+# 6. Save artifacts
+- task: PublishBuildArtifacts@1
+  inputs:
+    PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+    ArtifactName: 'drop'
