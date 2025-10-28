@@ -19,18 +19,22 @@ steps:
 
 # 2. Restore NuGet packages
 - script: dotnet restore
+  workingDirectory: src
   displayName: 'Restore dependencies'
 
 # 3. Build
 - script: dotnet build --configuration $(buildConfiguration)
+  workingDirectory: src
   displayName: 'Build'
 
 # 4. Run tests (if you have them)
 - script: dotnet test --configuration $(buildConfiguration) --no-build
+  workingDirectory: src
   displayName: 'Run unit tests'
 
 # 5. Publish for deployment
 - script: dotnet publish --configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)
+  workingDirectory: src
   displayName: 'Publish'
 
 # 6. Save artifacts
