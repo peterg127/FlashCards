@@ -1,0 +1,36 @@
+trigger:
+  - main
+
+pool:
+  vmImage: 'windows-latest'
+
+variables:
+  buildConfiguration: 'Release'
+
+steps:
+  - task: UseDotNet@2
+    inputs:
+      packageType: 'sdk'
+      version: '9.0.304'
+
+  - script: dotnet restore
+    workingDirectory: src
+    displayName: 'Restore'
+
+  - script: dotnet build --configuration $(buildConfiguration)
+    workingDirectory: src
+    displayName: 'Build'
+
+  - script: dotnet test --configuration $(buildConfiguration) --no-build
+    workingDirectory: src
+    displayName: 'Run tests'
+
+  - script: dotnet publish --configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)/publish
+    workingDirectory: src
+    displayName: 'Publish'
+
+  - task: PublishBuildArtifacts@1
+    inputs:
+      PathtoPublish: '$(Build.ArtifactStagingDirectory)/publish'
+      ArtifactName: 'Api'
+      publishLocation: 'Container'
