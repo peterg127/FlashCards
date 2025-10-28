@@ -1,5 +1,6 @@
 using FlashCards.Api.BL.Facades;
 using FlashCards.Api.BL.Facades.Interfaces;
+using FlashCards.Api.DAL;
 using FlashCards.Api.DAL.Extensions;
 using FlashCards.Api.DAL.Installers;
 using FlashCards.Api.DAL.Options;
@@ -36,7 +37,15 @@ var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
-    var seeder = scope.ServiceProvider.GetRequiredService<IDbSeeder>();
+    var services = scope.ServiceProvider;
+
+    var dbContext = services.GetRequiredService<FlashCardsDbContext>();
+
+    await dbContext.Database.EnsureDeletedAsync();
+
+    await dbContext.Database.EnsureCreatedAsync();
+
+    var seeder = services.GetRequiredService<IDbSeeder>();
     await seeder.SeedAsync();
 }
 
