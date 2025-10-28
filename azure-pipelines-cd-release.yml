@@ -9,9 +9,11 @@ stages:
       runOnce:
         deploy:
           steps:
-          # Download the artifact published in the build pipeline
-          - download: current
-            artifact: Api   # matches your build artifact name
+          # Download the pipeline artifact
+          - task: DownloadPipelineArtifact@2
+            inputs:
+              artifact: 'Api'
+              path: '$(Pipeline.Workspace)/Api'
 
           # Debug: list the contents of the downloaded artifact
           - script: dir $(Pipeline.Workspace)/Api
