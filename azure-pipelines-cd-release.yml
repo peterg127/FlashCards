@@ -1,0 +1,23 @@
+stages:
+- stage: Deploy
+  displayName: 'Deploy API'
+  jobs:
+  - deployment: DeployWeb
+    displayName: 'Deploy to Azure Web App'
+    environment: 'Production'
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          # Download the artifact published in the build pipeline
+          - download: current
+            artifact: Api   # matches your build artifact name
+
+          # Deploy to Azure Web App using the zip
+          - task: AzureRmWebAppDeployment@5
+            inputs:
+              ConnectionType: 'AzureRM'
+              azureSubscription: 'AzureWebAppConnection'
+              appType: 'webApp'
+              WebAppName: 'app-iw5-2025-team-247112-api'
+              packageForLinux: '$(Pipeline.Workspace)/Api/Api.zip'
