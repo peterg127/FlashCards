@@ -1,36 +1,23 @@
 trigger:
-- main
+- none  # Usually release pipelines are triggered manually or after a build artifact
 
-pool:
-  vmImage: 'windows-latest'
+stages:
+- stage: Deploy
+  displayName: 'Deploy API'
+  jobs:
+  - deployment: DeployWeb
+    displayName: 'Deploy to Azure Web App'
+    environment: 'Production'  # Change to your environment name
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - download: current
+            artifact: Api  # This should match the ArtifactName from your build pipeline
 
-variables:
-  buildConfiguration: 'Release'
-
-steps:
-- task: UseDotNet@2
-  inputs:
-    packageType: 'sdk'
-    version: '9.0.304'
-
-- script: dotnet restore
-  workingDirectory: src
-  displayName: 'Restore'
-
-- script: dotnet build --configuration $(buildConfiguration)
-  workingDirectory: src
-  displayName: 'Build'
-
-- script: dotnet test --configuration $(buildConfiguration) --no-build
-  workingDirectory: src
-  displayName: 'Run tests'
-
-- script: dotnet publish --configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)/publish
-  workingDirectory: src
-  displayName: 'Publish'
-
-- task: PublishBuildArtifacts@1
-  inputs:
-    PathtoPublish: '$(Build.ArtifactStagingDirectory)/publish'
-    ArtifactName: 'Api'
-    publishLocation: 'Container'
+          - task: AzureWebApp@1
+            inputs:
+              azureSubscription: 'AzureWebAppConnection'
+              appType: 'webApp'
+              appName: 'FlashCards'
+              package: '$(Pipeline.Workspace)/Api/**/*.zip' 
