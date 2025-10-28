@@ -1,6 +1,65 @@
+trigger:
+  - main
+
+pool:
+  vmImage: 'windows-latest'
+
+variables:
+  buildConfiguration: 'Release'
+
 stages:
+# ---------------- Build Stage ----------------
+- stage: Build
+  displayName: 'Build and Publish'
+  jobs:
+  - job: BuildJob
+    displayName: 'Build Job'
+    steps:
+      # Install .NET SDK
+      - task: UseDotNet@2
+        inputs:
+          packageType: 'sdk'
+          version: '9.0.304'
+
+      # Restore dependencies
+      - script: dotnet restore
+        workingDirectory: src
+        displayName: 'Restore'
+
+      # Build the project
+      - script: dotnet build --configuration $(buildConfiguration)
+        workingDirectory: src
+        displayName: 'Build'
+
+      # Run tests
+      - script: dotnet test --configuration $(buildConfiguration) --no-build
+        workingDirectory: src
+        displayName: 'Run tests'
+
+      # Publish project
+      - script: dotnet publish --configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)/publish
+        workingDirectory: src
+        displayName: 'Publish'
+
+      # Zip the publish folder
+      - task: ArchiveFiles@2
+        inputs:
+          rootFolderOrFile: '$(Build.ArtifactStagingDirectory)/publish'
+          includeRootFolder: false
+          archiveType: 'zip'
+          archiveFile: '$(Build.ArtifactStagingDirectory)/Api.zip'
+          replaceExistingArchive: true
+
+      # Publish the zip as a pipeline artifact
+      - task: PublishPipelineArtifact@1
+        inputs:
+          targetPath: '$(Build.ArtifactStagingDirectory)/Api.zip'
+          artifact: 'Api'
+
+# ---------------- Deploy Stage ----------------
 - stage: Deploy
   displayName: 'Deploy API'
+  dependsOn: Build
   jobs:
   - deployment: DeployWeb
     displayName: 'Deploy to Azure Web App'
@@ -9,21 +68,22 @@ stages:
       runOnce:
         deploy:
           steps:
-          # Download the pipeline artifact
-          - task: DownloadPipelineArtifact@2
-            inputs:
-              artifact: 'Api'
-              path: '$(Pipeline.Workspace)/Api'
+            # Download the pipeline artifact
+            - task: DownloadPipelineArtifact@2
+              inputs:
+                buildType: 'current'
+                artifact: 'Api'
+                targetPath: '$(Pipeline.Workspace)/Api'
 
-          # Debug: list the contents of the downloaded artifact
-          - script: dir $(Pipeline.Workspace)/Api
-            displayName: 'List downloaded artifact contents'
+            # Debug: list the contents of the downloaded artifact
+            - script: dir $(Pipeline.Workspace)/Api
+              displayName: 'List downloaded artifact contents'
 
-          # Deploy to Azure Web App using the zip
-          - task: AzureRmWebAppDeployment@5
-            inputs:
-              ConnectionType: 'AzureRM'
-              azureSubscription: 'AzureWebAppConnection'
-              appType: 'webApp'
-              WebAppName: 'app-iw5-2025-team-247112-api'
-              packageForLinux: '$(Pipeline.Workspace)/Api/Api.zip'
+            # Deploy to Azure Web App using the zip
+            - task: AzureRmWebAppDeployment@5
+              inputs:
+                ConnectionType: 'AzureRM'
+                azureSubscription: 'AzureWebAppConnection'
+                appType: 'webApp'
+                WebAppName: 'app-iw5-2025-team-247112-api'
+                packageForLinux: '$(Pipeline.Workspace)/Api/Api.zip'
