@@ -13,6 +13,10 @@ stages:
           - download: current
             artifact: Api   # matches your build artifact name
 
+          # Debug: list the contents of the downloaded artifact
+          - script: dir $(Pipeline.Workspace)/Api
+            displayName: 'List downloaded artifact contents'
+
           # Deploy to Azure Web App using the zip
           - task: AzureRmWebAppDeployment@5
             inputs:
