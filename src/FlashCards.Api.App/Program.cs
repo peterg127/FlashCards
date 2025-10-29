@@ -46,7 +46,7 @@ using (var scope = app.Services.CreateScope())
     await dbContext.Database.EnsureCreatedAsync();
 
     var seeder = services.GetRequiredService<IDbSeeder>();
-    await seeder.SeedAsync();
+    //await seeder.SeedAsync();
 }
 
 if (app.Environment.IsDevelopment())
