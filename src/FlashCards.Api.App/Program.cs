@@ -37,16 +37,8 @@ var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
-    var services = scope.ServiceProvider;
-
-    var dbContext = services.GetRequiredService<FlashCardsDbContext>();
-
-    await dbContext.Database.EnsureDeletedAsync();
-
-    await dbContext.Database.EnsureCreatedAsync();
-
-    var seeder = services.GetRequiredService<IDbSeeder>();
-    //await seeder.SeedAsync();
+    var seeder = scope.ServiceProvider.GetRequiredService<IDbSeeder>();
+    await seeder.SeedAsync();
 }
 //
 app.UseSwagger();
