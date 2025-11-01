@@ -1,44 +1,80 @@
-# ASP.NET Core (.NET 9)
-# Build, test, and publish a .NET 9 Web API
-
 trigger:
-- main
+  - main
 
 pool:
-  vmImage: 'windows-latest'  # or 'ubuntu-latest' (both work)
+  vmImage: 'windows-latest'
 
 variables:
   buildConfiguration: 'Release'
 
-steps:
-# 1. Install .NET 9 SDK
-- task: UseDotNet@2
-  inputs:
-    packageType: 'sdk'
-    version: '9.0.304'
+stages:
+- stage: Build
+  displayName: 'Build and Publish'
+  jobs:
+  - job: BuildJob
+    displayName: 'Build Job'
+    steps:
+      # Install .NET SDK
+      - task: UseDotNet@2
+        inputs:
+          packageType: 'sdk'
+          version: '9.0.304'
 
-# 2. Restore NuGet packages
-- script: dotnet restore
-  workingDirectory: src
-  displayName: 'Restore dependencies'
+      # Restore dependencies
+      - script: dotnet restore
+        workingDirectory: src
+        displayName: 'Restore'
 
-# 3. Build
-- script: dotnet build --configuration $(buildConfiguration)
-  workingDirectory: src
-  displayName: 'Build'
+      # Build the project
+      - script: dotnet build --configuration $(buildConfiguration)
+        workingDirectory: src
+        displayName: 'Build'
 
-# 4. Run tests (if you have them)
-- script: dotnet test --configuration $(buildConfiguration) --no-build
-  workingDirectory: src
-  displayName: 'Run unit tests'
+      # Run tests
+      - script: dotnet test --configuration $(buildConfiguration) --no-build
+        workingDirectory: src
+        displayName: 'Run tests'
 
-# 5. Publish for deployment
-- script: dotnet publish --configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)
-  workingDirectory: src
-  displayName: 'Publish'
+      # Publish project
+      - script: dotnet publish --configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)/publish
+        workingDirectory: src
+        displayName: 'Publish'
 
-# 6. Save artifacts
-- task: PublishBuildArtifacts@1
-  inputs:
-    PathtoPublish: '$(Build.ArtifactStagingDirectory)'
-    ArtifactName: 'drop'
+      # Zip the publish folder
+      - task: ArchiveFiles@2
+        inputs:
+          rootFolderOrFile: '$(Build.ArtifactStagingDirectory)/publish'
+          includeRootFolder: false
+          archiveType: 'zip'
+          archiveFile: '$(Build.ArtifactStagingDirectory)/Api.zip'
+          replaceExistingArchive: true
+
+      # Publish the zip artifact
+      - task: PublishBuildArtifacts@1
+        inputs:
+          PathtoPublish: '$(Build.ArtifactStagingDirectory)/Api.zip'
+          ArtifactName: 'Api'
+          publishLocation: 'Container'
+
+- stage: Deploy
+  displayName: 'Deploy API'
+  jobs:
+  - deployment: DeployWeb
+    displayName: 'Deploy to Azure Web App'
+    environment: 'Production'
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          # Download the artifact published in the build pipeline
+          - download: current
+            artifact: Api   # matches your build artifact name
+
+          # Deploy to Azure Web App using the zip
+          - task: AzureRmWebAppDeployment@5
+            inputs:
+              ConnectionType: 'AzureRM'
+              azureSubscription: 'AzureWebAppConnection'
+              appType: 'webApp'
+              WebAppName: 'app-iw5-2025-team-247112-api'
+              package: '$(Pipeline.Workspace)/Api/Api.zip'

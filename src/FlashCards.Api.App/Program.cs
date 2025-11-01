@@ -49,11 +49,8 @@ using (var scope = app.Services.CreateScope())
     //await seeder.SeedAsync();
 }
 
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+app.UseSwagger();
+app.UseSwaggerUI();
 
 var cards = app.MapGroup("/api/cards").WithTags("Card");
 
