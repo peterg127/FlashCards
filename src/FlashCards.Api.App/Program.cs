@@ -48,7 +48,7 @@ using (var scope = app.Services.CreateScope())
     var seeder = services.GetRequiredService<IDbSeeder>();
     //await seeder.SeedAsync();
 }
-
+//
 app.UseSwagger();
 app.UseSwaggerUI();
 
