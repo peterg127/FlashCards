@@ -302,7 +302,7 @@ cardResults.MapPost("/", async ([FromServices] ICardResultFacade cardResultFacad
         if (model.CardId == Guid.Empty || model.UserId == Guid.Empty || model.LectureId == Guid.Empty)
             return Results.BadRequest("CardId, UserId, and LectureId must be provided.");
 
-        var result = await cardResultFacade.MarkCardResultAsCorrectAsync(
+        var result = await cardResultFacade.SetCardResultAsync(
             model.CardId,
             model.UserId,
             model.LectureId,
