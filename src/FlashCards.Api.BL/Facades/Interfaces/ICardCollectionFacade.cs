@@ -5,7 +5,7 @@ namespace FlashCards.Api.BL.Facades.Interfaces;
 
 public interface ICardCollectionFacade
 {
-    IQueryable<CardCollectionListModel> GetQuery(CardCollectionFilter filter, Guid userId, bool tracking = false);
+    Task<List<CardCollectionListModel>> GetAllAsync(CardCollectionFilter filter, Guid userId, bool tracking = false);
     Task<CardCollectionDetailModel?> GetByIdAsync(Guid id, Guid userId);
     Task<int> GetCountAsync(CardCollectionFilter filter, bool tracking = false);
     Task<CardCollectionDetailModel> CreateAsync(CardCollectionCreateModel model);

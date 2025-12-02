@@ -5,7 +5,7 @@ namespace FlashCards.Api.BL.Facades.Interfaces;
 
 public interface IUserFacade
 {
-    IQueryable<UserListModel> GetQuery(UserFilter filter, bool tracking = false);
+    Task<List<UserListModel>> GetAllAsync(UserFilter filter, bool tracking = false);
     Task<UserDetailModel?> GetByIdAsync(Guid id, Guid userId);
     Task<int> GetCountAsync(UserFilter filter, bool tracking = false);
     Task<UserDetailModel> CreateAsync(UserCreateModel model, Guid userId);

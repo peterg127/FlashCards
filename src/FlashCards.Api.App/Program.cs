@@ -10,268 +10,242 @@ using FlashCards.Common.Objects.Models.Card;
 using FlashCards.Common.Objects.Models.CardCollection;
 using FlashCards.Common.Objects.Models.CardResult;
 using FlashCards.Common.Objects.Models.User;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 var builder = WebApplication.CreateBuilder(args);
-ConfigureDependencies(builder.Services, builder.Configuration);
 
-void ConfigureDependencies(IServiceCollection serviceCollection, IConfiguration configuration)
-{
-    var connectionString = configuration.GetConnectionString("DefaultConnection")
-                           ?? throw new ArgumentException("The connection string is missing");
-    serviceCollection.AddInstaller<ApiDALInstaller>(connectionString);
-}
+// Configure services
+ConfigureCors(builder.Services);
+ConfigureDependencies(builder.Services, builder.Configuration);
+ConfigureOpenApiDocuments(builder.Services);
+
+// Register facades and other services
 builder.Services.AddScoped<ICardFacade, CardFacade>();
 builder.Services.AddScoped<IUserFacade, UserFacade>();
 builder.Services.AddScoped<ICardCollectionFacade, CardCollectionFacade>();
 builder.Services.AddScoped<ICardResultFacade, CardResultFacade>();
 builder.Services.AddScoped<IDbSeeder, DbSeeder>();
-builder.Services.Configure<DALOptions>(
-    builder.Configuration.GetSection("DALOptions"));
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.Configure<DALOptions>(builder.Configuration.GetSection("DALOptions"));
 
+// Build app
 var app = builder.Build();
 
+// Seed database
 using (var scope = app.Services.CreateScope())
 {
     var seeder = scope.ServiceProvider.GetRequiredService<IDbSeeder>();
     await seeder.SeedAsync();
 }
+UseCors(app);
+// Middleware
+UseOpenApi(app);
 
-app.UseSwagger();
-app.UseSwaggerUI();
+// Map endpoints
+UseCardEndpoints(app);
+UseUserEndpoints(app);
+UseCardCollectionEndpoints(app);
+UseCardResultEndpoints(app);
 
+// Run app
+app.Run();
 
-var cards = app.MapGroup("/api/cards").WithTags("Card");
-
-// GET /api/cards
-cards.MapGet("/", async ([FromServices] ICardFacade cardFacade, [FromQuery] int page = 1, [FromQuery] int pageSize = 10 ) =>
+void ConfigureCors(IServiceCollection services)
 {
-    var filter = new CardFilter
+    services.AddCors(options =>
     {
-        WithCardCollections = false,
-        WithCardResult = false
-    };
-    var query =  cardFacade.GetQuery(filter);
-    var pageItems = await query
-        .ApplyPagination(filter)
-        .ToListAsync();
-    return Results.Ok(pageItems);
-})
-.WithName("GetAllCards")
-.WithOpenApi();
-
-// GET /api/cards/{id}
-cards.MapGet("/{id:guid}", async ([FromServices] ICardFacade cardFacade, Guid id) =>
+        options.AddDefaultPolicy(policy =>
+            policy.AllowAnyOrigin()
+                .AllowAnyHeader()
+                .AllowAnyMethod());
+    });
+}
+void ConfigureOpenApiDocuments(IServiceCollection serviceCollection)
 {
-    var result = await cardFacade.GetByIdAsync(id);
-    return result != null ? Results.Ok(result) : Results.NotFound();
-})
-.WithName("GetCardById")
-.WithOpenApi();
+    serviceCollection.AddEndpointsApiExplorer();
+    serviceCollection.AddOpenApiDocument();
+}
 
-// POST /api/cards
-cards.MapPost("/", async ([FromServices] ICardFacade cardFacade, CardCreateModel model) =>
+void ConfigureDependencies(IServiceCollection services, IConfiguration configuration)
 {
-    var result = await cardFacade.CreateAsync(model);
-    return Results.Created($"/api/cards/{result.Id}", result);
-})
-.WithName("CreateCard")
-.WithOpenApi();
+    var connectionString = configuration.GetConnectionString("DefaultConnection")
+                           ?? throw new ArgumentException("The connection string is missing");
+    services.AddInstaller<ApiDALInstaller>(connectionString);
+}
 
-// PUT /api/cards/{id}
-cards.MapPut("/{id:guid}", async ([FromServices] ICardFacade cardFacade, Guid id, CardUpdateModel model) =>
+void UseCors(WebApplication app) => app.UseCors();
+
+
+void UseOpenApi(WebApplication app)
 {
-    if (id != model.Id)
-        return Results.BadRequest("ID in URL does not match model ID.");
+    app.UseOpenApi();
+    app.UseSwaggerUi();
+}
 
-    var result = await cardFacade.UpdateAsync(model);
-    return result != null ? Results.Ok(result) : Results.NotFound();
-})
-.WithName("UpdateCard")
-.WithOpenApi();
-
-// DELETE /api/cards/{id}
-cards.MapDelete("/{id:guid}", async ([FromServices] ICardFacade cardFacade, Guid id) =>
+void UseCardEndpoints(WebApplication app)
 {
-    var success = await cardFacade.DeleteAsync(id);
-    return success ? Results.NoContent() : Results.NotFound();
-})
-.WithName("DeleteCard")
-.WithOpenApi();
+    var cards = app.MapGroup("/api/cards").WithTags("Card");
 
-var users = app.MapGroup("/api/users").WithTags("User");
-
-users.MapGet("/", async (
-        [FromServices] IUserFacade userFacade,
-        [FromQuery] int page = 1,
-        [FromQuery] int pageSize = 10,
-        [FromQuery] bool ascending = true,
-        [FromQuery] string? roleEquals = null,
-        [FromQuery] string[]? sortFields = null
-        ) =>
-{
-    var filter = new UserFilter
+    cards.MapGet("/", async ([FromServices] ICardFacade cardFacade, [FromQuery] int page = 1, [FromQuery] int pageSize = 10) =>
     {
-        Page = page, 
-        PageSize = pageSize, 
-        Ascending = ascending,
-        RoleEquals = roleEquals, 
-        SortFields = sortFields?.ToList()
-    }; 
-    var query = userFacade.GetQuery(filter); 
-    var total = await query.CountAsync();
-    var pageItems = await query
-        .ApplyPagination(filter)       
-        .ToListAsync();
+        var filter = new CardFilter { WithCardCollections = false, WithCardResult = false };
+        var items = await cardFacade.GetAllAsync(filter);
+        return TypedResults.Ok(items);
+    }).WithName("GetAllCards").WithOpenApi();
 
-    return Results.Ok(pageItems);
-})
-    .WithName("GetAllUsers")
-    .WithOpenApi();
+    cards.MapGet("/{id:guid}", async ([FromServices] ICardFacade cardFacade, Guid id) =>
+    {
+        var result = await cardFacade.GetByIdAsync(id);
+        return result != null ? TypedResults.Ok(result) : Results.NotFound();
+    }).WithName("GetCardById").WithOpenApi();
 
-// GET BY ID
-users.MapGet("/{id:guid}", async ([FromServices] IUserFacade userFacade, Guid id) =>
+    cards.MapPost("/", async ([FromServices] ICardFacade cardFacade, CardCreateModel model) =>
+    {
+        var result = await cardFacade.CreateAsync(model);
+        return Results.Created($"/api/cards/{result.Id}", result);
+    }).WithName("CreateCard").WithOpenApi();
+
+    cards.MapPut("/{id:guid}", async ([FromServices] ICardFacade cardFacade, Guid id, CardUpdateModel model) =>
+    {
+        if (id != model.Id) return Results.BadRequest("ID in URL does not match model ID.");
+        var result = await cardFacade.UpdateAsync(model);
+        return result != null ? TypedResults.Ok(result) : Results.NotFound();
+    }).WithName("UpdateCard").WithOpenApi();
+
+    cards.MapDelete("/{id:guid}", async ([FromServices] ICardFacade cardFacade, Guid id) =>
+    {
+        var success = await cardFacade.DeleteAsync(id);
+        return success ? Results.NoContent() : Results.NotFound();
+    }).WithName("DeleteCard").WithOpenApi();
+}
+
+void UseUserEndpoints(WebApplication app)
+{
+    var users = app.MapGroup("/api/users").WithTags("User");
+
+    users.MapGet("/", async ([FromServices] IUserFacade userFacade,
+                             [FromQuery] int page = 1,
+                             [FromQuery] int pageSize = 10,
+                             [FromQuery] bool ascending = true,
+                             [FromQuery] string? roleEquals = null,
+                             [FromQuery] string[]? sortFields = null) =>
+    {
+        var filter = new UserFilter
+        {
+            Page = page,
+            PageSize = pageSize,
+            Ascending = ascending,
+            RoleEquals = roleEquals,
+            SortFields = sortFields?.ToList()
+        };
+        var items = await userFacade.GetAllAsync(filter);
+        return TypedResults.Ok(items);
+    }).WithName("GetAllUsers").WithOpenApi();
+
+    users.MapGet("/{id:guid}", async ([FromServices] IUserFacade userFacade, Guid id) =>
     {
         var result = await userFacade.GetByIdAsync(id, Guid.Empty);
-        return result != null ? Results.Ok(result) : Results.NotFound();
-    })
-    .WithName("GetUserById")
-    .WithOpenApi();
+        return result != null ? TypedResults.Ok(result) : Results.NotFound();
+    }).WithName("GetUserById").WithOpenApi();
 
-// POST
-users.MapPost("/", async ([FromServices] IUserFacade userFacade, UserCreateModel model) =>
+    users.MapPost("/", async ([FromServices] IUserFacade userFacade, UserCreateModel model) =>
     {
         var result = await userFacade.CreateAsync(model, Guid.Empty);
         return Results.Created($"/api/users/{result.Id}", result);
-    })
-    .WithName("CreateUser")
-    .WithOpenApi();
+    }).WithName("CreateUser").WithOpenApi();
 
-// PUT
-users.MapPut("/{id:guid}", async ([FromServices] IUserFacade userFacade, Guid id, UserUpdateModel model) =>
+    users.MapPut("/{id:guid}", async ([FromServices] IUserFacade userFacade, Guid id, UserUpdateModel model) =>
     {
-        if (id != model.Id)
-            return Results.BadRequest("ID in URL does not match model ID.");
-
+        if (id != model.Id) return Results.BadRequest("ID in URL does not match model ID.");
         var result = await userFacade.UpdateAsync(model, Guid.Empty);
-        return result != null ? Results.Ok(result) : Results.NotFound();
-    })
-    .WithName("UpdateUser")
-    .WithOpenApi();
+        return result != null ? TypedResults.Ok(result) : Results.NotFound();
+    }).WithName("UpdateUser").WithOpenApi();
 
-// DELETE
-users.MapDelete("/{id:guid}", async ([FromServices] IUserFacade userFacade, Guid id) =>
+    users.MapDelete("/{id:guid}", async ([FromServices] IUserFacade userFacade, Guid id) =>
     {
         var success = await userFacade.DeleteAsync(id);
         return success ? Results.NoContent() : Results.NotFound();
-    })
-    .WithName("DeleteUser")
-    .WithOpenApi();
+    }).WithName("DeleteUser").WithOpenApi();
 
-users.MapGet("/search", async (
-        [FromServices] IUserFacade userFacade,
-        [FromQuery] string namePart
-    ) =>
+    users.MapGet("/search", async ([FromServices] IUserFacade userFacade, [FromQuery] string namePart) =>
     {
-        if (string.IsNullOrWhiteSpace(namePart))
-            return Results.BadRequest("Search parameter 'namePart' is required.");
-
+        if (string.IsNullOrWhiteSpace(namePart)) return Results.BadRequest("Search parameter 'namePart' is required.");
         var results = await userFacade.SearchByNameAsync(namePart);
-        return Results.Ok(results);
-    })
-    .WithName("SearchUsers")
-    .WithOpenApi();
+        return TypedResults.Ok(results);
+    }).WithName("SearchUsers").WithOpenApi();
+}
 
-
-
-var cardCollections = app.MapGroup("/api/cardcollections").WithTags("CardCollection");
-
-// GET ALL with filter
-cardCollections.MapGet("/", async (
-        [FromServices] ICardCollectionFacade facade,
-        [FromQuery] int page = 1,
-        [FromQuery] int pageSize = 10,
-        [FromQuery] bool ascending = true,
-        [FromQuery] string[]? sortFields = null,
-        [FromQuery] bool filterAvailableCollections = false,
-        [FromQuery] DateTime? cardsStartTime = null,
-        [FromQuery] DateTime? cardsEndTime = null
-    ) =>
+// Similar methods can be created for CardCollection and CardResult endpoints
+void UseCardCollectionEndpoints(WebApplication app)
 {
-    var filter = new CardCollectionFilter
+    var collections = app.MapGroup("/api/cardcollections").WithTags("CardCollection");
+
+    // GET all with pagination/filter
+    collections.MapGet("/", async ([FromServices] ICardCollectionFacade facade,
+                                   [FromQuery] int page = 1,
+                                   [FromQuery] int pageSize = 10,
+                                   [FromQuery] bool ascending = true,
+                                   [FromQuery] string[]? sortFields = null,
+                                   [FromQuery] bool filterAvailableCollections = false,
+                                   [FromQuery] DateTime? cardsStartTime = null,
+                                   [FromQuery] DateTime? cardsEndTime = null) =>
     {
-        Page = page,
-        PageSize = pageSize,
-        Ascending = ascending,
-        SortFields = sortFields?.ToList(),
-        FilterAvailableCollections = filterAvailableCollections,
-        CardsStartTime = cardsStartTime,
-        CardsEndTime = cardsEndTime
-    };
+        var filter = new CardCollectionFilter
+        {
+            Page = page,
+            PageSize = pageSize,
+            Ascending = ascending,
+            SortFields = sortFields?.ToList(),
+            FilterAvailableCollections = filterAvailableCollections,
+            CardsStartTime = cardsStartTime,
+            CardsEndTime = cardsEndTime
+        };
+        var items = await facade.GetAllAsync(filter, Guid.Empty);
+        return TypedResults.Ok(items);
+    }).WithName("GetAllCardCollections").WithOpenApi();
 
-    var query =  facade.GetQuery(filter, Guid.Empty);
-    var total = await query.CountAsync();
-    var pageItems = await query
-        .ApplyPagination(filter)        // same DAL extension
-        .ToListAsync();
+    // GET by ID
+    collections.MapGet("/{id:guid}", async ([FromServices] ICardCollectionFacade facade, Guid id) =>
+    {
+        var result = await facade.GetByIdAsync(id, Guid.Empty);
+        return result != null ? TypedResults.Ok(result) : Results.NotFound();
+    }).WithName("GetCardCollectionById").WithOpenApi();
 
-    return Results.Ok(pageItems);
-})
-.WithName("GetAllCardCollections")
-.WithOpenApi();
+    // POST: Create new collection
+    collections.MapPost("/", async ([FromServices] ICardCollectionFacade facade, CardCollectionCreateModel model) =>
+    {
+        var result = await facade.CreateAsync(model);
+        return Results.Created($"/api/cardcollections/{result.Id}", result);
+    }).WithName("CreateCardCollection").WithOpenApi();
 
-// GET BY ID
-cardCollections.MapGet("/{id:guid}", async ([FromServices] ICardCollectionFacade facade, Guid id) =>
-{
-    var result = await facade.GetByIdAsync(id, Guid.Empty);
-    return result != null ? Results.Ok(result) : Results.NotFound();
-})
-.WithName("GetCardCollectionById")
-.WithOpenApi();
+    // PUT: Update existing collection
+    collections.MapPut("/{id:guid}", async ([FromServices] ICardCollectionFacade facade, Guid id, CardCollectionUpdateModel model) =>
+    {
+        if (id != model.Id) return Results.BadRequest("ID in URL does not match model ID.");
+        var result = await facade.UpdateAsync(model);
+        return result != null ? TypedResults.Ok(result) : Results.NotFound();
+    }).WithName("UpdateCardCollection").WithOpenApi();
 
-// POST
-cardCollections.MapPost("/", async ([FromServices] ICardCollectionFacade facade, CardCollectionCreateModel model) =>
-{
-    var result = await facade.CreateAsync(model);
-    return Results.Created($"/api/cardcollections/{result.Id}", result);
-})
-.WithName("CreateCardCollection")
-.WithOpenApi();
+    // DELETE: Delete collection
+    collections.MapDelete("/{id:guid}", async ([FromServices] ICardCollectionFacade facade, Guid id) =>
+    {
+        var success = await facade.DeleteAsync(id);
+        return success ? Results.NoContent() : Results.NotFound();
+    }).WithName("DeleteCardCollection").WithOpenApi();
 
-// PUT
-cardCollections.MapPut("/{id:guid}", async ([FromServices] ICardCollectionFacade facade, Guid id, CardCollectionUpdateModel model) =>
-{
-    if (id != model.Id)
-        return Results.BadRequest("ID in URL does not match model ID.");
-
-    var result = await facade.UpdateAsync(model);
-    return result != null ? Results.Ok(result) : Results.NotFound();
-})
-.WithName("UpdateCardCollection")
-.WithOpenApi();
-
-// DELETE
-cardCollections.MapDelete("/{id:guid}", async ([FromServices] ICardCollectionFacade facade, Guid id) =>
-{
-    var success = await facade.DeleteAsync(id);
-    return success ? Results.NoContent() : Results.NotFound();
-})
-.WithName("DeleteCardCollection")
-.WithOpenApi();
-
-cardCollections.MapGet("/search", async (
-        [FromServices] ICardCollectionFacade facade,
-        [FromQuery] string? titlePart,
-        [FromQuery] string? creatorNamePart
-    ) =>
+    // SEARCH by title or creator name
+    collections.MapGet("/search", async ([FromServices] ICardCollectionFacade facade,
+                                          [FromQuery] string? titlePart,
+                                          [FromQuery] string? creatorNamePart) =>
     {
         if (string.IsNullOrWhiteSpace(titlePart) && string.IsNullOrWhiteSpace(creatorNamePart))
             return Results.BadRequest("At least one search parameter must be provided.");
 
-        List<CardCollectionListModel> results = [];
+        var results = new List<CardCollectionListModel>();
 
         if (!string.IsNullOrWhiteSpace(titlePart))
         {
@@ -285,48 +259,31 @@ cardCollections.MapGet("/search", async (
             results.AddRange(byCreator);
         }
 
-        // Optional: remove duplicates i both searches return overlapping collections
+        // Remove duplicates if both searches overlap
         var distinctResults = results.GroupBy(c => c.Id).Select(g => g.First()).ToList();
 
-        return Results.Ok(distinctResults);
-    })
-    .WithName("SearchCardCollections")
-    .WithOpenApi();
+        return TypedResults.Ok(distinctResults);
+    }).WithName("SearchCardCollections").WithOpenApi();
+}
 
+void UseCardResultEndpoints(WebApplication app)
+{
+    var results = app.MapGroup("/api/cardresults").WithTags("CardResult");
 
-var cardResults = app.MapGroup("/api/cardresults").WithTags("CardResult");
-
-// POST: Marks a card result as correct or incorrect, creating it if it doesn't exist
-cardResults.MapPost("/", async ([FromServices] ICardResultFacade cardResultFacade, CardResultCreateModel model) =>
+    results.MapPost("/", async ([FromServices] ICardResultFacade cardResultFacade, CardResultCreateModel model) =>
     {
         if (model.CardId == Guid.Empty || model.UserId == Guid.Empty || model.LectureId == Guid.Empty)
             return Results.BadRequest("CardId, UserId, and LectureId must be provided.");
 
-        var result = await cardResultFacade.SetCardResultAsync(
-            model.CardId,
-            model.UserId,
-            model.LectureId,
-            model.IsCorrect
-        );
+        var success = await cardResultFacade.SetCardResultAsync(model.CardId, model.UserId, model.LectureId, model.IsCorrect);
+        return success ? TypedResults.Ok(model.IsCorrect) : Results.BadRequest("Failed to mark card result as correct.");
+    }).WithName("MarkCardResultAsCorrect").WithOpenApi();
 
-        return result ? Results.Ok(model.IsCorrect) : // 200 OK
-            Results.BadRequest("Failed to mark card result as correct.");
-    })
-    .WithName("MarkCardResultAsCorrect")
-    .WithOpenApi();
-
-
-// DELETE: Delete a card result by ID
-cardResults.MapDelete("/{id:guid}", async ([FromServices] ICardResultFacade cardResultFacade, Guid id) =>
+    results.MapDelete("/{id:guid}", async ([FromServices] ICardResultFacade cardResultFacade, Guid id) =>
     {
         var success = await cardResultFacade.DeleteAsync(id);
         return success ? Results.NoContent() : Results.NotFound();
-    })
-    .WithName("DeleteCardResult")
-    .WithOpenApi();
-
-app.Run();
-
-public partial class Program
-{
+    }).WithName("DeleteCardResult").WithOpenApi();
 }
+
+public partial class Program { }

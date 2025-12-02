@@ -4,6 +4,7 @@ using FlashCards.Api.DAL.Entities;
 using FlashCards.Common.Objects.Models.CardCollection;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
+using FlashCards.Api.DAL.Repositories.Extensions;
 using FlashCards.Api.DAL.Repositories.Interfaces;
 using FlashCards.Common.Objects.FilterObjects;
 
@@ -11,10 +12,14 @@ namespace FlashCards.Api.BL.Facades;
 
 public class CardCollectionFacade(ICardCollectionRepository cardCollectionRepository, ICardRepository cardRepository) : ICardCollectionFacade
 {
-    public IQueryable<CardCollectionListModel> GetQuery(CardCollectionFilter filter, Guid userId, bool tracking = false)
-        => cardCollectionRepository
+    public Task<List<CardCollectionListModel>> GetAllAsync(CardCollectionFilter filter, Guid userId, bool tracking = false)
+    {
+        var query = cardCollectionRepository
             .GetCardCollectionFilteredQuery(filter, tracking)
+            .ApplyPagination(filter)
             .ProjectToListModel(userId);
+        return query.ToListAsync();
+    }
 
     public async Task<CardCollectionDetailModel?> GetByIdAsync(Guid id, Guid userId)
     {
@@ -69,8 +74,8 @@ public class CardCollectionFacade(ICardCollectionRepository cardCollectionReposi
         => await SearchInternalAsync(c =>
             c.Creator != null &&
             (
-                c.Creator.GivenName.ToLower().Contains(namePart.ToLower()) ||
-                c.Creator.Surname.ToLower().Contains(namePart.ToLower())
+                EF.Functions.Like(c.Creator.GivenName, "%" + namePart + "%") ||
+                EF.Functions.Like(c.Creator.Surname, "%" + namePart + "%")
             ));
 
 
