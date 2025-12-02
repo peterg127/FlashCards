@@ -53,8 +53,9 @@ UseCardResultEndpoints(app);
 
 // Run app
 app.Run();
+return;
 
-void ConfigureCors(IServiceCollection services)
+static void ConfigureCors(IServiceCollection services)
 {
     services.AddCors(options =>
     {
@@ -64,29 +65,30 @@ void ConfigureCors(IServiceCollection services)
                 .AllowAnyMethod());
     });
 }
-void ConfigureOpenApiDocuments(IServiceCollection serviceCollection)
+
+static void ConfigureOpenApiDocuments(IServiceCollection serviceCollection)
 {
     serviceCollection.AddEndpointsApiExplorer();
     serviceCollection.AddOpenApiDocument();
 }
 
-void ConfigureDependencies(IServiceCollection services, IConfiguration configuration)
+static void ConfigureDependencies(IServiceCollection services, IConfiguration configuration)
 {
     var connectionString = configuration.GetConnectionString("DefaultConnection")
                            ?? throw new ArgumentException("The connection string is missing");
     services.AddInstaller<ApiDALInstaller>(connectionString);
 }
 
-void UseCors(WebApplication app) => app.UseCors();
+static void UseCors(WebApplication app) => app.UseCors();
 
 
-void UseOpenApi(WebApplication app)
+static void UseOpenApi(WebApplication app)
 {
     app.UseOpenApi();
     app.UseSwaggerUi();
 }
 
-void UseCardEndpoints(WebApplication app)
+static void UseCardEndpoints(WebApplication app)
 {
     var cards = app.MapGroup("/api/cards").WithTags("Card");
 
@@ -123,7 +125,7 @@ void UseCardEndpoints(WebApplication app)
     }).WithName("DeleteCard").WithOpenApi();
 }
 
-void UseUserEndpoints(WebApplication app)
+static void UseUserEndpoints(WebApplication app)
 {
     var users = app.MapGroup("/api/users").WithTags("User");
 
@@ -180,7 +182,7 @@ void UseUserEndpoints(WebApplication app)
 }
 
 // Similar methods can be created for CardCollection and CardResult endpoints
-void UseCardCollectionEndpoints(WebApplication app)
+static void UseCardCollectionEndpoints(WebApplication app)
 {
     var collections = app.MapGroup("/api/cardcollections").WithTags("CardCollection");
 
@@ -266,7 +268,7 @@ void UseCardCollectionEndpoints(WebApplication app)
     }).WithName("SearchCardCollections").WithOpenApi();
 }
 
-void UseCardResultEndpoints(WebApplication app)
+static void UseCardResultEndpoints(WebApplication app)
 {
     var results = app.MapGroup("/api/cardresults").WithTags("CardResult");
 
