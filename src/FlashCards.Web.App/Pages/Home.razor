@@ -1,7 +1,68 @@
 ﻿@page "/"
+@inherits HomeBase
 
-<PageTitle>Home</PageTitle>
+<h1 class="mb-4 fw-bold">Available Card Collections</h1>
 
-<h1>Hello, world!</h1>
+<!-- Filters -->
+<div class="row g-3 mb-4">
 
-Welcome to your new app.
+    <div class="col-auto">
+        <label class="form-label">Start Time</label>
+        <input type="date" @bind="Filter.CardsStartTime" class="form-control" />
+    </div>
+
+    <div class="col-auto">
+        <label class="form-label">End Time</label>
+        <input type="date" @bind="Filter.CardsEndTime" class="form-control" />
+    </div>
+
+    <div class="col-auto align-self-end">
+        <button class="btn btn-primary" @onclick="ApplyFiltersAsync">
+            Apply Filters
+        </button>
+    </div>
+</div>
+
+
+@if (Collections == null || Collections.Count == 0)
+{
+    <p>No collections found. Adjust filters and click Apply.</p>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var collection in Collections)
+        {
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                <div class="card shadow-sm h-100">
+
+                    <div class="card-body">
+                        <h5 class="card-title">@collection.Title</h5>
+
+                        @if (collection.Creator != null)
+                        {
+                            <p class="card-text text-muted">
+                                By @collection.Creator.GivenName @collection.Creator.Surname
+                            </p>
+                        }
+
+                        <div class="d-grid gap-2 mt-3">
+                            <!-- Green PLAY button -->
+                            <button class="btn btn-success"
+                                    @onclick="@(() => Play(collection.Id))">
+                                ▶ Play
+                            </button>
+
+                            <!-- Blue SHOW CARDS button -->
+                            <button class="btn btn-primary"
+                                    @onclick="@(() => ShowCards(collection.Id))">
+                                📄 Show Cards
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        }
+    </div>
+}
