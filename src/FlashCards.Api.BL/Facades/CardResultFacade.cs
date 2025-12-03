@@ -20,7 +20,7 @@ public class CardResultFacade(ICardResultRepository cardResultRepository) : ICar
         return true;
     }
 
-    public async Task<bool> MarkCardResultAsCorrectAsync(Guid cardId, Guid userId, Guid lectureId, bool isCorrect)
+    public async Task<bool> SetCardResultAsync(Guid cardId, Guid userId, Guid lectureId, bool isCorrect)
     {
         var cardResultEntity = await CreateAsync(cardId, userId, lectureId, isCorrect);
 

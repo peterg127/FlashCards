@@ -1,20 +1,24 @@
 ﻿using FlashCards.Api.BL.Facades.Interfaces;
 using FlashCards.Api.BL.Mappers;
-using FlashCards.Api.DAL.Repositories;
+using FlashCards.Api.DAL.Repositories.Extensions;
 using FlashCards.Api.DAL.Repositories.Interfaces;
 using FlashCards.Common.Objects.FilterObjects;
 using FlashCards.Common.Objects.Models.Card;
-using FlashCards.Common.Objects.Models.CardCollection;
 using Microsoft.EntityFrameworkCore;
 
 namespace FlashCards.Api.BL.Facades;
 
 public class CardFacade(ICardRepository cardRepository) : ICardFacade
 {
-    public IQueryable<CardListModel> GetQuery(CardFilter filter, bool tracking = false)
-        => cardRepository
+    public Task<List<CardListModel>> GetAllAsync(CardFilter filter, bool tracking = false)
+    {
+        var query = cardRepository
             .GetCardsFilteredQuery(filter, tracking)
+            .ApplyPagination(filter)
             .ProjectToListModel();
+        return query.ToListAsync();
+    }
+
 
     public async Task<CardDetailModel?> GetByIdAsync(Guid id, bool tracking = false)
     {
