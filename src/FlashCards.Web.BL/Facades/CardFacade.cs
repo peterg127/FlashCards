@@ -20,7 +20,7 @@ namespace FlashCards.Web.BL.Facades
             return await apiClient.CardsGetAsync(page, pageSize);
         }
 
-        public async Task<CardDetailModel> GetByIdAsync(Guid id)
+        public async Task GetByIdAsync(Guid id)
         {
             await apiClient.CardsGetAsync(id);
         }

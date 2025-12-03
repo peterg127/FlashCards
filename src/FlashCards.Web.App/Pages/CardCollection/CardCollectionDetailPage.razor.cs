@@ -21,7 +21,7 @@ public class ShowCardsBase : ComponentBase
 
     private async Task LoadCollectionAsync()
     {
-        Collection = await CardCollectionFacade.GetByIdAsync(CollectionId);
+        //llection = await CardCollectionFacade.GetByIdAsync(CollectionId);
 
         if (Collection != null)
         {

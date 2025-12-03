@@ -35,9 +35,9 @@ namespace FlashCards.Web.BL.Facades
             );
         }
 
-        public async Task<CardCollectionDetailModel> GetByIdAsync(Guid id)
+        public async Task GetByIdAsync(Guid id)
         {
-            return await apiClient.CardcollectionsGetAsync(id);
+            await apiClient.CardcollectionsGetAsync(id);
         }
 
         public async Task CreateAsync(CardCollectionCreateModel model)
