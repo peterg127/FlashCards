@@ -1,0 +1,98 @@
+﻿using FlashCards.Api.BL.Facades.Interfaces;
+using FlashCards.Common.Objects.FilterObjects;
+using FlashCards.Common.Objects.Models.CardCollection;
+using Microsoft.AspNetCore.Mvc;
+
+namespace FlashCards.Api.App.Endpoints;
+
+public class CardCollectionEndpoints : EndpointsBase
+{
+    public override IEndpointRouteBuilder MapEndpoints(IEndpointRouteBuilder endpointRouteBuilder)
+    {
+        var cardCollectionEndpoints = endpointRouteBuilder.MapGroup("/cardcollections")
+            .WithTags("CardCollection");
+
+        cardCollectionEndpoints.MapGet("/", async ([FromServices] ICardCollectionFacade facade,
+                                       [FromQuery] int page = 1,
+                                       [FromQuery] int pageSize = 10,
+                                       [FromQuery] bool ascending = true,
+                                       [FromQuery] string[]? sortFields = null,
+                                       [FromQuery] bool filterAvailableCollections = false,
+                                       [FromQuery] DateTime? cardsStartTime = null,
+                                       [FromQuery] DateTime? cardsEndTime = null) =>
+        {
+            var filter = new CardCollectionFilter
+            {
+                Page = page,
+                PageSize = pageSize,
+                Ascending = ascending,
+                SortFields = sortFields?.ToList(),
+                FilterAvailableCollections = filterAvailableCollections,
+                CardsStartTime = cardsStartTime,
+                CardsEndTime = cardsEndTime
+            };
+            var items = await facade.GetAllAsync(filter, Guid.Empty);
+            return TypedResults.Ok(items);
+        }).WithName("GetAllCardCollections").WithOpenApi();
+
+        cardCollectionEndpoints.MapGet("/{id:guid}", async ([FromServices] ICardCollectionFacade facade, Guid id) =>
+        {
+            var result = await facade.GetByIdAsync(id, Guid.Empty);
+            return result != null ? TypedResults.Ok(result) : Results.NotFound();
+        }).WithName("GetCardCollectionById").WithOpenApi();
+
+        cardCollectionEndpoints.MapPost("/", async ([FromServices] ICardCollectionFacade facade, CardCollectionCreateModel model) =>
+        {
+            var result = await facade.CreateAsync(model);
+            return Results.Created($"/api/cardcollections/{result.Id}", result);
+        }).WithName("CreateCardCollection").WithOpenApi();
+
+        cardCollectionEndpoints.MapPut("/{id:guid}", async ([FromServices] ICardCollectionFacade facade, Guid id, CardCollectionUpdateModel model) =>
+        {
+            if (id != model.Id) return Results.BadRequest("ID in URL does not match model ID.");
+            var result = await facade.UpdateAsync(model);
+            return result != null ? TypedResults.Ok(result) : Results.NotFound();
+        }).WithName("UpdateCardCollection").WithOpenApi();
+
+        //collections.MapPut("/addcardtocollection/{id:guid}", async ([FromServices] ICardCollectionFacade facade, Guid cardId, Guid cardCollectionId, IHttpContextAccessor httpContextAccessor) =>
+        //{
+        //    var userId = 
+        //}).WithName("AddCardToCollection").WithOpenApi();
+
+        // DELETE: Delete collection
+        cardCollectionEndpoints.MapDelete("/{id:guid}", async ([FromServices] ICardCollectionFacade facade, Guid id) =>
+        {
+            var success = await facade.DeleteAsync(id);
+            return success ? Results.NoContent() : Results.NotFound();
+        }).WithName("DeleteCardCollection").WithOpenApi();
+
+        cardCollectionEndpoints.MapGet("/search", async ([FromServices] ICardCollectionFacade facade,
+                                              [FromQuery] string? titlePart,
+                                              [FromQuery] string? creatorNamePart) =>
+        {
+            if (string.IsNullOrWhiteSpace(titlePart) && string.IsNullOrWhiteSpace(creatorNamePart))
+                return Results.BadRequest("At least one search parameter must be provided.");
+
+            var results = new List<CardCollectionListModel>();
+
+            if (!string.IsNullOrWhiteSpace(titlePart))
+            {
+                var byTitle = await facade.FindByTitleAsync(titlePart);
+                results.AddRange(byTitle);
+            }
+
+            if (!string.IsNullOrWhiteSpace(creatorNamePart))
+            {
+                var byCreator = await facade.FindByCreatorNameAsync(creatorNamePart);
+                results.AddRange(byCreator);
+            }
+
+            // Remove duplicates if both searches overlap
+            var distinctResults = results.GroupBy(c => c.Id).Select(g => g.First()).ToList();
+
+            return TypedResults.Ok(distinctResults);
+        }).WithName("SearchCardCollections").WithOpenApi();
+
+        return endpointRouteBuilder;
+    }
+}
