@@ -2,6 +2,98 @@ html, body {
     font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
 
+.section-divider {
+    border: 0;
+    height: 10px;
+    background-color: #9f8aba;
+    margin: 1rem 0;
+}
+.form-control {
+    outline: none;
+    box-shadow: none !important;
+}
+
+.search-bar-custom .form-control {
+    border-radius: 20px 20px 20px 20px;
+    background-color: #E4E4E4;
+    color: #2C2C2C;
+}
+
+.card-body-custom {
+    background-color: #3d3d3d;
+    border: 3px solid #E4E4E4;
+    border-radius: 12px;
+    color: #E4E4E4;
+    padding: 1rem;
+}
+
+.btn:focus {
+    outline: none;
+    box-shadow: 0 0 0 0.25rem #E4E4E4 !important;
+}
+
+.btn-play {
+    background-color: #78b0b3;
+    color: #E4E4E4;
+    font-weight: bold;
+    border-radius: 8px;
+    padding: 8px, 16px;
+    transition: all 0.2s ease-in-out;
+}
+
+.btn-play:hover {
+    background-color: #689b9e;
+    transform: scale(1.05);
+}
+
+btn-play:active {
+    background-color: #5a878a;
+    transform: scale(0.97);
+}
+
+.btn-primary-custom {
+    background-color: #9f8aba;
+    color: #E4E4E4;
+    font-weight: bold;
+    border-radius: 8px;
+    padding: 8px, 16px;
+    transition: all 0.2s ease-in-out;
+}
+
+.btn-primary-custom:hover {
+    background-color: #8d79a6;
+    transform: scale(1.05);
+}
+
+.btn-primary-custom:active {
+    background-color: #76658c;
+    transform: scale(0.97);
+}
+
+.bg-prim {
+    background-color: #2C2C2C;
+}
+
+.navbar {
+    background-color: #3d3d3d !important;
+    border-bottom: 5px solid #9f8aba;
+}
+
+.navbar-title {
+    font-family: 'Playwrite NO', cursive;
+    color: #E4E4E4;
+    font-size: 30px;
+    font-weight: 400;
+    text-decoration: none;
+}
+
+.navbar-bg {
+    background-color: #3d3d3d;
+}
+.text-grey {
+    color: #E4E4E4;
+}
+
 h1:focus {
     outline: none;
 }
