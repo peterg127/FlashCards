@@ -7,14 +7,8 @@ using FlashCards.Web.BL;
 
 namespace FlashCards.Web.BL.Facades
 {
-    public class CardCollectionFacade
+    public class CardCollectionFacade(ICardCollectionApiClient apiClient)
     {
-        private readonly ICardCollectionClient apiClient;
-
-        public CardCollectionFacade(ICardCollectionClient apiClient)
-        {
-            this.apiClient = apiClient;
-        }
         public async Task<ICollection<CardCollectionListModel>> GetAllAsync(
             int? page = null,
             int? pageSize = null,

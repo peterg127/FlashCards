@@ -1,8 +1,8 @@
 ﻿namespace FlashCards.Web.BL;
 
-public partial class CardClient
+public partial class CardApiClient
 {
-    public CardClient(HttpClient httpClient, string baseUrl)
+    public CardApiClient(HttpClient httpClient, string baseUrl)
         : this(httpClient)
     {
         BaseUrl = baseUrl;

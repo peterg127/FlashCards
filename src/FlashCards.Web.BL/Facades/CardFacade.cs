@@ -1,20 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using FlashCards.Common.Objects.Models;
-using FlashCards.Common.Objects.Models.Card;
-using FlashCards.Web.BL;
+﻿using FlashCards.Common.Objects.Models.Card;
 
 namespace FlashCards.Web.BL.Facades
 {
-    public class CardFacade
+    public class CardFacade(ICardApiClient apiClient)
     {
-        private readonly ICardClient apiClient;
-
-        public CardFacade(ICardClient apiClient)
-        {
-            this.apiClient = apiClient;
-        }
         public async Task<ICollection<CardListModel>> GetAllAsync(int? page = null, int? pageSize = null)
         {
             return await apiClient.CardsGetAsync(page, pageSize);
