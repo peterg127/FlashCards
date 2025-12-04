@@ -28,6 +28,7 @@ builder.Services.AddScoped<ICardCollectionFacade, CardCollectionFacade>();
 builder.Services.AddScoped<ICardResultFacade, CardResultFacade>();
 builder.Services.AddScoped<IDbSeeder, DbSeeder>();
 builder.Services.Configure<DALOptions>(builder.Configuration.GetSection("DALOptions"));
+builder.Services.AddHttpContextAccessor();
 
 // Build app
 var app = builder.Build();

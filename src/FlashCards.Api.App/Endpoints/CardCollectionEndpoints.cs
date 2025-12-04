@@ -1,5 +1,6 @@
 ﻿using FlashCards.Api.BL.Facades.Interfaces;
 using FlashCards.Common.Objects.FilterObjects;
+using FlashCards.Common.Objects.Models.Card;
 using FlashCards.Common.Objects.Models.CardCollection;
 using Microsoft.AspNetCore.Mvc;
 
@@ -37,7 +38,7 @@ public class CardCollectionEndpoints : EndpointsBase
 
         cardCollectionEndpoints.MapGet("/{id:guid}", async ([FromServices] ICardCollectionFacade facade, Guid id) =>
         {
-            var result = await facade.GetByIdAsync(id, Guid.Empty);
+            var result = await facade.GetByIdAsync(id);
             return result != null ? TypedResults.Ok(result) : Results.NotFound();
         }).WithName("GetCardCollectionById").WithOpenApi();
 
@@ -54,12 +55,22 @@ public class CardCollectionEndpoints : EndpointsBase
             return result != null ? TypedResults.Ok(result) : Results.NotFound();
         }).WithName("UpdateCardCollection").WithOpenApi();
 
-        //collections.MapPut("/addcardtocollection/{id:guid}", async ([FromServices] ICardCollectionFacade facade, Guid cardId, Guid cardCollectionId, IHttpContextAccessor httpContextAccessor) =>
-        //{
-        //    var userId = 
-        //}).WithName("AddCardToCollection").WithOpenApi();
+        cardCollectionEndpoints.MapPut("/addcardtocollection/", async (
+            Guid cardId,
+            Guid collectionId,
+            [FromServices] ICardCollectionFacade facade,
+            [FromServices] IHttpContextAccessor httpContextAccessor) =>
+        {
+            var userId = GetUserId(httpContextAccessor);
+            //if (userId == null)
+            //{
+            //    return Results.Unauthorized();
+            //}
+            var updated = await facade.AddCardToCardCollection(cardId, collectionId, userId);
+            return updated != null ? TypedResults.Ok(updated) : Results.BadRequest("Failed to add card to collection.");
 
-        // DELETE: Delete collection
+        }).WithName("AddCardToCollection").WithOpenApi();
+
         cardCollectionEndpoints.MapDelete("/{id:guid}", async ([FromServices] ICardCollectionFacade facade, Guid id) =>
         {
             var success = await facade.DeleteAsync(id);
