@@ -1,0 +1,38 @@
+﻿@page "/collections/{Id:guid}/play"
+@using FlashCards.Common.Objects.Models.CardCollection
+@inherits CardCollectionPlayBase
+
+<div class="row mb-4">
+	<h2 class="text-grey fw-bold">@Collection.Title</h2>
+</div>
+
+@if(CurrentCard == null)
+{
+	<div class="d-flex flex-column align-items-center mt-4">
+		<h1 class="text-grey mb-4">All done</h1>
+		<button class="btn btn-primary-custom btn-large" 
+				@onclick="Restart">Restart</button>
+	</div>
+}
+else
+{
+	<!--Flashcard-->
+	<div class="flashcard-wrapper" @onclick="ToggleCard">
+		<div class="flashcard @(ShowAnswer ? "flipped" : "")">
+			<div class="flashcard-face">
+				<h3>@CurrentCard.QuestionText</h3>
+			</div>
+			<div class="flashcard-face back">
+				<h3>Answer</h3>
+			</div>
+		</div>
+	</div>
+
+	<!--Buttons-->
+	<div class="d-flex justify-content-center gap-3 mt-4 align-items-center">
+		<button class="btn btn-wrong btn-large" @onclick="NextCard">Wrong</button>
+		<h4 class="text-grey">@(CurrentIndex + 1) / @Collection.Cards.Count</h4>
+		<button class="btn btn-play btn-large" @onclick="NextCard">Correct</button>
+	</div>
+}
+

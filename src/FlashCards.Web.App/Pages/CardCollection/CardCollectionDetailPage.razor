@@ -1,57 +1,61 @@
-﻿@* @page "/collection/{CollectionId:guid}/cards"
-@inherits ShowCardsBase
+﻿@page "/collections/{Id:guid}"
+@inherits CardCollectionDetailBase
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="fw-bold">@Collection?.Title</h2>
-
-    <button class="btn btn-primary" @onclick="CreateCard">
-        <i class="bi bi-plus-circle"></i> Add New Card
-    </button>
+<div class="row mb-4">
+	<div class="col d-flex justify-content-between align-items-center">
+		<h2 class="text-grey fw-bold">Card Collection</h2>
+		<div class="d-flex gap-3">
+			<button class="btn btn-primary-custom">
+				Edit
+			</button>
+			<button class="btn btn-wrong">
+				Delete
+			</button>
+		</div>
+	</div>
 </div>
 
-@if (Cards == null || Cards.Count == 0)
-{
-    <div class="alert alert-info">No cards found in this collection.</div>
-}
-else
-{
-    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-        @foreach (var card in Cards)
-        {
-            <div class="col">
-                <div class="card h-100 shadow-sm">
-                    <div class="card-body">
+<hr class="section-divider" />
 
-                        <h5 class="card-title fw-semibold">
-                            @card.Question
-                        </h5>
+<div class="row mt-3">
+	<div class="col-md-6">
+		<h4 class="text-grey"><strong>Title:</strong></h4>
+		<h5 class="text-grey">@Collection.Title</h5>
 
-                        <p class="card-text text-muted">
-                            @if (!string.IsNullOrEmpty(card.Answer))
-                            {
-                                @((card.Answer.Length > 50 ? card.Answer.Substring(0, 50) + "..." : card.Answer))
-                            }
-                            else
-                            {
-                                <em>No answer provided</em>
-                            }
-                        </p>
+		<div class="d-flex gap-4">
+			<div>
+				<h4 class="text-grey"><strong>Start Time:</strong></h4>
+				<h5 class="text-grey">@Collection.CardsStartTime.ToString("d")</h5>
+			</div>
+			<div>
+				<h4 class="text-grey"><strong>End Time:</strong></h4>
+				<h5 class="text-grey">@Collection.CardsEndTime.ToString("d")</h5>
+			</div>
+		</div>
 
-                    </div>
+		<h4 class="text-grey"><strong>Creator:</strong></h4>
+		<h5 class="text-grey">@Collection.Creator.GivenName @Collection.Creator.Surname</h5>
 
-                    <div class="card-footer bg-white border-0 d-flex justify-content-between">
-                        <button class="btn btn-outline-secondary btn-sm"
-                                @onclick="() => EditCard(card.Id)">
-                            Edit
-                        </button>
-
-                        <button class="btn btn-outline-danger btn-sm"
-                                @onclick="() => DeleteCard(card.Id)">
-                            Delete
-                        </button>
-                    </div>
-                </div>
-            </div>
-        }
-    </div>
-} *@
+		<h4 class="text-grey"><strong>Description:</strong></h4>
+		<h5 class="text-grey">@Collection.Description</h5>
+	</div>
+	
+	<div class="col-md-6">
+		<h2 class="text-grey">Cards</h2>
+		@if (Collection.Cards == null || !Collection.Cards.Any())
+		{
+			<h4 class="text-grey">No cards available.</h4>
+		}
+		else
+		{
+			<div class="cards-scroll">
+				@foreach (var card in Collection.Cards)
+				{
+					<div class="card shadow-sm card-body-custom mb-2">
+						<h5 class="text-grey">@card.QuestionText</h5>
+					</div>
+				}
+			</div>		
+		}
+	</div>
+</div>

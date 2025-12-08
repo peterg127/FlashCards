@@ -2,6 +2,51 @@ html, body {
     font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
 
+.cards-scroll {
+    max-height: 400px;
+    overflow-y: auto;
+    padding-right: 0.5rem;
+}
+
+.flashcard-wrapper {
+    perspective: 1000px;
+    cursor: pointer;
+    max-width: 800px;
+    width: 90%;
+    margin: 2rem auto;
+}
+
+.flashcard {
+    width: 100%;
+    min-height: 400px;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.6s;
+}
+
+.flashcard.flipped{
+    transform: rotateX(180deg)
+}
+
+.flashcard-face {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #3d3d3d;
+    border: 3px solid #E4E4E4;
+    border-radius: 12px;
+    color: #E4E4E4;
+    padding: 1rem;
+}
+
+.flashcard-face.back {
+    transform: rotateX(180deg);
+}
+
 .section-divider {
     border: 0;
     height: 10px;
@@ -28,8 +73,13 @@ html, body {
 }
 
 .btn:focus {
-    outline: none;
-    box-shadow: 0 0 0 0.25rem #E4E4E4 !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+.btn-large {
+    height: 50px;
+    font-size: 20px;
 }
 
 .btn-play {
@@ -46,8 +96,27 @@ html, body {
     transform: scale(1.05);
 }
 
-btn-play:active {
+.btn-play:active {
     background-color: #5a878a;
+    transform: scale(0.97);
+}
+
+.btn-wrong {
+    background-color: #c26b6b;
+    color: #E4E4E4;
+    font-weight: bold;
+    border-radius: 8px;
+    padding: 8px, 16px;
+    transition: all 0.2s ease-in-out;
+}
+
+.btn-wrong:hover {
+    background-color: #a65b5b;
+    transform: scale(1.05);
+}
+
+.btn-wrong:active {
+    background-color: #8c4c4c;
     transform: scale(0.97);
 }
 

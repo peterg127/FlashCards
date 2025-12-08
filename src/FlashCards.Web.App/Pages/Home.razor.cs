@@ -39,11 +39,11 @@ public class HomeBase : ComponentBase
 
     protected void Play(Guid collectionId)
     {
-        NavigationManager.NavigateTo($"/collection/{collectionId}/play");
+        NavigationManager.NavigateTo($"collections/{collectionId}/play");
     }
 
     protected void ShowCards(Guid collectionId)
     {
-        NavigationManager.NavigateTo($"/collection/{collectionId}");
+        NavigationManager.NavigateTo($"collections/{collectionId}");
     }
 }

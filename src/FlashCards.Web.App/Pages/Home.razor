@@ -38,7 +38,14 @@
     </div>
 </div>
 
-<h2 class="text-grey mb-4 fw-bold">Card Collections</h2>
+<div class="row mb-4">
+    <div class="col d-flex justify-content-between align-items-center">
+        <h2 class="text-grey fw-bold">Card Collections</h2>
+        <button class="btn btn-primary-custom">
+            Create
+        </button>
+    </div>    
+</div>
 <hr class="section-divider"/>
 
 @if (mockCollections == null || mockCollections.Count == 0)
@@ -51,16 +58,14 @@ else
         @foreach (var collection in mockCollections)
         {
             <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-                <div class="card shadow-sm h-100">
-
-                    <div class="card-body-custom">
+                <div class="card shadow-sm h-100 card-body-custom">
                         <h5 class="card-title">@collection.Title</h5>
 
                         @if (collection.Creator != null)
                         {
-                            <p class="card-text text-muted">
+                            <h6 class="text-grey">
                                 By @collection.Creator.GivenName @collection.Creator.Surname
-                            </p>
+                            </h6>
                         }
 
                         <div class="d-grid gap-2 mt-3">
@@ -76,8 +81,6 @@ else
                                 Detail
                             </button>
                         </div>
-                    </div>
-
                 </div>
             </div>
         }
@@ -90,15 +93,21 @@ else
     {
         new CardCollectionListModel
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.Parse("FF31299D-C73B-4624-B76A-BA78385996D5"),
             Title = "Math Basics",
             CardsStartTime = DateTime.UtcNow.AddDays(-30),
             CardsEndTime = DateTime.UtcNow.AddDays(7),
-            CreatorId = Guid.NewGuid()
+            CreatorId = Guid.Parse("69E6186D-ED4F-492C-8AD4-235C09824177"),
+            Creator = new()
+            {
+                Id = Guid.Parse("69E6186D-ED4F-492C-8AD4-235C09824177"),
+                GivenName = "Jack",
+                Surname = "Black"
+            }
         },
         new CardCollectionListModel
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.Parse("87902D20-1811-417D-8E55-968D0AEA1C12"),
             Title = "Science Facts",
             CardsStartTime = DateTime.UtcNow.AddDays(1),
             CardsEndTime = DateTime.UtcNow.AddDays(4),
