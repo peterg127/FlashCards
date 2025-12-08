@@ -69,7 +69,7 @@ public class CardCollectionFacade(ICardCollectionRepository cardCollectionReposi
 
     public async Task<List<CardCollectionListModel>> FindByTitleAsync(string titlePart)
         => await SearchInternalAsync(c =>
-            c.Title.ToLower().Contains(titlePart.ToLower()));
+            EF.Functions.Like(c.Title, "%" + titlePart + "%"));
 
     public async Task<List<CardCollectionListModel>> FindByCreatorNameAsync(string namePart)
         => await SearchInternalAsync(c =>

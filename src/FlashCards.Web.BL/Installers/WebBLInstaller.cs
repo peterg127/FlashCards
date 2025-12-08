@@ -10,15 +10,15 @@ namespace FlashCards.Web.BL.Installers
     {
         public void Install(IServiceCollection services, string apiBaseUrl)
         {
-            services.AddTransient<ICardClient, CardClient>(provider =>
+            services.AddTransient<ICardApiClient, CardApiClient>(provider =>
             {
                 var client = CreateApiHttpClient(provider, apiBaseUrl);
-                return new CardClient(client, apiBaseUrl);
+                return new CardApiClient(client, apiBaseUrl);
             });
-            services.AddTransient<ICardCollectionClient, CardCollectionClient>(provider =>
+            services.AddTransient<ICardCollectionApiClient, CardCollectionApiClient>(provider =>
             {
                 var client = CreateApiHttpClient(provider, apiBaseUrl);
-                return new CardCollectionClient(client, apiBaseUrl);
+                return new CardCollectionApiClient(client, apiBaseUrl);
             });
 
             services.AddTransient<CardFacade>();

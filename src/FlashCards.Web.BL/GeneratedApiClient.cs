@@ -664,11 +664,11 @@ namespace FlashCards.Web.BL
         System.Threading.Tasks.Task CardcollectionsDeleteAsync(System.Guid id, System.Threading.CancellationToken cancellationToken);
 
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task AddcardtocollectionAsync(System.Guid cardId, System.Guid collectionId, IHttpContextAccessor httpContextAccessor);
+        System.Threading.Tasks.Task AddcardtocollectionAsync(System.Guid cardId, System.Guid collectionId);
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task AddcardtocollectionAsync(System.Guid cardId, System.Guid collectionId, IHttpContextAccessor httpContextAccessor, System.Threading.CancellationToken cancellationToken);
+        System.Threading.Tasks.Task AddcardtocollectionAsync(System.Guid cardId, System.Guid collectionId, System.Threading.CancellationToken cancellationToken);
 
         /// <exception cref="ApiException">A server side error occurred.</exception>
         System.Threading.Tasks.Task SearchAsync(string titlePart, string creatorNamePart);
@@ -1124,14 +1124,14 @@ namespace FlashCards.Web.BL
         }
 
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual System.Threading.Tasks.Task AddcardtocollectionAsync(System.Guid cardId, System.Guid collectionId, IHttpContextAccessor httpContextAccessor)
+        public virtual System.Threading.Tasks.Task AddcardtocollectionAsync(System.Guid cardId, System.Guid collectionId)
         {
-            return AddcardtocollectionAsync(cardId, collectionId, httpContextAccessor, System.Threading.CancellationToken.None);
+            return AddcardtocollectionAsync(cardId, collectionId, System.Threading.CancellationToken.None);
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task AddcardtocollectionAsync(System.Guid cardId, System.Guid collectionId, IHttpContextAccessor httpContextAccessor, System.Threading.CancellationToken cancellationToken)
+        public virtual async System.Threading.Tasks.Task AddcardtocollectionAsync(System.Guid cardId, System.Guid collectionId, System.Threading.CancellationToken cancellationToken)
         {
             if (cardId == null)
                 throw new System.ArgumentNullException("cardId");
@@ -1139,19 +1139,13 @@ namespace FlashCards.Web.BL
             if (collectionId == null)
                 throw new System.ArgumentNullException("collectionId");
 
-            if (httpContextAccessor == null)
-                throw new System.ArgumentNullException("httpContextAccessor");
-
             var client_ = _httpClient;
             var disposeClient_ = false;
             try
             {
                 using (var request_ = new System.Net.Http.HttpRequestMessage())
                 {
-                    var json_ = Newtonsoft.Json.JsonConvert.SerializeObject(httpContextAccessor, JsonSerializerSettings);
-                    var content_ = new System.Net.Http.StringContent(json_);
-                    content_.Headers.ContentType = System.Net.Http.Headers.MediaTypeHeaderValue.Parse("application/json");
-                    request_.Content = content_;
+                    request_.Content = new System.Net.Http.StringContent(string.Empty, System.Text.Encoding.UTF8, "application/json");
                     request_.Method = new System.Net.Http.HttpMethod("PUT");
 
                     var urlBuilder_ = new System.Text.StringBuilder();

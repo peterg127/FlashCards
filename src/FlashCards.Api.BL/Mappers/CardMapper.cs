@@ -1,5 +1,4 @@
 ﻿using FlashCards.Api.DAL.Entities;
-using FlashCards.Common.Objects.Models;
 using FlashCards.Common.Objects.Models.Card;
 using Riok.Mapperly.Abstractions;
 
@@ -21,11 +20,11 @@ public static partial class CardMapper
     // Get detail
 
     [MapperIgnoreSource(nameof(CardEntity.CardCollection))]
-    //[MapperIgnoreTarget(nameof(CardEntity.CardCollection))]
     [MapperIgnoreSource(nameof(CardEntity.CardResults))]
     [MapperIgnoreTarget(nameof(CardDetailModel.CardResults))]
     internal static partial CardDetailModel MapToDetailModelInternal(this CardEntity entity);
 
+    [UserMapping(Default = true)]
     public static CardDetailModel MapToDetailModel(this CardEntity entity)
     {
         var model = entity.MapToDetailModelInternal();
@@ -35,6 +34,9 @@ public static partial class CardMapper
 
         return model;
     }
+
+    public static partial IList<CardDetailModel> MapToDetailModel(this IEnumerable<CardEntity> entities);
+ 
 
     // POST create
     [MapperIgnoreTarget(nameof(CardEntity.Id))]

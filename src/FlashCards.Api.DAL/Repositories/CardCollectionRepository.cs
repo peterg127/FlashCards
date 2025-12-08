@@ -61,7 +61,8 @@ public class CardCollectionRepository(FlashCardsDbContext dbContext, IEntityMapp
         }
         if (filter.WithUsersAttendedLectures)
         {
-            query = query.Include(c => c.Lectures).ThenInclude(l => l.User);
+            query = query.Include(c => c.Lectures)
+                         .ThenInclude(l => l.User);
         }
         return query;
     }
