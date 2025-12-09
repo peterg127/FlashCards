@@ -15,7 +15,7 @@ public static class QueryableExtensions
         if (string.IsNullOrWhiteSpace(filter.RoleEquals)) return query;
 
         var role = filter.RoleEquals.Trim();
-        query = query = query.Where(u => u.Role.ToLower() == role.ToLower());
+        query = query.Where(u => string.Equals(u.Role, role, StringComparison.OrdinalIgnoreCase));
         return query;
     }
 

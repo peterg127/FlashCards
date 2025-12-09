@@ -28,9 +28,9 @@ public class FlashCardsDbContext : DbContext
             .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<CardResultEntity>()
-            .HasOne(cr => cr.Lecture)
-            .WithMany(l => l.CardResults)
-            .HasForeignKey(cr => cr.LectureId)
+            .HasOne(cr => cr.Card)
+            .WithMany(c => c.CardResults)
+            .HasForeignKey(cr => cr.CardId)
             .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<CardResultEntity>()

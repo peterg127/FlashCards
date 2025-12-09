@@ -52,7 +52,8 @@ public class LectureRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
             Id = Guid.Parse("57E275E7-B551-4F7E-B646-B7BB946D4DC3"),
             IsCompleted = false,
             CardCollectionId = dbFixture.CardCollectionGuids[1],
-            UserId = dbFixture.UserGuids[1]
+            UserId = dbFixture.UserGuids[1],
+            StartedAt = DateTimeOffset.UtcNow,
         };
 
         //Act
@@ -88,7 +89,8 @@ public class LectureRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
             Id = dbFixture.LectureGuids[0],
             IsCompleted = true,
             CardCollectionId = dbFixture.CardCollectionGuids[0],
-            UserId = dbFixture.UserGuids[1]
+            UserId = dbFixture.UserGuids[1],
+            StartedAt = DateTimeOffset.UtcNow,
         };
 
         //Assert & Act
@@ -108,7 +110,8 @@ public class LectureRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
             Id = dbFixture.LectureGuids[0],
             IsCompleted = false,
             CardCollectionId = dbFixture.CardCollectionGuids[0],
-            UserId = dbFixture.UserGuids[1]
+            UserId = dbFixture.UserGuids[1],
+            StartedAt = DateTimeOffset.UtcNow,
         };
 
         //Act
@@ -130,7 +133,8 @@ public class LectureRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
             Id = Guid.NewGuid(),
             IsCompleted = false,
             CardCollectionId = dbFixture.CardCollectionGuids[0],
-            UserId = dbFixture.UserGuids[1]
+            UserId = dbFixture.UserGuids[1],
+            StartedAt = DateTimeOffset.UtcNow,
         };
 
         //Act & Assert

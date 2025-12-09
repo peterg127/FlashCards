@@ -1,7 +1,4 @@
-﻿using FlashCards.Common.Objects.Models.Card;
-using FlashCards.Common.Objects.Models.User;
-
-namespace FlashCards.Common.Objects.Models.CardResult;
+﻿namespace FlashCards.Common.Objects.Models.CardResult;
 
 public record CardResultDetailModel : IWithId
 {

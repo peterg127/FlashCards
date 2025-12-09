@@ -1,12 +1,13 @@
 ﻿using FlashCards.Api.BL.Facades.Interfaces;
 using FlashCards.Api.BL.Mappers;
 using FlashCards.Api.DAL.Entities;
+using FlashCards.Api.DAL.Repositories.Extensions;
+using FlashCards.Api.DAL.Repositories.Interfaces;
+using FlashCards.Common;
+using FlashCards.Common.Objects.FilterObjects;
 using FlashCards.Common.Objects.Models.CardCollection;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
-using FlashCards.Api.DAL.Repositories.Extensions;
-using FlashCards.Api.DAL.Repositories.Interfaces;
-using FlashCards.Common.Objects.FilterObjects;
 
 namespace FlashCards.Api.BL.Facades;
 
@@ -21,7 +22,7 @@ public class CardCollectionFacade(ICardCollectionRepository cardCollectionReposi
         return query.ToListAsync();
     }
 
-    public async Task<CardCollectionDetailModel?> GetByIdAsync(Guid id, Guid userId)
+    public async Task<CardCollectionDetailModel?> GetByIdAsync(Guid id)
     {
         var entity = await cardCollectionRepository.GetByIdAsync(id);
         return entity?.MapToDetailModel();
@@ -68,7 +69,7 @@ public class CardCollectionFacade(ICardCollectionRepository cardCollectionReposi
 
     public async Task<List<CardCollectionListModel>> FindByTitleAsync(string titlePart)
         => await SearchInternalAsync(c =>
-            c.Title.ToLower().Contains(titlePart.ToLower()));
+            EF.Functions.Like(c.Title, "%" + titlePart + "%"));
 
     public async Task<List<CardCollectionListModel>> FindByCreatorNameAsync(string namePart)
         => await SearchInternalAsync(c =>
@@ -78,14 +79,13 @@ public class CardCollectionFacade(ICardCollectionRepository cardCollectionReposi
                 EF.Functions.Like(c.Creator.Surname, "%" + namePart + "%")
             ));
 
-
     private async Task<List<CardCollectionListModel>> SearchInternalAsync(Expression<Func<CardCollectionEntity, bool>> predicate)
     {
         var query = cardCollectionRepository.SearchQuery(predicate);
         return await query.ProjectToListModel(Guid.Empty).ToListAsync();
     }
 
-    public async Task<CardCollectionDetailModel?> AddCardToCardCollection(Guid cardId, Guid cardCollectionId, Guid userId)
+    public async Task<CardCollectionDetailModel?> AddCardToCardCollection(Guid cardId, Guid cardCollectionId, string userId)
     {
         if (!await cardCollectionRepository.ExistsAsync(cardCollectionId)) return null;
 
@@ -93,11 +93,26 @@ public class CardCollectionFacade(ICardCollectionRepository cardCollectionReposi
         if (cardEntity is null) return null;
 
         if (cardEntity.CardCollectionId == cardCollectionId)
-            return await GetByIdAsync(cardCollectionId, userId);
+            return await GetByIdAsync(cardCollectionId);
 
         cardEntity.CardCollectionId = cardCollectionId;
         await cardRepository.UpdateAsync(cardEntity);
+            
+        return await GetByIdAsync(cardCollectionId);
+    }
 
-        return await GetByIdAsync(cardCollectionId, userId);
+    private async Task ThrowIfWrongOwnerAndNotAdmin(Guid? id, IList<string>? userRoles, string? creatorId)
+    {
+        if (id is not null
+            && userRoles is not null
+            && !userRoles.Contains(UserRoles.Admin)
+            && creatorId is not null)
+        {
+            var entity = await cardCollectionRepository.GetByIdAsync(id.Value);
+            if (entity != null && entity.CreatorId.ToString() != creatorId)
+            {
+                throw new UnauthorizedAccessException();
+            }
+        }
     }
 }

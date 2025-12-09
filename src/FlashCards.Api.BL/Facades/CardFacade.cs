@@ -19,7 +19,6 @@ public class CardFacade(ICardRepository cardRepository) : ICardFacade
         return query.ToListAsync();
     }
 
-
     public async Task<CardDetailModel?> GetByIdAsync(Guid id, bool tracking = false)
     {
         var entity = await cardRepository.GetByIdAsync(id);

@@ -179,6 +179,7 @@ public class InMemoryDatabaseFixture : IDatabaseFixture
                 IsCompleted = true,
                 CardCollectionId = CardCollectionGuids[0],
                 UserId = UserGuids[1],
+                StartedAt = DateTimeOffset.UtcNow,
             }
         );
 
