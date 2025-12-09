@@ -1,0 +1,73 @@
+﻿@using FlashCards.Common.Objects.Models.Card
+@using FlashCards.Common.Enums
+@inherits CardEditFormBase
+
+<div class="card shadow-sm card-body-custom p-4">
+    <h4 class="mb-4 text-grey fw-bold">Edit Card</h4>
+
+    <EditForm Model="Model" OnValidSubmit="HandleValidSubmit">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <!-- Question Type -->
+        <div class="mb-3">
+            <label class="form-label text-grey">Question Type</label>
+            <select class="form-select" @bind="Model.QuestionType">
+                @foreach (var type in Enum.GetValues<CardQuestionType>())
+                {
+                    <option value="@type">@type</option>
+                }
+            </select>
+        </div>
+
+        <!-- Conditional Inputs -->
+        @if (Model.QuestionType == CardQuestionType.Text)
+        {
+            <div class="mb-3">
+                <label class="form-label text-grey">Question Text</label>
+                <input class="form-control" @bind="Model.QuestionText" placeholder="Enter question" />
+            </div>
+        }
+        else if (Model.QuestionType == CardQuestionType.Image)
+        {
+            <div class="mb-3">
+                <label class="form-label text-grey">Image URL</label>
+                <input class="form-control" @bind="Model.QuestionImageUrl" placeholder="Enter image URL" />
+            </div>
+        }
+
+        <!-- Answer Type -->
+        <div class="mb-3">
+            <label class="form-label text-grey">Answer Type</label>
+            <select class="form-select" @bind="Model.AnswerType">
+                @foreach (var type in Enum.GetValues<CardAnswerType>())
+                {
+                    <option value="@type">@type</option>
+                }
+            </select>
+        </div>
+
+        <!-- Correct Answer Text -->
+        <div class="mb-3">
+            <label class="form-label text-grey">Correct Answer</label>
+            <input class="form-control" @bind="Model.CorrectAnswerText" placeholder="Enter correct answer" />
+        </div>
+
+        <!-- Optional Description -->
+        <div class="mb-3">
+            <label class="form-label text-grey">Description</label>
+            <textarea class="form-control" @bind="Model.Description" placeholder="Optional description"></textarea>
+        </div>
+
+        <!-- Error message -->
+        @if (!string.IsNullOrEmpty(ErrorMessage))
+        {
+            <div class="alert alert-danger mt-3">@ErrorMessage</div>
+        }
+
+        <div class="d-grid gap-2 mt-4">
+            <button type="submit" class="btn btn-primary-custom">Save</button>
+            <button type="button" class="btn btn-secondary" @onclick="Cancel">Cancel</button>
+        </div>
+    </EditForm>
+</div>

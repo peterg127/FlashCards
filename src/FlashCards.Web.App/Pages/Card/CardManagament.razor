@@ -1,0 +1,64 @@
+﻿@page "/collections/{CollectionId:guid}/cards"
+@using FlashCards.Common.Objects.Models.Card
+@using FlashCards.Common.Objects.Models.CardCollection
+@using FlashCards.Common.Enums
+@using FlashCards.Web.App.Components
+@inherits CardManagementPageBase
+
+<div class="row g-4 justify-content-center mt-4 mb-4">
+    <div class="col-12 col-sm-10 col-md-8 col-lg-6">
+
+        <!-- Collection Info -->
+        <div class="card shadow-sm card-body-custom mb-4">
+            <h3 class="mb-2 text-grey fw-bold">@Collection.Title</h3>
+
+            @if (!string.IsNullOrWhiteSpace(Collection.Description))
+            {
+                <p class="text-grey">@Collection.Description</p>
+            }
+
+            <button class="btn btn-secondary" @onclick="GoBack">Back to Collections</button>
+        </div>
+
+        <!-- Create Card Component -->
+        <CardCreateForm Model="NewCard" OnSubmit="AddCard" />
+
+        <!-- Cards Grid -->
+        @if (Cards.Count == 0)
+        {
+            <p>No cards added yet. Add one above.</p>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var card in Cards)
+                {
+                    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                        <div class="card shadow-sm card-body-custom">
+                            @if (card.QuestionType == CardQuestionType.Text)
+                            {
+                                <h5 class="card-title">@card.QuestionText</h5>
+                            }
+                            else if (card.QuestionType == CardQuestionType.Image)
+                            {
+                                <img src="@card.QuestionImageUrl" class="img-fluid mb-2" />
+                            }
+
+                            <p class="text-grey">@card.CorrectAnswerText</p>
+
+                            @if (!string.IsNullOrWhiteSpace(card.Description))
+                            {
+                                <p class="text-grey"><em>@card.Description</em></p>
+                            }
+
+                            <div class="d-grid gap-2 mt-3">
+                                <button class="btn btn-play" @onclick="() => EditCard(card)">Edit</button>
+                                <button class="btn btn-secondary" @onclick="() => DeleteCard(card)">Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
