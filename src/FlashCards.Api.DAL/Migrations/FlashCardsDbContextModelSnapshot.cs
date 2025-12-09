@@ -126,8 +126,17 @@ namespace FlashCards.Api.DAL.Migrations
                     b.Property<Guid>("CardCollectionId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<double?>("DurationSeconds")
+                        .HasColumnType("float");
+
+                    b.Property<DateTimeOffset?>("EndedAt")
+                        .HasColumnType("datetimeoffset");
+
                     b.Property<bool>("IsCompleted")
                         .HasColumnType("bit");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<Guid>("UserId")
                         .HasColumnType("uniqueidentifier");
@@ -194,13 +203,13 @@ namespace FlashCards.Api.DAL.Migrations
                     b.HasOne("FlashCards.Api.DAL.Entities.CardEntity", "Card")
                         .WithMany("CardResults")
                         .HasForeignKey("CardId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("FlashCards.Api.DAL.Entities.LectureEntity", "Lecture")
-                        .WithMany("CardResults")
+                        .WithMany()
                         .HasForeignKey("LectureId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("FlashCards.Api.DAL.Entities.UserEntity", "User")
@@ -243,11 +252,6 @@ namespace FlashCards.Api.DAL.Migrations
                 });
 
             modelBuilder.Entity("FlashCards.Api.DAL.Entities.CardEntity", b =>
-                {
-                    b.Navigation("CardResults");
-                });
-
-            modelBuilder.Entity("FlashCards.Api.DAL.Entities.LectureEntity", b =>
                 {
                     b.Navigation("CardResults");
                 });

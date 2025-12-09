@@ -26,6 +26,7 @@ builder.Services.AddScoped<ICardFacade, CardFacade>();
 builder.Services.AddScoped<IUserFacade, UserFacade>();
 builder.Services.AddScoped<ICardCollectionFacade, CardCollectionFacade>();
 builder.Services.AddScoped<ICardResultFacade, CardResultFacade>();
+builder.Services.AddScoped<ILectureFacade, LectureFacade>();
 builder.Services.AddScoped<IDbSeeder, DbSeeder>();
 builder.Services.Configure<DALOptions>(builder.Configuration.GetSection("DALOptions"));
 builder.Services.AddHttpContextAccessor();
@@ -112,6 +113,7 @@ static void UseEndpoints(WebApplication application)
     endpointsBase.UseCardCollectionEndpoints();
     endpointsBase.UseCardResultEndpoints();
     endpointsBase.UseUserEndpoints();
+    endpointsBase.UseLectureEndpoints();
 }
 
 static void UseOpenApi(WebApplication application)

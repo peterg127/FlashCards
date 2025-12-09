@@ -25,11 +25,7 @@ public class LectureRepository(FlashCardsDbContext dbContext, IEntityMapper<Lect
             query = query.Include(lecture => lecture.CardCollection)
                 .ThenInclude(cardCollection => cardCollection!.Cards);
         }
-        if (filter.WithCardResults)
-        {
-            query = query.Include(lecture => lecture.CardResults);
-        }
-
+        
         return query;
     }
 }

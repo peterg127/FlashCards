@@ -13,7 +13,5 @@ public partial class LectureEntityMapper : IEntityMapper<LectureEntity>
     [MapperIgnoreSource(nameof(LectureEntity.CardCollection))]
     [MapperIgnoreTarget(nameof(LectureEntity.User))]
     [MapperIgnoreSource(nameof(LectureEntity.User))]
-    [MapperIgnoreTarget(nameof(LectureEntity.CardResults))]
-    [MapperIgnoreSource(nameof(LectureEntity.CardResults))]
     public partial void MapToExistingEntity(LectureEntity source, LectureEntity target);
 }

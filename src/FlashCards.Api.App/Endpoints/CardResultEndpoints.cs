@@ -11,14 +11,44 @@ public class CardResultEndpoints : EndpointsBase
         var cardResultEndpoints = endpointRouteBuilder.MapGroup("/cardresults")
             .WithTags("CardResult");
 
-        cardResultEndpoints.MapPost("/", async ([FromServices] ICardResultFacade cardResultFacade, CardResultCreateModel model) =>
-        {
-            if (model.CardId == Guid.Empty || model.UserId == Guid.Empty || model.LectureId == Guid.Empty)
-                return Results.BadRequest("CardId, UserId, and LectureId must be provided.");
+        cardResultEndpoints.MapPost("/", async (
+                [FromServices] ICardResultFacade cardResultFacade,
+                [FromBody] CardResultCreateModel model) =>
+            {
+                try
+                {
+                    var created = await cardResultFacade.CreateAsync(model.CardId, model.UserId, model.LectureId);
+                    return TypedResults.Ok(created);
+                }
+                catch (ArgumentException ex)
+                {
+                    return Results.BadRequest(ex.Message);
+                }
+                catch (InvalidOperationException ex)
+                {
+                    return Results.Conflict(ex.Message); 
+                }
+            })
+            .WithName("CreateCardResult")
+            .WithOpenApi();
 
-            var success = await cardResultFacade.SetCardResultAsync(model.CardId, model.UserId, model.LectureId, model.IsCorrect);
-            return success ? TypedResults.Ok(model.IsCorrect) : Results.BadRequest("Failed to mark card result as correct.");
-        }).WithName("MarkCardResultAsCorrect").WithOpenApi();
+        cardResultEndpoints.MapPost("/set", async (
+                [FromServices] ICardResultFacade cardResultFacade,
+                Guid cardResultId,
+                bool isCorrect) =>
+            {
+                try
+                {
+                    var result = await cardResultFacade.SetCardResultAsync(cardResultId, isCorrect);
+                    return TypedResults.Ok(result);
+                }
+                catch (ArgumentException ex)
+                {
+                    return Results.BadRequest(ex.Message);
+                }
+            })
+            .WithName("SetCardResult")
+            .WithOpenApi();
 
         cardResultEndpoints.MapDelete("/{id:guid}", async ([FromServices] ICardResultFacade cardResultFacade, Guid id) =>
         {

@@ -15,7 +15,15 @@ public static partial class CardMapper
     [MapperIgnoreSource(nameof(CardEntity.CardCollectionId))]
     [MapperIgnoreSource(nameof(CardEntity.CardCollection))]
     [MapperIgnoreSource(nameof(CardEntity.CardResults))]
-    private static partial CardListModel Map(CardEntity entity);
+    private static partial CardListModel MapList(CardEntity entity);
+
+    // Used for lectures, no card results needed here yet
+    public static partial IQueryable<CardDetailModel> ProjectToDetailModel(this IQueryable<CardEntity> query);
+
+    [MapperIgnoreSource(nameof(CardEntity.CardCollection))]
+    [MapperIgnoreSource(nameof(CardEntity.CardResults))]
+    [MapperIgnoreTarget(nameof(CardDetailModel.CardResults))]
+    private static partial CardDetailModel MapDetail(CardEntity entity);
 
     // Get detail
 
@@ -34,9 +42,6 @@ public static partial class CardMapper
 
         return model;
     }
-
-    public static partial IList<CardDetailModel> MapToDetailModel(this IEnumerable<CardEntity> entities);
- 
 
     // POST create
     [MapperIgnoreTarget(nameof(CardEntity.Id))]

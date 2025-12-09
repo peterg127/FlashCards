@@ -177,6 +177,7 @@ public class DbSeeder(FlashCardsDbContext dbContext, IOptions<DALOptions> option
                         IsCompleted = true,
                         CardCollectionId = CardCollectionGuids[0],
                         UserId = UserGuids[1],
+                        StartedAt = DateTimeOffset.UtcNow,
                     });
             }
 
