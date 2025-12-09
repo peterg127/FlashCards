@@ -84,4 +84,9 @@ public class CardCollectionDetailBase : ComponentBase
         
         StateHasChanged();
     }
+
+    protected void Play(Guid collectionId)
+    {
+        NavigationManager.NavigateTo($"collections/{collectionId}/play");
+    }
 }

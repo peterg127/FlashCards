@@ -1,0 +1,120 @@
+﻿@page "/collections"
+@using FlashCards.Common.Objects.Models.CardCollection
+@inherits CardCollectionListBase
+
+<div class="row mb-4">
+    <h2 class="text-grey fw-bold">Your Collections</h2>
+</div>
+
+<!-- Search filter -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-md-6">
+        <div class="d-flex mb-4 search-bar-custom">
+            <input type="text"
+                   class="form-control me-2"
+                   placeholder="Search collections ..." />
+
+            <button class="btn btn-primary-custom" type="button">
+                Search
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Date filter-->
+<div class="row g-3 mb-4">
+
+    <div class="col-auto">
+        <label class="form-label text-grey">Start Time</label>
+        <input type="date" @bind="Filter.CardsStartTime" class="form-control" />
+    </div>
+
+    <div class="col-auto">
+        <label class="form-label text-grey">End Time</label>
+        <input type="date" @bind="Filter.CardsEndTime" class="form-control" />
+    </div>
+
+    <div class="col-auto align-self-end">
+        <button class="btn btn-primary-custom" @onclick="ApplyFiltersAsync">
+            Apply Filters
+        </button>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col d-flex justify-content-between align-items-center">
+        <h2 class="text-grey fw-bold">Card Collections</h2>
+        <button class="btn btn-primary-custom">
+            Create
+        </button>
+    </div>
+</div>
+<hr class="section-divider" />
+
+@if (mockCollections == null || mockCollections.Count == 0)
+{
+    <p>No collections found. Adjust filters and click Apply.</p>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var collection in mockCollections)
+        {
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                <div class="card shadow-sm h-100 card-body-custom">
+                    <h5 class="card-title">@collection.Title</h5>
+
+                    @if (collection.Creator != null)
+                    {
+                        <h6 class="text-grey">
+                            By @collection.Creator.GivenName @collection.Creator.Surname
+                        </h6>
+                    }
+
+                    <div class="d-grid gap-2 mt-3">
+                        <!-- Green PLAY button -->
+                        <button class="btn btn-play"
+                                @onclick="@(() => Play(collection.Id))">
+                            Play
+                        </button>
+
+                        <!-- Blue SHOW CARDS button -->
+                        <button class="btn btn-primary-custom"
+                                @onclick="@(() => ShowCards(collection.Id))">
+                            Detail
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<!--Test data-->
+@code {
+    private List<CardCollectionListModel> mockCollections = new()
+    {
+        new CardCollectionListModel
+        {
+            Id = Guid.Parse("FF31299D-C73B-4624-B76A-BA78385996D5"),
+            Title = "Math Basics",
+            CardsStartTime = DateTime.UtcNow.AddDays(-30),
+            CardsEndTime = DateTime.UtcNow.AddDays(7),
+            CreatorId = Guid.Parse("69E6186D-ED4F-492C-8AD4-235C09824177"),
+            Creator = new()
+            {
+                Id = Guid.Parse("69E6186D-ED4F-492C-8AD4-235C09824177"),
+                GivenName = "Jack",
+                Surname = "Black"
+            }
+        },
+        new CardCollectionListModel
+        {
+            Id = Guid.Parse("87902D20-1811-417D-8E55-968D0AEA1C12"),
+            Title = "Science Facts",
+            CardsStartTime = DateTime.UtcNow.AddDays(1),
+            CardsEndTime = DateTime.UtcNow.AddDays(4),
+            CreatorId = Guid.NewGuid()
+        }
+    };
+}
