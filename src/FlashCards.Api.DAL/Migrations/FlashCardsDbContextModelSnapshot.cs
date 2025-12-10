@@ -94,6 +94,9 @@ namespace FlashCards.Api.DAL.Migrations
                     b.Property<DateTime>("AnsweredAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<Guid?>("CardEntityId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<Guid>("CardId")
                         .HasColumnType("uniqueidentifier");
 
@@ -103,14 +106,21 @@ namespace FlashCards.Api.DAL.Migrations
                     b.Property<Guid>("LectureId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid?>("UserEntityId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<Guid>("UserId")
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CardEntityId");
+
                     b.HasIndex("CardId");
 
                     b.HasIndex("LectureId");
+
+                    b.HasIndex("UserEntityId");
 
                     b.HasIndex("UserId");
 
@@ -200,10 +210,14 @@ namespace FlashCards.Api.DAL.Migrations
 
             modelBuilder.Entity("FlashCards.Api.DAL.Entities.CardResultEntity", b =>
                 {
-                    b.HasOne("FlashCards.Api.DAL.Entities.CardEntity", "Card")
+                    b.HasOne("FlashCards.Api.DAL.Entities.CardEntity", null)
                         .WithMany("CardResults")
+                        .HasForeignKey("CardEntityId");
+
+                    b.HasOne("FlashCards.Api.DAL.Entities.CardEntity", "Card")
+                        .WithMany()
                         .HasForeignKey("CardId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("FlashCards.Api.DAL.Entities.LectureEntity", "Lecture")
@@ -212,10 +226,14 @@ namespace FlashCards.Api.DAL.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("FlashCards.Api.DAL.Entities.UserEntity", "User")
+                    b.HasOne("FlashCards.Api.DAL.Entities.UserEntity", null)
                         .WithMany("CardResults")
+                        .HasForeignKey("UserEntityId");
+
+                    b.HasOne("FlashCards.Api.DAL.Entities.UserEntity", "User")
+                        .WithMany()
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("Card");
@@ -236,7 +254,7 @@ namespace FlashCards.Api.DAL.Migrations
                     b.HasOne("FlashCards.Api.DAL.Entities.UserEntity", "User")
                         .WithMany("AttendedLectures")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("CardCollection");

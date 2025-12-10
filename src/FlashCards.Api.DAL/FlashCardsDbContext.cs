@@ -21,25 +21,34 @@ public class FlashCardsDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
+        // Delete user -> delete their lectures
         modelBuilder.Entity<LectureEntity>()
             .HasOne(l => l.User)
             .WithMany(u => u.AttendedLectures)
             .HasForeignKey(l => l.UserId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.Cascade);
 
+        // Delete lecture -> delete card results
         modelBuilder.Entity<CardResultEntity>()
-            .HasOne(cr => cr.Card)
-            .WithMany(c => c.CardResults)
-            .HasForeignKey(cr => cr.CardId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .HasOne(cr => cr.Lecture)
+            .WithMany()
+            .HasForeignKey(cr => cr.LectureId)
+            .OnDelete(DeleteBehavior.Cascade);
 
+        // CardResult -> User: prevent direct cascade
         modelBuilder.Entity<CardResultEntity>()
             .HasOne(cr => cr.User)
-            .WithMany(u => u.CardResults)
+            .WithMany()
             .HasForeignKey(cr => cr.UserId)
-            .OnDelete(DeleteBehavior.Restrict);
-    }
+            .OnDelete(DeleteBehavior.NoAction);
 
+        // CardResult -> Card: prevent cascade if needed
+        modelBuilder.Entity<CardResultEntity>()
+            .HasOne(cr => cr.Card)
+            .WithMany()
+            .HasForeignKey(cr => cr.CardId)
+            .OnDelete(DeleteBehavior.NoAction);
+    }
 }
 
 
