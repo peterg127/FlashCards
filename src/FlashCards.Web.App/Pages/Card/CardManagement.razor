@@ -26,6 +26,19 @@
 
     <div class="col-md-6">
         <!-- Cards Grid -->
+
+        <div class="row g-3 mb-4">         
+                <div class="d-flex mb-4 search-bar-custom">
+                    <input type="text"
+                           class="form-control me-2"
+                           placeholder="Search cards ..." />
+
+                    <button class="btn btn-primary-custom" type="button">
+                        Search
+                    </button>
+                </div>   
+        </div>
+
         @if (Cards.Count == 0)
         {
             <h3 class="text-grey">No cards added yet. Add one above.</h3>
