@@ -148,12 +148,18 @@ public class UserRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
     {
         //Arrange
         var userRepository = dbFixture.GetUserRepository();
+        var collectionRepository = dbFixture.GetCardCollectionRepository();
 
-        //Act && Act
-        await Assert.ThrowsAsync<InvalidOperationException>(async () =>
-        {
-            await userRepository.DeleteAsync(dbFixture.UserGuids[0]);
-        });
+        //Act
+        await userRepository.DeleteAsync(dbFixture.UserGuids[0]);
+
+        //Assert
+        var deletedUser = await userRepository.GetByIdAsync(dbFixture.UserGuids[0]);
+        Assert.Null(deletedUser);
+        var deletedCollection = await collectionRepository.GetByIdAsync(dbFixture.CardCollectionGuids[0]);
+        Assert.Null(deletedCollection);
+        deletedCollection = await collectionRepository.GetByIdAsync(dbFixture.CardCollectionGuids[1]);
+        Assert.Null(deletedCollection);
     }
 
     [Fact]
