@@ -47,7 +47,10 @@ public class DbSeeder(FlashCardsDbContext dbContext, IOptions<DALOptions> option
 
     public async Task SeedAsync(CancellationToken cancellationToken = default)
     {
-        await dbContext.Database.MigrateAsync(cancellationToken);
+        if(!await dbContext.Database.CanConnectAsync(cancellationToken))
+        {
+            await dbContext.Database.MigrateAsync(cancellationToken);
+        }
 
         if (options.Value.SeedDemoData)
         {
