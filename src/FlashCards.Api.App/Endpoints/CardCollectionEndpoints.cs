@@ -1,8 +1,10 @@
 ﻿using FlashCards.Api.BL.Facades.Interfaces;
+using FlashCards.Common;
 using FlashCards.Common.Objects.FilterObjects;
 using FlashCards.Common.Objects.Models.Card;
 using FlashCards.Common.Objects.Models.CardCollection;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace FlashCards.Api.App.Endpoints;
 
@@ -40,20 +42,22 @@ public class CardCollectionEndpoints : EndpointsBase
         {
             var result = await facade.GetByIdAsync(id);
             return result != null ? TypedResults.Ok(result) : Results.NotFound();
-        }).WithName("GetCardCollectionById").WithOpenApi();
+        }).RequireAuthorization().WithName("GetCardCollectionById").WithOpenApi();
 
         cardCollectionEndpoints.MapPost("/", async ([FromServices] ICardCollectionFacade facade, CardCollectionCreateModel model) =>
         {
             var result = await facade.CreateAsync(model);
             return Results.Created($"/api/cardcollections/{result.Id}", result);
-        }).WithName("CreateCardCollection").WithOpenApi();
+        }).RequireAuthorization()
+        .WithName("CreateCardCollection").WithOpenApi();
 
         cardCollectionEndpoints.MapPut("/{id:guid}", async ([FromServices] ICardCollectionFacade facade, Guid id, CardCollectionUpdateModel model) =>
         {
             if (id != model.Id) return Results.BadRequest("ID in URL does not match model ID.");
             var result = await facade.UpdateAsync(model);
             return result != null ? TypedResults.Ok(result) : Results.NotFound();
-        }).WithName("UpdateCardCollection").WithOpenApi();
+        }).RequireAuthorization()
+        .WithName("UpdateCardCollection").WithOpenApi();
 
         cardCollectionEndpoints.MapPut("/addcardtocollection/", async (
             Guid cardId,
@@ -62,20 +66,46 @@ public class CardCollectionEndpoints : EndpointsBase
             [FromServices] IHttpContextAccessor httpContextAccessor) =>
         {
             var userId = GetUserId(httpContextAccessor);
-            //if (userId == null)
-            //{
-            //    return Results.Unauthorized();
-            //}
+            if (userId == null)
+            {
+                return Results.Unauthorized();
+            }
             var updated = await facade.AddCardToCardCollection(cardId, collectionId, userId);
             return updated != null ? TypedResults.Ok(updated) : Results.BadRequest("Failed to add card to collection.");
 
-        }).WithName("AddCardToCollection").WithOpenApi();
+        }).RequireAuthorization()
+        .WithName("AddCardToCollection").WithOpenApi();
 
-        cardCollectionEndpoints.MapDelete("/{id:guid}", async ([FromServices] ICardCollectionFacade facade, Guid id) =>
+        // DELETE endpoint with authorization: Admin can delete any, User can only delete their own
+        cardCollectionEndpoints.MapDelete("/{id:guid}", async (
+            Guid id,
+            [FromServices] ICardCollectionFacade facade,
+            HttpContext httpContext) =>
         {
+            // Check if user is authenticated
+            if (!httpContext.User.Identity?.IsAuthenticated ?? true)
+                return Results.Unauthorized();
+
+            // Get user's subject ID and roles
+            var subject = httpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                       ?? httpContext.User.FindFirst("sub")?.Value;
+            var isAdmin = httpContext.User.FindAll(ClaimTypes.Role)
+                .Any(c => c.Value.Equals(UserRoles.Admin, StringComparison.OrdinalIgnoreCase));
+
+            // Get the collection
+            var collection = await facade.GetByIdAsync(id);
+            if (collection == null)
+                return Results.NotFound();
+
+            // Authorization: Admin can delete any, User can only delete their own
+            if (!isAdmin && collection.CreatorId.ToString() != subject)
+                return Results.Forbid();
+
             var success = await facade.DeleteAsync(id);
             return success ? Results.NoContent() : Results.NotFound();
-        }).WithName("DeleteCardCollection").WithOpenApi();
+
+        }).RequireAuthorization()
+        .WithName("DeleteCardCollection").WithOpenApi();
 
         cardCollectionEndpoints.MapGet("/search", async ([FromServices] ICardCollectionFacade facade,
                                               [FromQuery] string? titlePart,

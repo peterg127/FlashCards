@@ -9,6 +9,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.Extensions.Options;
 using System.Globalization;
+using FlashCards.Common;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,8 +21,7 @@ ConfigureLocalization(builder.Services);
 
 ConfigureOpenApiDocuments(builder.Services);
 ConfigureDependencies(builder.Services, builder.Configuration);
-// Configure authentication
-
+ConfigureAuthentication(builder.Services, builder.Configuration);
 // Register facades and other services
 builder.Services.AddScoped<ICardFacade, CardFacade>();
 builder.Services.AddScoped<IUserFacade, UserFacade>();
@@ -29,7 +30,6 @@ builder.Services.AddScoped<ICardResultFacade, CardResultFacade>();
 builder.Services.AddScoped<ILectureFacade, LectureFacade>();
 builder.Services.AddScoped<IDbSeeder, DbSeeder>();
 builder.Services.Configure<DALOptions>(builder.Configuration.GetSection("DALOptions"));
-builder.Services.AddHttpContextAccessor();
 
 // Build app
 var app = builder.Build();
@@ -44,7 +44,7 @@ using (var scope = app.Services.CreateScope())
 UseSecurityFeatures(app);
 UseLocalization(app);
 UseRouting(app);
-// UseAuthenticationAndAuthorization(app);
+UseAuthenticationAndAuthorization(app);
 UseEndpoints(app);
 UseOpenApi(app);
 
@@ -61,6 +61,24 @@ static void ConfigureCors(IServiceCollection services)
                 .AllowAnyMethod());
     });
 }
+
+
+void ConfigureAuthentication(IServiceCollection services, IConfiguration config)
+{
+    var authority = config["IdentityOptions:Authority"];
+
+    services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+        .AddJwtBearer(options =>
+        {
+            options.Authority = authority;
+            options.TokenValidationParameters.ValidateAudience = false;
+        });
+
+    services.AddAuthorizationBuilder();
+
+    services.AddHttpContextAccessor();
+}
+
 
 static void ConfigureLocalization(IServiceCollection serviceCollection)
 {
@@ -100,6 +118,11 @@ static void UseLocalization(IApplicationBuilder application)
 static void UseRouting(IApplicationBuilder application)
 {
     application.UseRouting();
+}
+static void UseAuthenticationAndAuthorization(IApplicationBuilder application)
+{
+    application.UseAuthentication();
+    application.UseAuthorization();
 }
 
 static void UseEndpoints(WebApplication application)
