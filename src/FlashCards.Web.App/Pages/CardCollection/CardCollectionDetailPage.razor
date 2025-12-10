@@ -1,11 +1,13 @@
 ﻿@page "/collections/{Id:guid}"
+@using FlashCards.Common.Enums
 @inherits CardCollectionDetailBase
 
 <div class="row mb-4">
 	<div class="col d-flex justify-content-between align-items-center">
 		<h2 class="text-grey fw-bold">Card Collection</h2>
 		<div class="d-flex gap-3">
-			<button class="btn btn-primary-custom">
+			<button class="btn btn-primary-custom"
+					@onclick="EditCardCollection">
 				Edit
 			</button>
 			<button class="btn btn-wrong">
@@ -41,7 +43,14 @@
 	</div>
 	
 	<div class="col-md-6">
-		<h2 class="text-grey">Cards</h2>
+		<div class="d-flex justify-content-between align-items-center">
+			<h2 class="text-grey">Cards</h2>
+			<button class="btn btn-primary-custom"
+					@onclick="ManageCards">
+				Manage Cards
+			</button>
+		</div>
+		
 		@if (Collection.Cards == null || !Collection.Cards.Any())
 		{
 			<h4 class="text-grey">No cards available.</h4>
@@ -52,7 +61,16 @@
 				@foreach (var card in Collection.Cards)
 				{
 					<div class="card shadow-sm card-body-custom mb-2">
-						<h5 class="text-grey">@card.QuestionText</h5>
+						@if (card.QuestionType == CardQuestionType.Text)
+						{
+							<h5 class="card-title">@card.QuestionText</h5>
+						}
+						@*
+							else if (card.QuestionType == CardQuestionType.Image)
+						{
+							<img src="@card.QuestionImageUrl" class="img-fluid mb-2" />
+						}
+						*@
 					</div>
 				}
 			</div>		

@@ -69,20 +69,14 @@ public class CardCollectionDetailBase : ComponentBase
         Collection.Cards = mockCardList;
     }
 
-    protected void CreateCard()
+    protected void EditCardCollection()
     {
-        NavigationManager.NavigateTo($"/collection/{Id}/cards/create");
+        NavigationManager.NavigateTo($"/collections/{Id}/edit");
     }
 
-    protected void EditCard(Guid cardId)
+    protected void ManageCards()
     {
-        NavigationManager.NavigateTo($"/collection/{Id}/cards/edit/{cardId}");
-    }
-
-    protected async Task DeleteCard(Guid cardId)
-    {
-        
-        StateHasChanged();
+        NavigationManager.NavigateTo($"/collections/{Id}/cards");
     }
 
     protected void Play(Guid collectionId)

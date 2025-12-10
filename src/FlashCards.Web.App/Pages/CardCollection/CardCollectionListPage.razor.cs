@@ -46,4 +46,9 @@ public class CardCollectionListBase : ComponentBase
     {
         NavigationManager.NavigateTo($"collections/{collectionId}");
     }
+
+    protected void CreateCardCollection()
+    {
+        NavigationManager.NavigateTo($"collections/create");
+    }
 }

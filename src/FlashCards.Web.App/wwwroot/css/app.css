@@ -2,8 +2,11 @@ html, body {
     font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
 
+.card img {
+    max-height: 100px;
+}
 .cards-scroll {
-    max-height: 400px;
+    max-height: 800px;
     overflow-y: auto;
     padding-right: 0.5rem;
 }
