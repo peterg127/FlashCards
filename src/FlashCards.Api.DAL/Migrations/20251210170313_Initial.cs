@@ -118,7 +118,8 @@ namespace FlashCards.Api.DAL.Migrations
                         name: "FK_CardResults_Cards_CardId",
                         column: x => x.CardId,
                         principalTable: "Cards",
-                        principalColumn: "Id");
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_CardResults_Lectures_LectureId",
                         column: x => x.LectureId,

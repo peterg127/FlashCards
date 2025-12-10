@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace FlashCards.Api.DAL.Migrations
 {
     [DbContext(typeof(FlashCardsDbContext))]
-    [Migration("20251210164215_Initial")]
+    [Migration("20251210170313_Initial")]
     partial class Initial
     {
         /// <inheritdoc />
@@ -201,7 +201,7 @@ namespace FlashCards.Api.DAL.Migrations
                     b.HasOne("FlashCards.Api.DAL.Entities.CardEntity", "Card")
                         .WithMany("CardResults")
                         .HasForeignKey("CardId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("FlashCards.Api.DAL.Entities.LectureEntity", "Lecture")

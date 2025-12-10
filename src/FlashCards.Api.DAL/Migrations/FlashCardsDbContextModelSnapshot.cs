@@ -198,7 +198,7 @@ namespace FlashCards.Api.DAL.Migrations
                     b.HasOne("FlashCards.Api.DAL.Entities.CardEntity", "Card")
                         .WithMany("CardResults")
                         .HasForeignKey("CardId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("FlashCards.Api.DAL.Entities.LectureEntity", "Lecture")

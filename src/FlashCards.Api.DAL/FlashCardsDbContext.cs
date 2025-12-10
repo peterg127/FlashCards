@@ -40,7 +40,7 @@ public class FlashCardsDbContext : DbContext
             .HasOne(cr => cr.Card)
             .WithMany(c => c.CardResults)
             .HasForeignKey(cr => cr.CardId)
-            .OnDelete(DeleteBehavior.NoAction);
+            .OnDelete(DeleteBehavior.Restrict);
 
         // CARD COLLECTION → CARDS 
         modelBuilder.Entity<CardEntity>()

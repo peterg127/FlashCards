@@ -77,7 +77,6 @@ public class CardCollectionRepository(
 
     public override async Task DeleteAsync(Guid id)
     {
-        // Load collection with its cards
         var collection = await dbContext.CardCollection
             .Include(cc => cc.Cards)
             .Include(cc => cc.Lectures)
@@ -88,14 +87,13 @@ public class CardCollectionRepository(
             throw new KeyNotFoundException($"CardCollection with id '{id}' was not found.");
         }
 
-        // 1. Delete lectures for this collection
-        //    This will cascade-delete CardResults via LectureId
+        //  Delete lectures for this collection
         if (collection.Lectures.Count > 0)
         {
             dbContext.Lectures.RemoveRange(collection.Lectures);
         }
 
-        // 2. Delete all cards via CardRepository (each removes its CardResults via CardId)
+        // Delete all cards via CardRepository (each removes its CardResults via CardId)
         var cardIds = collection.Cards.Select(c => c.Id).ToList();
 
         foreach (var cardId in cardIds)
@@ -103,10 +101,8 @@ public class CardCollectionRepository(
             await cardRepository.DeleteAsync(cardId);
         }
 
-        // 3. Delete the collection itself
         dbContext.CardCollection.Remove(collection);
 
-        // 4. Persist changes
         await dbContext.SaveChangesAsync();
     }
 }

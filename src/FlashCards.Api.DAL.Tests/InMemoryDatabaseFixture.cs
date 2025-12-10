@@ -229,7 +229,9 @@ public class InMemoryDatabaseFixture : IDatabaseFixture
 
     public UserRepository GetUserRepository()
     {
-        return new UserRepository(DbContext, new UserEntityMapper());
+        return new UserRepository(DbContext, 
+            new UserEntityMapper(),
+            GetCardCollectionRepository());
     }
 
     public RepositoryBase<LectureEntity> GetLectureRepository()
