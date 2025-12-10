@@ -1,5 +1,6 @@
 ﻿using FlashCards.Api.BL.Facades.Interfaces;
 using FlashCards.Api.BL.Mappers;
+using FlashCards.Api.DAL.Entities;
 using FlashCards.Api.DAL.Repositories.Extensions;
 using FlashCards.Api.DAL.Repositories.Interfaces;
 using FlashCards.Common.Objects.FilterObjects;
@@ -8,11 +9,15 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FlashCards.Api.BL.Facades;
 
-public class CardFacade(ICardRepository cardRepository) : ICardFacade
+public class CardFacade(ICardRepository cardRepository) 
+    : FacadeBase<ICardRepository, CardEntity>(cardRepository),
+    ICardFacade
 {
+    private readonly ICardRepository _cardRepository = cardRepository;
+
     public Task<List<CardListModel>> GetAllAsync(CardFilter filter, bool tracking = false)
     {
-        var query = cardRepository
+        var query = _cardRepository
             .GetCardsFilteredQuery(filter, tracking)
             .ApplyPagination(filter)
             .ProjectToListModel();
@@ -21,39 +26,47 @@ public class CardFacade(ICardRepository cardRepository) : ICardFacade
 
     public async Task<CardDetailModel?> GetByIdAsync(Guid id, bool tracking = false)
     {
-        var entity = await cardRepository.GetByIdAsync(id);
+        var entity = await _cardRepository.GetByIdAsync(id);
         return entity?.MapToDetailModel();
     }
 
     public async Task<int> GetCountAsync(CardFilter filter, bool tracking = false)
-        => await cardRepository
+        => await _cardRepository
             .GetCardsFilteredQuery(filter, tracking)
             .CountAsync()
             .ConfigureAwait(false);
-    public async Task<CardDetailModel> CreateAsync(CardCreateModel model)
+    public async Task<CardDetailModel> CreateAsync(CardCreateModel model, Guid creatorId)
     {
-        var entity = model.MapToEntity();
-        var createdEntity = await cardRepository.InsertAsync(entity);
+        var entity = model.MapToEntity(creatorId);
+        var createdEntity = await _cardRepository.InsertAsync(entity);
         return createdEntity.MapToDetailModel();
     }
 
-    public async Task<CardDetailModel?> UpdateAsync(CardUpdateModel model)
+    public async Task<CardDetailModel?> UpdateAsync(CardUpdateModel model, Guid creatorId, IList<string> userRoles)
     {
-        if (!await cardRepository.ExistsAsync(model.Id)) return null;
+        await ThrowIfWrongOwnerAndNotAdmin(model.Id, userRoles, creatorId);
+
+        if (!await _cardRepository.ExistsAsync(model.Id)) return null;
+
         var entity = model.MapToEntity();
-        var updatedEntity = await cardRepository.UpdateAsync(entity);
+        var updatedEntity = await _cardRepository.UpdateAsync(entity);
+
         return updatedEntity.MapToDetailModel();
     }
 
-    public async Task<bool> DeleteAsync(Guid id)
+    public async Task<bool> DeleteAsync(Guid id, Guid creatorId, IList<string> userRoles)
     {
-        var exists = await cardRepository.ExistsAsync(id);
-        if (!exists) return false;
+        await ThrowIfWrongOwnerAndNotAdmin(id, userRoles, creatorId);
 
-        await cardRepository.DeleteAsync(id);
+
+        var exists = await _cardRepository.ExistsAsync(id);
+        if (!exists) 
+            return false;
+
+        await _cardRepository.DeleteAsync(id);
         return true;
     }
     
     public async Task<bool> ExistsAsync(Guid id)
-        => await cardRepository.ExistsAsync(id);
+        => await _cardRepository.ExistsAsync(id);
 }

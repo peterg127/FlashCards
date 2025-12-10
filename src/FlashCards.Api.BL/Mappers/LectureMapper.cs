@@ -9,6 +9,7 @@ public static partial class LectureMapper
 {
     [MapperIgnoreSource(nameof(LectureEntity.CardCollection))]
     [MapperIgnoreSource(nameof(LectureEntity.User))]
+    [MapperIgnoreSource(nameof(LectureEntity.CreatorId))]
     [MapperIgnoreTarget(nameof(LectureDetailModel.CardsPage))]
     public static partial LectureDetailModel MapToDetailModel(this LectureEntity entity);
 
@@ -17,5 +18,5 @@ public static partial class LectureMapper
     [MapperIgnoreTarget(nameof(LectureEntity.User))]
     [MapperIgnoreTarget(nameof(LectureEntity.EndedAt))]
     [MapperIgnoreTarget(nameof(LectureEntity.DurationSeconds))]
-    public static partial LectureEntity MapToEntity(this LectureCreateModel model, Guid userId);
+    public static partial LectureEntity MapToEntity(this LectureCreateModel model, Guid creatorId);
 }

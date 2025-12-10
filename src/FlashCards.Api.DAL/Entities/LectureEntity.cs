@@ -6,7 +6,7 @@ public record LectureEntity : IEntity
     public Guid Id { get; set; }
     public required Guid CardCollectionId { get; set; }
     public CardCollectionEntity? CardCollection { get; init; }
-    public required Guid UserId { get; set; }
+    public required Guid CreatorId { get; set; }
     public UserEntity? User { get; init; }
     public required bool IsCompleted { get; set; }
     public required DateTimeOffset StartedAt { get; set; }

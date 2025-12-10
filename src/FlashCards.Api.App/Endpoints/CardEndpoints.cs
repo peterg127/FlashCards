@@ -1,6 +1,7 @@
 ﻿using FlashCards.Api.BL.Facades.Interfaces;
 using FlashCards.Common.Objects.FilterObjects;
 using FlashCards.Common.Objects.Models.Card;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FlashCards.Api.App.Endpoints;
@@ -12,37 +13,157 @@ public class CardEndpoints : EndpointsBase
         var cardEndpoints = endpointRouteBuilder.MapGroup("/cards")
             .WithTags("Card");
 
-        cardEndpoints.MapGet("/", async ([FromServices] ICardFacade cardFacade, [FromQuery] int page = 1, [FromQuery] int pageSize = 10) =>
-        {
-            var filter = new CardFilter { WithCardCollections = false, WithCardResult = false };
-            var items = await cardFacade.GetAllAsync(filter);
-            return TypedResults.Ok(items);
-        }).WithName("GetAllCards").WithOpenApi();
+        cardEndpoints.MapGet(
+                "/",
+                async Task<Ok<List<CardListModel>>> (
+                    [FromServices] ICardFacade cardFacade,
+                    [FromQuery] int page = 1,
+                    [FromQuery] int pageSize = 10) =>
+                {
+                    var filter = new CardFilter
+                    {
+                        WithCardCollections = false,
+                        WithCardResult = false,
+                        Page = page,
+                        PageSize = pageSize
+                    };
 
-        cardEndpoints.MapGet("/{id:guid}", async ([FromServices] ICardFacade cardFacade, Guid id) =>
-        {
-            var result = await cardFacade.GetByIdAsync(id);
-            return result != null ? TypedResults.Ok(result) : Results.NotFound();
-        }).WithName("GetCardById").WithOpenApi();
+                    var items = await cardFacade.GetAllAsync(filter);
+                    return TypedResults.Ok(items);
+                })
+            .WithName("GetAllCards")
+            .WithOpenApi();
 
-        cardEndpoints.MapPost("/", async ([FromServices] ICardFacade cardFacade, CardCreateModel model) =>
-        {
-            var result = await cardFacade.CreateAsync(model);
-            return Results.Created($"/api/cards/{result.Id}", result);
-        }).WithName("CreateCard").WithOpenApi();
+        cardEndpoints.MapGet(
+                "/{id:guid}",
+                async Task<Results<Ok<CardDetailModel>, NotFound>> (
+                    [FromServices] ICardFacade cardFacade,
+                    Guid id) =>
+                {
+                    var result = await cardFacade.GetByIdAsync(id);
+                    return result is not null
+                        ? TypedResults.Ok(result)
+                        : TypedResults.NotFound();
+                })
+            .WithName("GetCardById")
+            .WithOpenApi();
 
-        cardEndpoints.MapPut("/{id:guid}", async ([FromServices] ICardFacade cardFacade, Guid id, CardUpdateModel model) =>
-        {
-            if (id != model.Id) return Results.BadRequest("ID in URL does not match model ID.");
-            var result = await cardFacade.UpdateAsync(model);
-            return result != null ? TypedResults.Ok(result) : Results.NotFound();
-        }).WithName("UpdateCard").WithOpenApi();
+        cardEndpoints.MapPost(
+                "/",
+                async Task<Results<Created<CardDetailModel>, BadRequest<string>>>(
+                    [FromServices] ICardFacade cardFacade,
+                    [FromServices] IHttpContextAccessor httpContextAccessor,
+                    CardCreateModel model) =>
+                {
+                    try
+                    {
+                        var userId = GetUserId(httpContextAccessor);
 
-        cardEndpoints.MapDelete("/{id:guid}", async ([FromServices] ICardFacade cardFacade, Guid id) =>
-        {
-            var success = await cardFacade.DeleteAsync(id);
-            return success ? Results.NoContent() : Results.NotFound();
-        }).WithName("DeleteCard").WithOpenApi();
+                        if (userId is null)
+                        {
+                            return TypedResults.BadRequest("Invalid or missing user ID.");
+                        }
+
+                        var result = await cardFacade.CreateAsync(model, userId.Value);
+                        return TypedResults.Created($"/api/cards/{result.Id}", result);
+                    }
+                    catch (ArgumentException ex)
+                    {
+                        return TypedResults.BadRequest(ex.Message);
+                    }
+                })
+            .RequireAuthorization()
+            .WithName("CreateCard")
+            .WithOpenApi();
+
+        cardEndpoints.MapPut(
+                "/{id:guid}",
+                async Task<Results<Ok<CardDetailModel>, NotFound, BadRequest<string>, ForbidHttpResult, ProblemHttpResult>>(
+                    [FromServices] ICardFacade cardFacade,
+                    [FromServices] IHttpContextAccessor httpContextAccessor,
+                    Guid id,
+                    CardUpdateModel model) =>
+                {
+                    try
+                    {
+                        if (id != model.Id)
+                        {
+                            return TypedResults.BadRequest("ID in URL does not match model ID.");
+                        }
+
+                        var userId = GetUserId(httpContextAccessor);
+                        var userRoles = GetUserRoles(httpContextAccessor);
+
+                        if (userId is null)
+                        {
+                            return TypedResults.BadRequest("Invalid or missing user ID.");
+                        }
+
+                        var result = await cardFacade.UpdateAsync(model, userId.Value, userRoles);
+
+                        if (result is null)
+                        {
+                            return TypedResults.NotFound();
+                        }
+
+                        return TypedResults.Ok(result);
+                    }
+                    catch (ArgumentException ex)
+                    {
+                        return TypedResults.BadRequest(ex.Message);
+                    }
+                    catch (UnauthorizedAccessException)
+                    {
+                        return TypedResults.Forbid();
+                    }
+                    catch (Exception)
+                    {
+                        return TypedResults.Problem("An unexpected error occurred while updating the card.");
+                    }
+                })
+            .RequireAuthorization()
+            .WithName("UpdateCard")
+            .WithOpenApi();
+
+        cardEndpoints.MapDelete(
+                "/{id:guid}",
+                async Task<Results<NoContent, NotFound, BadRequest<string>, ForbidHttpResult, ProblemHttpResult>>(
+                    [FromServices] ICardFacade cardFacade,
+                    [FromServices] IHttpContextAccessor httpContextAccessor,
+                    Guid id) =>
+                {
+                    try
+                    {
+                        var userId = GetUserId(httpContextAccessor);
+                        var userRoles = GetUserRoles(httpContextAccessor);
+
+                        if (userId is null)
+                        {
+                            return TypedResults.BadRequest("Invalid or missing user ID.");
+                        }
+
+                        var success = await cardFacade.DeleteAsync(id, userId.Value, userRoles);
+
+                        return success
+                            ? TypedResults.NoContent()
+                            : TypedResults.NotFound();
+                    }
+                    catch (ArgumentException ex)
+                    {
+                        return TypedResults.BadRequest(ex.Message);
+                    }
+                    catch (UnauthorizedAccessException)
+                    {
+                        return TypedResults.Forbid();
+                    }
+                    catch (Exception)
+                    {
+                        return TypedResults.Problem("An unexpected error occurred while deleting the card.");
+                    }
+                })
+            .RequireAuthorization()
+            .WithName("DeleteCard")
+            .WithOpenApi();
 
         return endpointRouteBuilder;
     }

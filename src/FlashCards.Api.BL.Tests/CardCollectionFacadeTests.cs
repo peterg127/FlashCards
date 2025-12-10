@@ -31,7 +31,7 @@ public class CardCollectionFacadeTests
         var facade = new CardCollectionFacade(cardCollectionRepository, cardRepository);
 
         //Act
-        await facade.DeleteAsync(itemId);
+        await facade.DeleteAsync(itemId, TODO, TODO);
 
         //Assert
         cardCollectionRepositoryMock.Verify(r => r.DeleteAsync(itemId), Times.Once);
@@ -54,7 +54,7 @@ public class CardCollectionFacadeTests
         var facade = new CardCollectionFacade(repository, cardRepository);
 
         //Act
-        await facade.DeleteAsync(itemId);
+        await facade.DeleteAsync(itemId, TODO, TODO);
 
         //Assert
         repositoryMock.Verify(r => r.DeleteAsync(It.IsAny<Guid>()), Times.Never);

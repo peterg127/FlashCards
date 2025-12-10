@@ -1,43 +1,51 @@
 ﻿using FlashCards.Api.BL.Facades.Interfaces;
 using FlashCards.Api.BL.Mappers;
+using FlashCards.Api.DAL.Entities;
 using FlashCards.Api.DAL.Repositories.Interfaces;
 using FlashCards.Common.Objects.Models.CardResult;
 using Microsoft.EntityFrameworkCore;
 
 namespace FlashCards.Api.BL.Facades;
 
-public class CardResultFacade(ICardResultRepository cardResultRepository) : ICardResultFacade
+public class CardResultFacade(ICardResultRepository cardResultRepository)
+    :FacadeBase<ICardResultRepository, CardResultEntity>(cardResultRepository),
+        ICardResultFacade
 {
+    private readonly ICardResultRepository _cardResultRepository = cardResultRepository;
 
     public async Task<bool> ExistsAsync(Guid id)
-        => await cardResultRepository.ExistsAsync(id);
+        => await _cardResultRepository.ExistsAsync(id);
 
-    public async Task<bool> DeleteAsync(Guid id)
+    public async Task<bool> DeleteAsync(Guid id, Guid creatorId, IList<string> userRoles)
     {
-        var exists = await cardResultRepository.ExistsAsync(id);
+        await ThrowIfWrongOwnerAndNotAdmin(id, userRoles, creatorId);
+
+        var exists = await _cardResultRepository.ExistsAsync(id);
         if (!exists)
             return false;
 
-        await cardResultRepository.DeleteAsync(id);
+        await _cardResultRepository.DeleteAsync(id);
         return true;
     }
 
-    public async Task<bool> SetCardResultAsync(Guid cardResultId, bool isCorrect)
+    public async Task<bool> SetCardResultAsync(Guid cardResultId, bool isCorrect, Guid creatorId, IList<string> userRoles)
     {
+        await ThrowIfWrongOwnerAndNotAdmin(cardResultId, userRoles, creatorId);
+
         if (cardResultId == Guid.Empty)
             throw new ArgumentException("Card result ID cannot be empty.", nameof(cardResultId));
 
-        var entity = await cardResultRepository.GetByIdAsync(cardResultId);
+        var entity = await _cardResultRepository.GetByIdAsync(cardResultId);
         if (entity is null)
             return false;
 
         entity.IsCorrect = isCorrect;
-        await cardResultRepository.UpdateAsync(entity);
+        await _cardResultRepository.UpdateAsync(entity);
 
         return isCorrect;
     }
 
-    public async Task<CardResultDetailModel> CreateAsync(Guid cardId, Guid lectureId)
+    public async Task<CardResultDetailModel> CreateAsync(Guid cardId, Guid lectureId, Guid creatorId)
     {
         if (cardId == Guid.Empty)
             throw new ArgumentException("Card ID cannot be empty.", nameof(cardId));
@@ -46,7 +54,7 @@ public class CardResultFacade(ICardResultRepository cardResultRepository) : ICar
         if (lectureId == Guid.Empty)
             throw new ArgumentException("Lecture ID cannot be empty.", nameof(lectureId));
 
-        var existing = await cardResultRepository
+        var existing = await _cardResultRepository
             .SearchQuery(r =>
                 r.CardId == cardId &&
                 r.LectureId == lectureId)
@@ -62,7 +70,7 @@ public class CardResultFacade(ICardResultRepository cardResultRepository) : ICar
             IsCorrect = false
         };
 
-        var createdEntity =  await cardResultRepository.InsertAsync(model.MapToEntity());
+        var createdEntity =  await _cardResultRepository.InsertAsync(model.MapToEntity(creatorId));
 
         return createdEntity.MapToDetailModel();
     }

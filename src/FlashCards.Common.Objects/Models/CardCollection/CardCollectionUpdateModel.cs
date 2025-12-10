@@ -7,5 +7,4 @@ public record CardCollectionUpdateModel: IWithId
     public string? Description { get; set; }
     public required DateTime CardsStartTime { get; set; }
     public required DateTime CardsEndTime { get; set; }
-    public required Guid CreatorId { get; set; }
 }

@@ -1,4 +1,6 @@
 ﻿using FlashCards.Api.BL.Facades.Interfaces;
+using FlashCards.Common.Objects.Models;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FlashCards.Api.App.Endpoints;
@@ -10,24 +12,29 @@ public class StatisticsEndpoints : EndpointsBase
         var statisticsEndpoints = endpointRouteBuilder.MapGroup("/statistics")
             .WithTags("Statistics");
 
-        statisticsEndpoints.MapGet("/", async (
-            [FromServices] IStatisticsFacade facade,
-            [FromServices] IHttpContextAccessor httpContextAccessor) =>
-            {
-                try
+        statisticsEndpoints.MapGet(
+                "/",
+                async Task<Results<Ok<StatisticsModel>, BadRequest<string>>> (
+                    [FromServices] IStatisticsFacade facade,
+                    [FromServices] IHttpContextAccessor httpContextAccessor) =>
                 {
-                    var userId = GetUserId(httpContextAccessor);
-                    if (userId is null)
-                        return Results.BadRequest("Invalid or missing user ID.");
+                    try
+                    {
+                        var userId = GetUserId(httpContextAccessor);
+                        if (userId is null)
+                        {
+                            return TypedResults.BadRequest("Invalid or missing user ID.");
+                        }
 
-                    var stats = await facade.GetUserStatisticsAsync(userId.Value);
-                    return TypedResults.Ok(stats);
-                }
-                catch (ArgumentException ex)
-                {
-                    return Results.BadRequest(ex.Message);
-                }
-            })
+                        var stats = await facade.GetUserStatisticsAsync(userId.Value);
+                        return TypedResults.Ok(stats);
+                    }
+                    catch (ArgumentException ex)
+                    {
+                        return TypedResults.BadRequest(ex.Message);
+                    }
+                })
+            .RequireAuthorization()
             .WithName("GetUserStatistics")
             .WithOpenApi();
 

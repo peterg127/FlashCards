@@ -35,7 +35,7 @@ public class UserFacade(IUserRepository userRepository) : IUserFacade
 
     public async Task<UserDetailModel> CreateAsync(UserCreateModel model, Guid userId)
     {
-        var entity = model.MapToEntity();
+        var entity = model.MapToEntity(Guid.Empty);
         var createdEntity = await userRepository.InsertAsync(entity);
         return createdEntity.MapToDetailModel(userId);
     }

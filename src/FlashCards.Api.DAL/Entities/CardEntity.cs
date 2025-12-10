@@ -15,4 +15,5 @@ public record CardEntity : IEntity
     public required Guid CardCollectionId { get; set; }
     public CardCollectionEntity? CardCollection { get; init; }
     public ICollection<CardResultEntity> CardResults { get; init; } = [];
+    public required Guid CreatorId { get; set; }
 }

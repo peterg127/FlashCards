@@ -30,7 +30,7 @@ public class CardFacadeTests
         var facade = new CardFacade(repository);
 
         //Act
-        await facade.DeleteAsync(itemId);
+        await facade.DeleteAsync(itemId, TODO, TODO);
 
         //Assert
         repositoryMock.Verify(r => r.DeleteAsync(itemId), Times.Once);
@@ -49,7 +49,7 @@ public class CardFacadeTests
         var facade = new CardFacade(repository);
 
         //Act
-        await facade.DeleteAsync(itemId);
+        await facade.DeleteAsync(itemId, TODO, TODO);
 
         //Assert
         repositoryMock.Verify(r => r.DeleteAsync(It.IsAny<Guid>()), Times.Never);
@@ -75,7 +75,7 @@ public class CardFacadeTests
         var facade = new CardFacade(repository);
 
         //Act
-        var result = await facade.CreateAsync(createModel);
+        var result = await facade.CreateAsync(createModel, TODO);
 
         //Assert
         repositoryMock.Verify(r => r.InsertAsync(It.Is<CardEntity>(
@@ -104,7 +104,7 @@ public class CardFacadeTests
         var facade = new CardFacade(repository);
 
         //Act
-        var result = await facade.UpdateAsync(updateModel);
+        var result = await facade.UpdateAsync(updateModel, TODO, TODO);
 
         //Assert
         repositoryMock.Verify(r => r.UpdateAsync(It.Is<CardEntity>(
@@ -132,7 +132,7 @@ public class CardFacadeTests
         var facade = new CardFacade(repository);
 
         //Act
-        var result = await facade.UpdateAsync(updateModel);
+        var result = await facade.UpdateAsync(updateModel, TODO, TODO);
 
         //Assert
         Assert.Null(result);

@@ -20,13 +20,14 @@ public static partial class CardCollectionMapper
             CardsEndTime = c.CardsEndTime,
             CreatorId = c.CreatorId,
             Creator = c.Creator != null ? MapToCreatorModel(c.Creator) : null,
-            IsCompleted = c.Lectures.Any(l => l.UserId == currentUserId && l.IsCompleted)
+            IsCompleted = c.Lectures.Any(l => l.CreatorId == currentUserId && l.IsCompleted)
         });
     }
 
     [MapperIgnoreSource(nameof(UserEntity.Role))]
     [MapperIgnoreSource(nameof(UserEntity.AttendedLectures))]
     [MapperIgnoreSource(nameof(UserEntity.CreatedCollections))]
+    [MapperIgnoreSource(nameof(UserEntity.CreatorId))]
     private static partial CreatorModel MapToCreatorModel(UserEntity entity);
 
     // Get detail
@@ -62,5 +63,6 @@ public static partial class CardCollectionMapper
     [MapperIgnoreTarget(nameof(CardCollectionEntity.Creator))]
     [MapperIgnoreTarget(nameof(CardCollectionEntity.Cards))]
     [MapperIgnoreTarget(nameof(CardCollectionEntity.Lectures))]
+    [MapperIgnoreTarget(nameof(CardCollectionEntity.CreatorId))]
     public static partial CardCollectionEntity MapToEntity(this CardCollectionUpdateModel model);
 }

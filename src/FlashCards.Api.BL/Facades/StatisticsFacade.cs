@@ -14,7 +14,7 @@ public class StatisticsFacade(ILectureRepository lectureRepository, ICardResultR
         var lectureFilter = new LectureFilter();
 
         var lectures = await lectureRepository.GetLecturesFilteredQuery(lectureFilter, tracking: false)
-            .Where(l => l.UserId == userId)
+            .Where(l => l.CreatorId == userId)
             .ToListAsync();
 
         var lectureIds = lectures.Select(l => l.Id).ToList();

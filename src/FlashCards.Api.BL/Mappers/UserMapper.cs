@@ -12,6 +12,7 @@ public static partial class UserMapper
 
     [MapperIgnoreSource(nameof(UserEntity.AttendedLectures))]
     [MapperIgnoreSource(nameof(UserEntity.CreatedCollections))]
+    [MapperIgnoreSource(nameof(UserEntity.CreatorId))]
     private static partial UserListModel Map(UserEntity entity);
 
     // Get detail
@@ -19,6 +20,7 @@ public static partial class UserMapper
     [MapperIgnoreSource(nameof(UserEntity.AttendedLectures))]
     [MapperIgnoreSource(nameof(UserEntity.CreatedCollections))]
     [MapperIgnoreTarget(nameof(UserDetailModel.CreatedCollections))]
+    [MapperIgnoreSource(nameof(UserEntity.CreatorId))]
     internal static partial UserDetailModel MapToDetailModelInternal(this UserEntity entity);
 
     public static UserDetailModel MapToDetailModel(this UserEntity entity, Guid currentUserId)
@@ -37,10 +39,11 @@ public static partial class UserMapper
     [MapperIgnoreTarget(nameof(UserEntity.Id))]
     [MapperIgnoreTarget(nameof(UserEntity.AttendedLectures))]
     [MapperIgnoreTarget(nameof(UserEntity.CreatedCollections))]
-    public static partial UserEntity MapToEntity(this UserCreateModel model);
+    public static partial UserEntity MapToEntity(this UserCreateModel model, Guid creatorId);
 
     // PUT update
     [MapperIgnoreTarget(nameof(UserEntity.AttendedLectures))]
     [MapperIgnoreTarget(nameof(UserEntity.CreatedCollections))]
+    [MapperIgnoreTarget(nameof(UserEntity.CreatorId))]
     public static partial UserEntity MapToEntity(this UserUpdateModel model);
 }

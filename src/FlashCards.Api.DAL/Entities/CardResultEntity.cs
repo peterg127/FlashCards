@@ -11,4 +11,5 @@ public record CardResultEntity : IEntity
     public required Guid LectureId { get; set; }
     public LectureEntity? Lecture { get; init; }
     public bool? IsCorrect { get; set; }
+    public required Guid CreatorId { get; set; }
 }
