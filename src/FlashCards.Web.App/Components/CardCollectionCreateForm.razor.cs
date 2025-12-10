@@ -16,7 +16,6 @@ public class CardCollectionCreateFormBase : ComponentBase
             Description = "",
             CardsStartTime = DateTime.UtcNow.Date,
             CardsEndTime = DateTime.UtcNow.Date.AddDays(1),
-            CreatorId = Guid.Empty // will be mocked on submit
         };
 
     protected string? ErrorMessage { get; set; }
@@ -35,7 +34,6 @@ public class CardCollectionCreateFormBase : ComponentBase
             Description = "",
             CardsStartTime = DateTime.UtcNow.Date,
             CardsEndTime = DateTime.UtcNow.Date.AddDays(1),
-            CreatorId = Guid.Empty
         };
         ErrorMessage = null;
         NavigationManager.NavigateTo("/");

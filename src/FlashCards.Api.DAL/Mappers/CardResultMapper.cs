@@ -11,8 +11,6 @@ public partial class CardResultMapper : IEntityMapper<CardResultEntity>
     [MapperIgnoreTarget(nameof(CardResultEntity.Id))]
     [MapperIgnoreSource(nameof(CardResultEntity.Card))]
     [MapperIgnoreTarget(nameof(CardResultEntity.Card))]
-    [MapperIgnoreSource(nameof(CardResultEntity.User))]
-    [MapperIgnoreTarget(nameof(CardResultEntity.User))]
     [MapperIgnoreSource(nameof(CardResultEntity.Lecture))]
     [MapperIgnoreTarget(nameof(CardResultEntity.Lecture))]
     public partial void MapToExistingEntity(CardResultEntity source, CardResultEntity target);

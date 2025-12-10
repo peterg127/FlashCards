@@ -15,7 +15,6 @@ public class CardCollectionCreatePage : ComponentBase
             Description = "",
             CardsStartTime = DateTime.UtcNow.Date,
             CardsEndTime = DateTime.UtcNow.Date.AddDays(1),
-            CreatorId = Guid.Empty // will be mocked on submit
         };
 
 

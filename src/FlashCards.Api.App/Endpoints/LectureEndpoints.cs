@@ -1,5 +1,4 @@
 ﻿using FlashCards.Api.BL.Facades.Interfaces;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FlashCards.Api.App.Endpoints;
@@ -18,12 +17,11 @@ public class LectureEndpoints : EndpointsBase
                 {
                     try
                     {
-                        var userIdString = GetUserId(httpContextAccessor);
-
-                        if (string.IsNullOrWhiteSpace(userIdString) || !Guid.TryParse(userIdString, out var userId))
+                        var userId = GetUserId(httpContextAccessor);
+                        if (userId is null)
                             return Results.BadRequest("Invalid or missing user ID.");
 
-                        var result = await facade.StartLecture(cardCollectionId, userId);
+                        var result = await facade.StartLecture(cardCollectionId, userId.Value);
                         return TypedResults.Ok(result);
                     }
                     catch (ArgumentException ex)

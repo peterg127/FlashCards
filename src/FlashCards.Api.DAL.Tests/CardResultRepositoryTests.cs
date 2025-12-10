@@ -27,7 +27,6 @@ public class CardResultRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
         Assert.NotNull(cardResult);
         Assert.Equal(dbFixture.CardResultGuids[0], cardResult.Id);
         Assert.Equal(dbFixture.CardGuids[0], cardResult.CardId);
-        Assert.Equal(dbFixture.UserGuids[1], cardResult.UserId);
         Assert.Equal(dbFixture.LectureGuids[0], cardResult.LectureId);
     }
 
@@ -53,7 +52,6 @@ public class CardResultRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
         {
             Id = Guid.Parse("2D394599-2D8F-48A4-BA81-AB92E113DBE4"),
             CardId = dbFixture.CardGuids[0],
-            UserId = dbFixture.UserGuids[1],
             LectureId = dbFixture.LectureGuids[0],
             AnsweredAt = DateTime.UtcNow.AddMinutes(60),
         };
@@ -90,7 +88,6 @@ public class CardResultRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
         {
             Id = dbFixture.CardResultGuids[0],
             CardId = dbFixture.CardGuids[0],
-            UserId = dbFixture.UserGuids[1],
             LectureId = dbFixture.LectureGuids[0],
             AnsweredAt = DateTime.UtcNow.AddMinutes(60),
         };
@@ -111,7 +108,6 @@ public class CardResultRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
         {
             Id = dbFixture.CardResultGuids[0],
             CardId = dbFixture.CardGuids[0],
-            UserId = dbFixture.UserGuids[0],
             LectureId = dbFixture.LectureGuids[0],
             AnsweredAt = DateTime.UtcNow.AddMinutes(60),
         };
@@ -122,7 +118,6 @@ public class CardResultRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
         //Assert
         var resultCardResult = await cardResultRepository.GetByIdAsync(dbFixture.CardResultGuids[0]);
         Assert.NotNull(resultCardResult);
-        Assert.Equal(updatedCardResult.UserId, resultCardResult.UserId);
     }
 
     [Fact]
@@ -134,7 +129,6 @@ public class CardResultRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
         {
             Id = Guid.NewGuid(),
             CardId = dbFixture.CardGuids[0],
-            UserId = dbFixture.UserGuids[1],
             LectureId = dbFixture.LectureGuids[0],
             AnsweredAt = DateTime.UtcNow.AddMinutes(60),
         };
@@ -197,49 +191,6 @@ public class CardResultRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
 
         //Assert
         Assert.True(!exists);
-    }
-
-    [Fact]
-    public Task Search_ReturnOnlyMatching()
-    {
-        //Arrange
-        var cardResultRepository = dbFixture.GetCardResultRepository();
-
-        //Act
-        var results =  cardResultRepository.SearchQuery(i => i.UserId == dbFixture.UserGuids[1]);
-
-        //Assert
-        Assert.NotEmpty(results);
-        Assert.All(results, i => Assert.Equal(dbFixture.UserGuids[1], i.UserId));
-        return Task.CompletedTask;
-    }
-
-    [Fact]
-    public Task Search_NoMatch()
-    {
-        //Arrange
-        var cardResultRepository = dbFixture.GetCardResultRepository();
-
-        //Act
-        var results =  cardResultRepository.SearchQuery(i => i.UserId == dbFixture.UserGuids[0]);
-
-        //Assert
-        Assert.Empty(results);
-        return Task.CompletedTask;
-    }
-
-    [Fact]
-    public async Task GetCardResultsFilteredQuery_WithUser()
-    {
-        //Arrange
-        var cardResultRepository = dbFixture.GetCardResultRepository();
-        var filter = new CardResultFilter { WithUser = true };
-
-        //Act
-        var cards = await cardResultRepository.GetCardResultsFilteredQuery(filter).ToListAsync();
-
-        //Assert
-        Assert.All(cards, i => Assert.NotNull(i.User));
     }
 
     [Fact]

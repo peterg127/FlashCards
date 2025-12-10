@@ -144,7 +144,8 @@ public class UserFacadeTests
         //Arrange
         var dbContext = CreateInMemoryDatabase();
 
-        var repository = new UserRepository(dbContext, new UserEntityMapper());
+        var cardCollectionRepositoryMock = new Mock<ICardCollectionRepository>(MockBehavior.Strict);
+        var repository = new UserRepository(dbContext, new UserEntityMapper(), cardCollectionRepositoryMock.Object);
         var facade = new UserFacade(repository);
 
         //Act

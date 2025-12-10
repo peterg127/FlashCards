@@ -103,16 +103,11 @@ namespace FlashCards.Api.DAL.Migrations
                     b.Property<Guid>("LectureId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.HasKey("Id");
 
                     b.HasIndex("CardId");
 
                     b.HasIndex("LectureId");
-
-                    b.HasIndex("UserId");
 
                     b.ToTable("CardResults");
                 });
@@ -181,7 +176,7 @@ namespace FlashCards.Api.DAL.Migrations
                     b.HasOne("FlashCards.Api.DAL.Entities.UserEntity", "Creator")
                         .WithMany("CreatedCollections")
                         .HasForeignKey("CreatorId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Creator");
@@ -212,17 +207,9 @@ namespace FlashCards.Api.DAL.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("FlashCards.Api.DAL.Entities.UserEntity", "User")
-                        .WithMany("CardResults")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.Navigation("Card");
 
                     b.Navigation("Lecture");
-
-                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("FlashCards.Api.DAL.Entities.LectureEntity", b =>
@@ -236,7 +223,7 @@ namespace FlashCards.Api.DAL.Migrations
                     b.HasOne("FlashCards.Api.DAL.Entities.UserEntity", "User")
                         .WithMany("AttendedLectures")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("CardCollection");
@@ -259,8 +246,6 @@ namespace FlashCards.Api.DAL.Migrations
             modelBuilder.Entity("FlashCards.Api.DAL.Entities.UserEntity", b =>
                 {
                     b.Navigation("AttendedLectures");
-
-                    b.Navigation("CardResults");
 
                     b.Navigation("CreatedCollections");
                 });

@@ -39,7 +39,7 @@ public class RepositoryBase<TEntity>(FlashCardsDbContext dbContext, IEntityMappe
         return targetEntity;
     }
 
-    public async Task DeleteAsync(Guid id)
+    public virtual async Task DeleteAsync(Guid id)
     {
         var entity = await GetByIdAsync(id);
         if (entity is null)

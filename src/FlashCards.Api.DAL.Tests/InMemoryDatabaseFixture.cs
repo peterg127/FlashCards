@@ -188,7 +188,6 @@ public class InMemoryDatabaseFixture : IDatabaseFixture
             {
                 Id = CardResultGuids[0],
                 CardId = CardGuids[0],
-                UserId = UserGuids[1],
                 LectureId = LectureGuids[0],
                 AnsweredAt = DateTime.UtcNow.AddMinutes(60),
             },
@@ -196,7 +195,6 @@ public class InMemoryDatabaseFixture : IDatabaseFixture
             {
                 Id = CardResultGuids[1],
                 CardId = CardGuids[1],
-                UserId = UserGuids[1],
                 LectureId = LectureGuids[0],
                 AnsweredAt = DateTime.UtcNow.AddMinutes(63),
             },
@@ -204,7 +202,6 @@ public class InMemoryDatabaseFixture : IDatabaseFixture
             {
                 Id = CardResultGuids[2],
                 CardId = CardGuids[2],
-                UserId = UserGuids[1],
                 LectureId = LectureGuids[0],
                 AnsweredAt = DateTime.UtcNow.AddMinutes(65),
             }
@@ -223,12 +220,18 @@ public class InMemoryDatabaseFixture : IDatabaseFixture
 
     public CardCollectionRepository GetCardCollectionRepository()
     {
-        return new CardCollectionRepository(DbContext, new CardCollectionEntityMapper());
+        return new CardCollectionRepository(
+            DbContext,
+            new CardCollectionEntityMapper(),
+            new CardRepository(DbContext, new CardEntityMapper())
+        );
     }
 
     public UserRepository GetUserRepository()
     {
-        return new UserRepository(DbContext, new UserEntityMapper());
+        return new UserRepository(DbContext, 
+            new UserEntityMapper(),
+            GetCardCollectionRepository());
     }
 
     public RepositoryBase<LectureEntity> GetLectureRepository()

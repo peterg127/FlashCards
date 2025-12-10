@@ -25,9 +25,16 @@ public static class EndpointRouteBuilderExtensions
         var endpoints = new Endpoints.UserEndpoints();
         return endpoints.MapEndpoints(endpointRouteBuilder);
     }
+
     public static IEndpointRouteBuilder UseLectureEndpoints(this IEndpointRouteBuilder endpointRouteBuilder)
     {
         var endpoints = new Endpoints.LectureEndpoints();
+        return endpoints.MapEndpoints(endpointRouteBuilder);
+    }
+
+    public static IEndpointRouteBuilder UseStatisticsEndpoints(this IEndpointRouteBuilder endpointRouteBuilder)
+    {
+        var endpoints = new Endpoints.StatisticsEndpoints();
         return endpoints.MapEndpoints(endpointRouteBuilder);
     }
 }
