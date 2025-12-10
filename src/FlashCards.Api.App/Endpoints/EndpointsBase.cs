@@ -6,8 +6,11 @@ namespace FlashCards.Api.App.Endpoints
     {
         public abstract IEndpointRouteBuilder MapEndpoints(IEndpointRouteBuilder endpointRouteBuilder);
 
-        public string? GetUserId(IHttpContextAccessor httpContextAccessor)
-            => httpContextAccessor.HttpContext?.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        public Guid? GetUserId(IHttpContextAccessor httpContextAccessor)
+        {
+            var idValue = httpContextAccessor.HttpContext?.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            return Guid.TryParse(idValue, out var id) ? id : null;
+        }
 
         public bool IsUserInRole(IHttpContextAccessor httpContextAccessor, string role)
             => httpContextAccessor.HttpContext?.User.IsInRole(role)

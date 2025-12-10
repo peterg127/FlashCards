@@ -66,16 +66,16 @@ public class CardCollectionFacadeTests
         //Arrange
         var repositoryMock = new Mock<ICardCollectionRepository>(MockBehavior.Strict);
         var cardRepositoryMock = new Mock<ICardRepository>(MockBehavior.Strict);
-
+        var creatorId = Guid.NewGuid();
 
         var createModel = new CardCollectionCreateModel
         {
-            CreatorId = Guid.NewGuid(),
+            
             CardsEndTime = DateTime.UtcNow.AddDays(7),
             CardsStartTime = DateTime.UtcNow,
             Title = "Title",
         };
-        var entity = createModel.MapToEntity();
+        var entity = createModel.MapToEntity(creatorId);
 
         repositoryMock.Setup(r => r.InsertAsync(It.IsAny<CardCollectionEntity>())).ReturnsAsync(entity);
 
@@ -85,7 +85,7 @@ public class CardCollectionFacadeTests
         var facade = new CardCollectionFacade(repository, cardRepository);
 
         //Act
-        var result = await facade.CreateAsync(createModel);
+        var result = await facade.CreateAsync(createModel, creatorId);
 
         //Assert
         repositoryMock.Verify(r => r.InsertAsync(It.Is<CardCollectionEntity>(

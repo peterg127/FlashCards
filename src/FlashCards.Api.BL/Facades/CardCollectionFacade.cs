@@ -34,10 +34,10 @@ public class CardCollectionFacade(ICardCollectionRepository cardCollectionReposi
             .CountAsync()
             .ConfigureAwait(false);
 
-    public async Task<CardCollectionDetailModel> CreateAsync(CardCollectionCreateModel model)
+    public async Task<CardCollectionDetailModel> CreateAsync(CardCollectionCreateModel model, Guid userId)
     {
 
-        var entity = model.MapToEntity();
+        var entity = model.MapToEntity(userId);
 
         var createdEntity = await cardCollectionRepository.InsertAsync(entity);
 
@@ -85,7 +85,7 @@ public class CardCollectionFacade(ICardCollectionRepository cardCollectionReposi
         return await query.ProjectToListModel(Guid.Empty).ToListAsync();
     }
 
-    public async Task<CardCollectionDetailModel?> AddCardToCardCollection(Guid cardId, Guid cardCollectionId, string userId)
+    public async Task<CardCollectionDetailModel?> AddCardToCardCollection(Guid cardId, Guid cardCollectionId, Guid userId)
     {
         if (!await cardCollectionRepository.ExistsAsync(cardCollectionId)) return null;
 

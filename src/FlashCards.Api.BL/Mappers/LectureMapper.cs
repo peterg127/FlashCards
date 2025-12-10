@@ -17,5 +17,5 @@ public static partial class LectureMapper
     [MapperIgnoreTarget(nameof(LectureEntity.User))]
     [MapperIgnoreTarget(nameof(LectureEntity.EndedAt))]
     [MapperIgnoreTarget(nameof(LectureEntity.DurationSeconds))]
-    public static partial LectureEntity MapToEntity(this LectureCreateModel model);
+    public static partial LectureEntity MapToEntity(this LectureCreateModel model, Guid userId);
 }
