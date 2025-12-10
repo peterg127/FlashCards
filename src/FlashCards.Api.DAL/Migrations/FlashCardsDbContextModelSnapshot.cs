@@ -176,7 +176,7 @@ namespace FlashCards.Api.DAL.Migrations
                     b.HasOne("FlashCards.Api.DAL.Entities.UserEntity", "Creator")
                         .WithMany("CreatedCollections")
                         .HasForeignKey("CreatorId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Creator");

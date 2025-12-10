@@ -165,8 +165,9 @@ public class CardCollectionFacadeTests
         //Arrange
         var dbContext = CreateInMemoryDatabase();
 
-        var repository = new CardCollectionRepository(dbContext, new CardCollectionEntityMapper());
         var cardRepository = new CardRepository(dbContext, new CardEntityMapper());
+        var repository = new CardCollectionRepository(dbContext, new CardCollectionEntityMapper(), cardRepository);
+
         var facade = new CardCollectionFacade(repository, cardRepository);
 
         //Act
@@ -183,8 +184,9 @@ public class CardCollectionFacadeTests
         //Arrange
         var dbContext = CreateInMemoryDatabase();
 
-        var repository = new CardCollectionRepository(dbContext, new CardCollectionEntityMapper());
         var cardRepository = new CardRepository(dbContext, new CardEntityMapper());
+        var repository = new CardCollectionRepository(dbContext, new CardCollectionEntityMapper(), cardRepository);
+
 
         var facade = new CardCollectionFacade(repository, cardRepository);
 

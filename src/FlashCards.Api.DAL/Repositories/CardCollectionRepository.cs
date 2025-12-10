@@ -8,7 +8,10 @@ using System.Linq.Dynamic.Core;
 
 namespace FlashCards.Api.DAL.Repositories;
 
-public class CardCollectionRepository(FlashCardsDbContext dbContext, IEntityMapper<CardCollectionEntity> entityMapper)
+public class CardCollectionRepository(
+    FlashCardsDbContext dbContext, 
+    IEntityMapper<CardCollectionEntity> entityMapper,
+    ICardRepository cardRepository)
     : RepositoryBase<CardCollectionEntity>(dbContext, entityMapper), ICardCollectionRepository
 {
     public IQueryable<CardCollectionEntity> GetCardCollectionFilteredQuery(CardCollectionFilter filter, bool tracking = false)
@@ -71,4 +74,39 @@ public class CardCollectionRepository(FlashCardsDbContext dbContext, IEntityMapp
     {
         { "Title", nameof(CardCollectionEntity.Title) },
     };
+
+    public override async Task DeleteAsync(Guid id)
+    {
+        // Load collection with its cards
+        var collection = await dbContext.CardCollection
+            .Include(cc => cc.Cards)
+            .Include(cc => cc.Lectures)
+            .FirstOrDefaultAsync(cc => cc.Id == id);
+
+        if (collection is null)
+        {
+            throw new KeyNotFoundException($"CardCollection with id '{id}' was not found.");
+        }
+
+        // 1. Delete lectures for this collection
+        //    This will cascade-delete CardResults via LectureId
+        if (collection.Lectures.Count > 0)
+        {
+            dbContext.Lectures.RemoveRange(collection.Lectures);
+        }
+
+        // 2. Delete all cards via CardRepository (each removes its CardResults via CardId)
+        var cardIds = collection.Cards.Select(c => c.Id).ToList();
+
+        foreach (var cardId in cardIds)
+        {
+            await cardRepository.DeleteAsync(cardId);
+        }
+
+        // 3. Delete the collection itself
+        dbContext.CardCollection.Remove(collection);
+
+        // 4. Persist changes
+        await dbContext.SaveChangesAsync();
+    }
 }

@@ -220,7 +220,11 @@ public class InMemoryDatabaseFixture : IDatabaseFixture
 
     public CardCollectionRepository GetCardCollectionRepository()
     {
-        return new CardCollectionRepository(DbContext, new CardCollectionEntityMapper());
+        return new CardCollectionRepository(
+            DbContext,
+            new CardCollectionEntityMapper(),
+            new CardRepository(DbContext, new CardEntityMapper())
+        );
     }
 
     public UserRepository GetUserRepository()

@@ -44,7 +44,8 @@ namespace FlashCards.Api.DAL.Migrations
                         name: "FK_CardCollection_Users_CreatorId",
                         column: x => x.CreatorId,
                         principalTable: "Users",
-                        principalColumn: "Id");
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
