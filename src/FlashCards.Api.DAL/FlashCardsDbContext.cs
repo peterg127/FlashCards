@@ -35,12 +35,12 @@ public class FlashCardsDbContext : DbContext
             .HasForeignKey(cr => cr.LectureId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // CARD RESULT → CARD 
+        // CARD -> CARD RESULTS 
         modelBuilder.Entity<CardResultEntity>()
             .HasOne(cr => cr.Card)
             .WithMany(c => c.CardResults)
             .HasForeignKey(cr => cr.CardId)
-            .OnDelete(DeleteBehavior.NoAction);
+            .OnDelete(DeleteBehavior.Cascade);
 
         // CARD COLLECTION → CARDS 
         modelBuilder.Entity<CardEntity>()
@@ -61,6 +61,6 @@ public class FlashCardsDbContext : DbContext
             .HasOne(cc => cc.Creator)
             .WithMany(u => u.CreatedCollections)
             .HasForeignKey(cc => cc.CreatorId)
-            .OnDelete(DeleteBehavior.NoAction);
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
