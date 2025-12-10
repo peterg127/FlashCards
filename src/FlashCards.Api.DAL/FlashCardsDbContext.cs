@@ -25,7 +25,7 @@ public class FlashCardsDbContext : DbContext
         modelBuilder.Entity<LectureEntity>()
             .HasOne(l => l.User)
             .WithMany(u => u.AttendedLectures)
-            .HasForeignKey(l => l.UserId)
+            .HasForeignKey(l => l.CreatorId)
             .OnDelete(DeleteBehavior.Cascade);
 
         // LECTURE → CARD RESULTS
