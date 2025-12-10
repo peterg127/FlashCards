@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace FlashCards.Api.DAL.Migrations
 {
     [DbContext(typeof(FlashCardsDbContext))]
-    [Migration("20251210015321_Initial")]
+    [Migration("20251210125248_Initial")]
     partial class Initial
     {
         /// <inheritdoc />
@@ -97,9 +97,6 @@ namespace FlashCards.Api.DAL.Migrations
                     b.Property<DateTime>("AnsweredAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<Guid?>("CardEntityId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<Guid>("CardId")
                         .HasColumnType("uniqueidentifier");
 
@@ -109,23 +106,11 @@ namespace FlashCards.Api.DAL.Migrations
                     b.Property<Guid>("LectureId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid?>("UserEntityId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.HasKey("Id");
-
-                    b.HasIndex("CardEntityId");
 
                     b.HasIndex("CardId");
 
                     b.HasIndex("LectureId");
-
-                    b.HasIndex("UserEntityId");
-
-                    b.HasIndex("UserId");
 
                     b.ToTable("CardResults");
                 });
@@ -194,7 +179,7 @@ namespace FlashCards.Api.DAL.Migrations
                     b.HasOne("FlashCards.Api.DAL.Entities.UserEntity", "Creator")
                         .WithMany("CreatedCollections")
                         .HasForeignKey("CreatorId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("Creator");
@@ -213,12 +198,8 @@ namespace FlashCards.Api.DAL.Migrations
 
             modelBuilder.Entity("FlashCards.Api.DAL.Entities.CardResultEntity", b =>
                 {
-                    b.HasOne("FlashCards.Api.DAL.Entities.CardEntity", null)
-                        .WithMany("CardResults")
-                        .HasForeignKey("CardEntityId");
-
                     b.HasOne("FlashCards.Api.DAL.Entities.CardEntity", "Card")
-                        .WithMany()
+                        .WithMany("CardResults")
                         .HasForeignKey("CardId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
@@ -229,21 +210,9 @@ namespace FlashCards.Api.DAL.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("FlashCards.Api.DAL.Entities.UserEntity", null)
-                        .WithMany("CardResults")
-                        .HasForeignKey("UserEntityId");
-
-                    b.HasOne("FlashCards.Api.DAL.Entities.UserEntity", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
-
                     b.Navigation("Card");
 
                     b.Navigation("Lecture");
-
-                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("FlashCards.Api.DAL.Entities.LectureEntity", b =>
@@ -280,8 +249,6 @@ namespace FlashCards.Api.DAL.Migrations
             modelBuilder.Entity("FlashCards.Api.DAL.Entities.UserEntity", b =>
                 {
                     b.Navigation("AttendedLectures");
-
-                    b.Navigation("CardResults");
 
                     b.Navigation("CreatedCollections");
                 });

@@ -11,8 +11,6 @@ public static partial class CardResultMapper
 
     [MapperIgnoreSource(nameof(CardResultEntity.Card))]
     [MapperIgnoreSource(nameof(CardResultEntity.CardId))]
-    [MapperIgnoreSource(nameof(CardResultEntity.User))]
-    [MapperIgnoreSource(nameof(CardResultEntity.UserId))]
     [MapperIgnoreSource(nameof(CardResultEntity.Lecture))]
     [MapperIgnoreSource(nameof(CardResultEntity.LectureId))]
     [MapperIgnoreTarget(nameof(CardResultDetailModel.AnswerText))]
@@ -24,7 +22,6 @@ public static partial class CardResultMapper
    
     [MapperIgnoreTarget(nameof(CardResultEntity.Id))]
     [MapperIgnoreTarget(nameof(CardResultEntity.Card))]
-    [MapperIgnoreTarget(nameof(CardResultEntity.User))]
     [MapperIgnoreTarget(nameof(CardResultEntity.Lecture))]
     public static partial CardResultEntity MapToEntity(this CardResultCreateModel model);
 }

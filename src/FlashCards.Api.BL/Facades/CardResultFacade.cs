@@ -37,13 +37,11 @@ public class CardResultFacade(ICardResultRepository cardResultRepository) : ICar
         return isCorrect;
     }
 
-    public async Task<CardResultDetailModel> CreateAsync(Guid cardId, Guid userId, Guid lectureId)
+    public async Task<CardResultDetailModel> CreateAsync(Guid cardId, Guid lectureId)
     {
         if (cardId == Guid.Empty)
             throw new ArgumentException("Card ID cannot be empty.", nameof(cardId));
 
-        if (userId == Guid.Empty)
-            throw new ArgumentException("User ID cannot be empty.", nameof(userId));
 
         if (lectureId == Guid.Empty)
             throw new ArgumentException("Lecture ID cannot be empty.", nameof(lectureId));
@@ -51,7 +49,6 @@ public class CardResultFacade(ICardResultRepository cardResultRepository) : ICar
         var existing = await cardResultRepository
             .SearchQuery(r =>
                 r.CardId == cardId &&
-                r.UserId == userId &&
                 r.LectureId == lectureId)
             .FirstOrDefaultAsync();
 
@@ -61,7 +58,6 @@ public class CardResultFacade(ICardResultRepository cardResultRepository) : ICar
         var model = new CardResultCreateModel
         {
             CardId = cardId,
-            UserId = userId,
             LectureId = lectureId,
             IsCorrect = false
         };

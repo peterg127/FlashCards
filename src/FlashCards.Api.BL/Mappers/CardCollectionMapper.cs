@@ -27,7 +27,6 @@ public static partial class CardCollectionMapper
     [MapperIgnoreSource(nameof(UserEntity.Role))]
     [MapperIgnoreSource(nameof(UserEntity.AttendedLectures))]
     [MapperIgnoreSource(nameof(UserEntity.CreatedCollections))]
-    [MapperIgnoreSource(nameof(UserEntity.CardResults))]
     private static partial CreatorModel MapToCreatorModel(UserEntity entity);
 
     // Get detail

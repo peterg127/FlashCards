@@ -188,7 +188,6 @@ public class DbSeeder(FlashCardsDbContext dbContext, IOptions<DALOptions> option
                     {
                         Id = CardResultGuids[0],
                         CardId = CardGuids[0],
-                        UserId = UserGuids[1],
                         LectureId = LectureGuids[0],
                         AnsweredAt = DateTime.UtcNow.AddMinutes(60),
                     },
@@ -196,7 +195,6 @@ public class DbSeeder(FlashCardsDbContext dbContext, IOptions<DALOptions> option
                     {
                         Id = CardResultGuids[1],
                         CardId = CardGuids[1],
-                        UserId = UserGuids[1],
                         LectureId = LectureGuids[0],
                         AnsweredAt = DateTime.UtcNow.AddMinutes(63),
                     },
@@ -204,7 +202,6 @@ public class DbSeeder(FlashCardsDbContext dbContext, IOptions<DALOptions> option
                     {
                         Id = CardResultGuids[2],
                         CardId = CardGuids[2],
-                        UserId = UserGuids[1],
                         LectureId = LectureGuids[0],
                         AnsweredAt = DateTime.UtcNow.AddMinutes(65),
                     });

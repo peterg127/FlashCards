@@ -23,10 +23,6 @@ public class CardResultRepository(FlashCardsDbContext dbContext, IEntityMapper<C
         {
             query = query.Include(c => c.Card);
         }
-        if (filter.WithUser)
-        {
-            query = query.Include(c => c.User);
-        }
         if (filter.WithLecture)
         {
             query = query.Include(c => c.Lecture);
