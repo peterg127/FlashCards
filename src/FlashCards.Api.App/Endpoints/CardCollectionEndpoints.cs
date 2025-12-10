@@ -44,12 +44,25 @@ public class CardCollectionEndpoints : EndpointsBase
             return result != null ? TypedResults.Ok(result) : Results.NotFound();
         }).RequireAuthorization().WithName("GetCardCollectionById").WithOpenApi();
 
-        cardCollectionEndpoints.MapPost("/", async ([FromServices] ICardCollectionFacade facade, CardCollectionCreateModel model) =>
+        cardCollectionEndpoints.MapPost("/", async (
+            [FromServices] ICardCollectionFacade facade,
+            [FromServices] IHttpContextAccessor httpContextAccessor,
+            CardCollectionCreateModel model) =>
         {
-            var result = await facade.CreateAsync(model);
-            return Results.Created($"/api/cardcollections/{result.Id}", result);
-        }).RequireAuthorization()
-        .WithName("CreateCardCollection").WithOpenApi();
+            try
+            {
+                var userId = GetUserId(httpContextAccessor);
+                if (userId is null)
+                    return Results.BadRequest("Invalid or missing user ID.");
+                
+                var result = await facade.CreateAsync(model, userId.Value);
+                return Results.Created($"/api/cardcollections/{result.Id}", result);
+            }
+            catch (ArgumentException ex)
+            {
+                return Results.BadRequest(ex.Message);
+            }
+        }).WithName("CreateCardCollection").WithOpenApi();
 
         cardCollectionEndpoints.MapPut("/{id:guid}", async ([FromServices] ICardCollectionFacade facade, Guid id, CardCollectionUpdateModel model) =>
         {
@@ -66,11 +79,11 @@ public class CardCollectionEndpoints : EndpointsBase
             [FromServices] IHttpContextAccessor httpContextAccessor) =>
         {
             var userId = GetUserId(httpContextAccessor);
-            if (userId == null)
-            {
-                return Results.Unauthorized();
-            }
-            var updated = await facade.AddCardToCardCollection(cardId, collectionId, userId);
+            if (userId is null)
+                return Results.BadRequest("Invalid or missing user ID.");
+
+
+            var updated = await facade.AddCardToCardCollection(cardId, collectionId, userId.Value);
             return updated != null ? TypedResults.Ok(updated) : Results.BadRequest("Failed to add card to collection.");
 
         }).RequireAuthorization()

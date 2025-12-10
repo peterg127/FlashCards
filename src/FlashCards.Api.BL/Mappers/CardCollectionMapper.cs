@@ -27,7 +27,6 @@ public static partial class CardCollectionMapper
     [MapperIgnoreSource(nameof(UserEntity.Role))]
     [MapperIgnoreSource(nameof(UserEntity.AttendedLectures))]
     [MapperIgnoreSource(nameof(UserEntity.CreatedCollections))]
-    [MapperIgnoreSource(nameof(UserEntity.CardResults))]
     private static partial CreatorModel MapToCreatorModel(UserEntity entity);
 
     // Get detail
@@ -57,7 +56,7 @@ public static partial class CardCollectionMapper
     [MapperIgnoreTarget(nameof(CardCollectionEntity.Creator))]
     [MapperIgnoreTarget(nameof(CardCollectionEntity.Cards))]
     [MapperIgnoreTarget(nameof(CardCollectionEntity.Lectures))]
-    public static partial CardCollectionEntity MapToEntity(this CardCollectionCreateModel model);
+    public static partial CardCollectionEntity MapToEntity(this CardCollectionCreateModel model, Guid creatorId);
 
     // PUT update
     [MapperIgnoreTarget(nameof(CardCollectionEntity.Creator))]

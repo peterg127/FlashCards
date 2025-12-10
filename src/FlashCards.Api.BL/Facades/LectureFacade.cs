@@ -83,12 +83,11 @@ public class LectureFacade(ILectureRepository lectureRepository, ICardRepository
         var model = new LectureCreateModel
         {
             CardCollectionId = cardCollectionId,
-            UserId = userId,
             IsCompleted = false,
             StartedAt = DateTimeOffset.UtcNow
         };
 
-        var createdEntity = await lectureRepository.InsertAsync(model.MapToEntity());
+        var createdEntity = await lectureRepository.InsertAsync(model.MapToEntity(userId));
 
         return createdEntity.MapToDetailModel();
     }

@@ -17,7 +17,7 @@ public class CardResultEndpoints : EndpointsBase
             {
                 try
                 {
-                    var created = await cardResultFacade.CreateAsync(model.CardId, model.UserId, model.LectureId);
+                    var created = await cardResultFacade.CreateAsync(model.CardId, model.LectureId);
                     return TypedResults.Ok(created);
                 }
                 catch (ArgumentException ex)

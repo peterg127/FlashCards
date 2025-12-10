@@ -8,7 +8,10 @@ using System.Linq.Dynamic.Core;
 
 namespace FlashCards.Api.DAL.Repositories;
 
-public class UserRepository(FlashCardsDbContext dbContext, IEntityMapper<UserEntity> entityMapper) 
+public class UserRepository(
+    FlashCardsDbContext dbContext, 
+    IEntityMapper<UserEntity> entityMapper,
+    ICardCollectionRepository cardCollectionRepository) 
     : RepositoryBase<UserEntity>(dbContext, entityMapper), IUserRepository
 {
 
@@ -67,4 +70,36 @@ public class UserRepository(FlashCardsDbContext dbContext, IEntityMapper<UserEnt
         { "surname", nameof(UserEntity.Surname) },
         { "role", nameof(UserEntity.Role) },
     };
+
+    public override async Task DeleteAsync(Guid id)
+    {
+        var user = await dbContext.Users
+            .Include(u => u.AttendedLectures)
+            .Include(u => u.CreatedCollections)
+            .SingleOrDefaultAsync(u => u.Id == id);
+
+        if (user is null)
+        {
+            throw new KeyNotFoundException($"User with id '{id}' was not found.");
+        }
+
+        // delete lectures owned by this user
+        if (user.AttendedLectures.Count > 0)
+        {
+            dbContext.Lectures.RemoveRange(user.AttendedLectures);
+        }
+
+        // delete created collections via CardCollectionRepository (will cascade to cards/lectures as that repo defines)
+        if (user.CreatedCollections.Count > 0)
+        {
+            foreach (var collection in user.CreatedCollections.ToList())
+            {
+                await cardCollectionRepository.DeleteAsync(collection.Id);
+            }
+        }
+
+        dbContext.Users.Remove(user);
+
+        await dbContext.SaveChangesAsync();
+    }
 }

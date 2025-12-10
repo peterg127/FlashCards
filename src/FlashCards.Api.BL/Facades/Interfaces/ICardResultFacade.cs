@@ -7,5 +7,5 @@ public interface ICardResultFacade
     Task<bool> ExistsAsync(Guid id);
     Task<bool> DeleteAsync(Guid id);
     Task<bool> SetCardResultAsync(Guid cardResultId, bool isCorrect);
-    Task<CardResultDetailModel> CreateAsync(Guid cardId, Guid userId, Guid lectureId);
+    Task<CardResultDetailModel> CreateAsync(Guid cardId, Guid lectureId);
 }

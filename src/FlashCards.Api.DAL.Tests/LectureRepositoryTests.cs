@@ -163,16 +163,21 @@ public class LectureRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
     }
 
     [Fact]
-    public async Task DeleteAsync_ExistingLectureWithCardResult()
+    public async Task DeleteAsync_ExistingLectureWithCardResults()
     {
         //Arrange
         var lectureRepository = dbFixture.GetLectureRepository();
+        var cardResultRepository = dbFixture.GetCardResultRepository();
 
-        //Act & Assert
-        await Assert.ThrowsAsync<InvalidOperationException>(async () =>
-        {
-            await lectureRepository.DeleteAsync(dbFixture.LectureGuids[0]);
-        });
+        //Act
+        await lectureRepository.DeleteAsync(dbFixture.LectureGuids[0]);
+
+        //Assert
+        var deletedLecture = await lectureRepository.GetByIdAsync(dbFixture.LectureGuids[0]);
+        Assert.Null(deletedLecture);
+        Assert.False((await cardResultRepository.ExistsAsync(dbFixture.CardResultGuids[0])) ||
+                     (await cardResultRepository.ExistsAsync(dbFixture.CardResultGuids[1])) ||
+                     (await cardResultRepository.ExistsAsync(dbFixture.CardResultGuids[2])));
     }
 
     [Fact]
