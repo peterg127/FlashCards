@@ -66,7 +66,7 @@ public class Index : PageModel
             LogoutId ??= await _interaction.CreateLogoutContextAsync();
 
             // delete local authentication cookie
-            await HttpContext.SignOutAsync();
+            await HttpContext.SignOutAsync("Identity.Application");
 
             // see if we need to trigger federated logout
             var idp = User.FindFirst(JwtClaimTypes.IdentityProvider)?.Value;
