@@ -1,52 +1,49 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using FlashCards.Common.Objects.Models;
+using FlashCards.Common.Objects.FilterObjects;
 using FlashCards.Common.Objects.Models.CardCollection;
-using FlashCards.Web.BL;
 
-namespace FlashCards.Web.BL.Facades
+namespace FlashCards.Web.BL.Facades;
+
+public class CardCollectionFacade(ICardCollectionApiClient apiClient)
 {
-    public class CardCollectionFacade(ICardCollectionApiClient apiClient)
-    {
-        public async Task<ICollection<CardCollectionListModel>> GetAllAsync(
-            int? page = null,
-            int? pageSize = null,
-            bool? ascending = null,
-            IEnumerable<string> sortFields = null,
-            bool? filterAvailableCollections = null,
-            DateTimeOffset? cardsStartTime = null,
-            DateTimeOffset? cardsEndTime = null)
-        {
-            return await apiClient.CardcollectionsGetAsync(
-                page,
-                pageSize,
-                ascending,
-                sortFields,
-                filterAvailableCollections,
-                cardsStartTime,
-                cardsEndTime
-            );
-        }
+    public Task<ICollection<CardCollectionListModel>> GetAllAsync(
+        int? page = null,
+        int? pageSize = null,
+        bool? ascending = null,
+        IEnumerable<string>? sortFields = null,
+        bool? filterAvailableCollections = null,
+        DateTimeOffset? cardsStartTime = null,
+        DateTimeOffset? cardsEndTime = null)
+        => apiClient.CardcollectionsGetAsync(
+            page,
+            pageSize,
+            ascending,
+            sortFields,
+            filterAvailableCollections,
+            cardsStartTime,
+            cardsEndTime);
 
-        public async Task<CardCollectionDetailModel> GetByIdAsync(Guid id)
-        {
-            return await apiClient.CardcollectionsGetAsync(id);
-        }
+    public Task<CardCollectionDetailModel?> GetByIdAsync(Guid id)
+        => apiClient.CardcollectionsGetAsync(id);
 
-        public async Task CreateAsync(CardCollectionCreateModel model)
-        {
-            await apiClient.CardcollectionsPostAsync(model);
-        }
+    public Task<CardCollectionDetailModel> CreateAsync(CardCollectionCreateModel model)
+        => apiClient.CardcollectionsPostAsync(model);
 
-        public async Task UpdateAsync(Guid id, CardCollectionUpdateModel model)
-        {
-            // await apiClient.CardcollectionsPutAsync(id, model);
-        }
+    public Task<CardCollectionDetailModel> UpdateAsync(CardCollectionUpdateModel model)
+        => apiClient.CardcollectionsPutAsync(model);
 
-        public async Task DeleteAsync(Guid id)
-        {
-            await apiClient.CardcollectionsDeleteAsync(id);
-        }
-    }
+    public Task DeleteAsync(Guid id)
+        => apiClient.CardcollectionsDeleteAsync(id);
+
+    public Task<ICollection<CardCollectionListModel>> SearchAsync(
+        string? titlePart,
+        string? creatorNamePart)
+        => apiClient.SearchAsync(titlePart ?? string.Empty, creatorNamePart ?? string.Empty);
+
+    public Task<CardCollectionDetailModel> AddCardToCollectionAsync(
+        Guid cardId,
+        Guid collectionId)
+        => apiClient.AddcardtocollectionAsync(cardId, collectionId);
 }
