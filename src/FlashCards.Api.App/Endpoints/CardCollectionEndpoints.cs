@@ -53,7 +53,6 @@ public class CardCollectionEndpoints : EndpointsBase
                     ? TypedResults.Ok(result)
                     : TypedResults.NotFound();
             })
-            .RequireAuthorization()
             .WithName("GetCardCollectionById")
             .WithOpenApi();
 
