@@ -13,60 +13,9 @@ public class CardCollectionDetailBase : ComponentBase
 
     protected CardCollectionDetailModel? Collection { get; set; }
 
-    private readonly List<CardListModel> mockCardList = new()
-    {
-        new CardListModel
-        {
-            Id = Guid.NewGuid(),
-            QuestionType = CardQuestionType.Text,
-            QuestionText = "What is 7 + 5?",
-            AnswerType = CardAnswerType.Text,
-        },
-        new CardListModel
-        {
-            Id = Guid.NewGuid(),
-            QuestionType = CardQuestionType.Text,
-            QuestionText = "What is the square root of 81?",
-            AnswerType = CardAnswerType.Text,
-        },
-        new CardListModel
-        {
-            Id = Guid.NewGuid(),
-            QuestionType = CardQuestionType.Text,
-            QuestionText = "Solve for x: 2x + 3 = 11",
-            AnswerType = CardAnswerType.Text,
-        },
-        new CardListModel
-        {
-            Id = Guid.NewGuid(),
-            QuestionType = CardQuestionType.Text,
-            QuestionText = "What is the derivate of x^2?",
-            AnswerType = CardAnswerType.Text,
-        }
-    };
-
-    private readonly CardCollectionDetailModel mockCollection = new()
-    {
-        Id = Guid.Parse("FF31299D-C73B-4624-B76A-BA78385996D5"),
-        Title = "Math Basics",
-        CardsStartTime = DateTime.UtcNow.AddDays(-30),
-        CardsEndTime = DateTime.UtcNow.AddDays(7),
-        Description = "Simple arithmetic and number sense",
-        CreatorId = Guid.Parse("69E6186D-ED4F-492C-8AD4-235C09824177"),
-        Creator = new()
-        {
-            Id = Guid.Parse("69E6186D-ED4F-492C-8AD4-235C09824177"),
-            GivenName = "Jack",
-            Surname = "Black"
-        }
-    };
-
     protected override async Task OnInitializedAsync()
     {
-        //Collection = await CardCollectionFacade.GetByIdAsync();
-
-        Collection = mockCollection;
-        Collection.Cards = mockCardList;
+        Collection = await CardCollectionFacade.GetByIdAsync(Id);
     }
 
     protected void EditCardCollection()

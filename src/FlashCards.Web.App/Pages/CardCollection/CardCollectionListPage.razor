@@ -52,14 +52,14 @@
 </div>
 <hr class="section-divider" />
 
-@if (mockCollections == null || mockCollections.Count == 0)
+@if (Collections == null || Collections.Count == 0)
 {
-    <p>No collections found. Adjust filters and click Apply.</p>
+    <h3 class="text-grey">No collections found. Adjust filters and click Apply.</h3>
 }
 else
 {
     <div class="row g-4">
-        @foreach (var collection in mockCollections)
+        @foreach (var collection in Collections)
         {
             <div class="col-12 col-sm-6 col-md-4 col-lg-3">
                 <div class="card shadow-sm h-100 card-body-custom">
@@ -89,33 +89,4 @@ else
             </div>
         }
     </div>
-}
-
-<!--Test data-->
-@code {
-    private List<CardCollectionListModel> mockCollections = new()
-    {
-        new CardCollectionListModel
-        {
-            Id = Guid.Parse("FF31299D-C73B-4624-B76A-BA78385996D5"),
-            Title = "Math Basics",
-            CardsStartTime = DateTime.UtcNow.AddDays(-30),
-            CardsEndTime = DateTime.UtcNow.AddDays(7),
-            CreatorId = Guid.Parse("69E6186D-ED4F-492C-8AD4-235C09824177"),
-            Creator = new()
-            {
-                Id = Guid.Parse("69E6186D-ED4F-492C-8AD4-235C09824177"),
-                GivenName = "Jack",
-                Surname = "Black"
-            }
-        },
-        new CardCollectionListModel
-        {
-            Id = Guid.Parse("87902D20-1811-417D-8E55-968D0AEA1C12"),
-            Title = "Science Facts",
-            CardsStartTime = DateTime.UtcNow.AddDays(1),
-            CardsEndTime = DateTime.UtcNow.AddDays(4),
-            CreatorId = Guid.NewGuid()
-        }
-    };
 }

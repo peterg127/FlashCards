@@ -29,9 +29,9 @@ namespace FlashCards.Web.BL.Facades
             );
         }
 
-        public async Task GetByIdAsync(Guid id)
+        public async Task<CardCollectionDetailModel> GetByIdAsync(Guid id)
         {
-            await apiClient.CardcollectionsGetAsync(id);
+            return await apiClient.CardcollectionsGetAsync(id);
         }
 
         public async Task CreateAsync(CardCollectionCreateModel model)
@@ -41,7 +41,7 @@ namespace FlashCards.Web.BL.Facades
 
         public async Task UpdateAsync(Guid id, CardCollectionUpdateModel model)
         {
-            await apiClient.CardcollectionsPutAsync(id, model);
+            // await apiClient.CardcollectionsPutAsync(id, model);
         }
 
         public async Task DeleteAsync(Guid id)
