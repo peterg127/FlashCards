@@ -9,11 +9,16 @@ public class CardCollectionPlayBase : ComponentBase
     [Parameter] public Guid Id { get; set; }
 
     [Inject] protected CardCollectionFacade CardCollectionFacade { get; set; } = null!;
+    [Inject] protected NavigationManager NavigationManager { get; set; } = null!;
 
     protected CardCollectionDetailModel? Collection { get; set; }
     protected CardListModel? CurrentCard { get; set; }
     protected int CurrentIndex { get; set; } = 0;
     protected bool ShowAnswer { get; set; } = false;
+
+    private System.Timers.Timer _timer;
+    protected TimeSpan Elapsed { get; set; } = TimeSpan.Zero;
+    private DateTime _startTime;
 
     private readonly List<CardListModel> mockCardList = new()
     {
@@ -63,6 +68,16 @@ public class CardCollectionPlayBase : ComponentBase
         mockCollection.Cards = mockCardList;
         Collection = mockCollection;
         CurrentCard = Collection.Cards.FirstOrDefault();
+
+        _startTime = DateTime.UtcNow;
+
+        _timer = new System.Timers.Timer(1000);
+        _timer.Elapsed += (_, _) =>
+        {
+            Elapsed = DateTime.UtcNow - _startTime;
+            InvokeAsync(StateHasChanged);
+        };
+        _timer.Start();
     }
 
     protected void ToggleCard() => ShowAnswer = !ShowAnswer;
@@ -71,12 +86,20 @@ public class CardCollectionPlayBase : ComponentBase
     {
         ShowAnswer = false;
         CurrentIndex++;
-        CurrentCard = CurrentIndex < Collection.Cards.Count ? Collection.Cards[CurrentIndex] : null;
+
+        if(CurrentIndex < Collection.Cards.Count)
+        {
+            CurrentCard = Collection.Cards[CurrentIndex];
+        }
+        else
+        {
+            CurrentCard = null;
+            _timer.Stop();
+        }
     }
 
-    protected void Restart()
+    protected void Back()
     {
-        CurrentIndex = 0;
-        CurrentCard = Collection.Cards.FirstOrDefault();
+        NavigationManager.NavigateTo($"/collections/{Id}");
     }
 }

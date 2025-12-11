@@ -6,12 +6,15 @@
 	<h2 class="text-grey fw-bold">@Collection.Title</h2>
 </div>
 
+<h5 class="text-grey">Time: @Elapsed.ToString(@"mm\:ss")</h5>
+
+
 @if(CurrentCard == null)
 {
 	<div class="d-flex flex-column align-items-center mt-4">
 		<h1 class="text-grey mb-4">All done</h1>
 		<button class="btn btn-primary-custom btn-large" 
-				@onclick="Restart">Restart</button>
+				@onclick="Back">Return</button>
 	</div>
 }
 else

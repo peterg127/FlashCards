@@ -42,7 +42,10 @@ else
 			</div>
 
 			<h4 class="text-grey"><strong>Creator:</strong></h4>
-			<h5 class="text-grey">@Collection.Creator.GivenName @Collection.Creator.Surname</h5>
+			@if(Collection.Creator != null)
+			{
+				<h5 class="text-grey">@Collection.Creator.GivenName @Collection.Creator.Surname</h5>
+			}	
 
 			<h4 class="text-grey"><strong>Description:</strong></h4>
 			<h5 class="text-grey">@Collection.Description</h5>
