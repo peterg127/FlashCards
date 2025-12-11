@@ -81,7 +81,7 @@ namespace FlashCards.IdentityProvider.App
                     },
                     PostLogoutRedirectUris =
                     {
-                        "https://localhost:7048"
+                        "https://localhost:7048/authentication/logout-callback"
                     },
                     AllowedCorsOrigins =
                     {

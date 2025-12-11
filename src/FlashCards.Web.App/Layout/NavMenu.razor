@@ -1,4 +1,9 @@
-﻿<div class="navbar navbar-dark top-row ps-3">
+﻿@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.WebAssembly.Authentication
+@inject NavigationManager Navigation
+@inject SignOutSessionStateManager SignOutManager
+
+<div class="navbar navbar-dark top-row ps-3">
     <div class="container-fluid">
         <a class="navbar-title" href="">FlashCards</a>
     </div>
@@ -21,5 +26,19 @@
                 <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Your statistics
             </NavLink>
         </div>
+        <div class="nav-item px-3">
+            <button class="btn btn-link nav-link text-start px-0" @onclick="Logout">
+                <span class="bi bi-box-arrow-right" aria-hidden="true"></span> Logout
+            </button>
+        </div>
     </nav>
 </div>
+
+@code
+{
+    private async Task Logout()
+    {
+        await SignOutManager.SetSignOutState();
+        Navigation.NavigateTo("authentication/logout?returnUrl=/", forceLoad: true);
+    }
+}
