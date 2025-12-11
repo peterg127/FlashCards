@@ -1,45 +1,72 @@
 ﻿using FlashCards.Common.Objects.Models.CardCollection;
+using FlashCards.Web.BL.Facades;
 using Microsoft.AspNetCore.Components;
 
-namespace FlashCards.Web.App.Components;
-
-public class CardCollectionEditPageBase : ComponentBase
+namespace FlashCards.Web.App.Pages.CardCollection
 {
-    [Parameter] public Guid CollectionId { get; set; }
-
-    [Inject] protected NavigationManager NavigationManager { get; set; } = null!;
-
-    protected CardCollectionUpdateModel? Collection { get; set; }
-
-    protected override async Task OnInitializedAsync()
+    public class CardCollectionEditPageBase : ComponentBase
     {
-        Collection = new()
+        [Parameter] public Guid CollectionId { get; set; }
+
+        [Inject] protected NavigationManager NavigationManager { get; set; } = null!;
+        [Inject] protected CardCollectionFacade CardCollectionFacade { get; set; } = null!;
+
+        protected CardCollectionUpdateModel? Collection { get; set; }
+        protected string? ErrorMessage { get; set; }
+
+        protected override async Task OnInitializedAsync()
         {
-            Id = CollectionId,
-            Title = "Example",
-            CardsStartTime = DateTime.UtcNow,
-            CardsEndTime = DateTime.UtcNow,
-            CreatorId = Guid.Empty,
-            Description = "Sample description"
-        };
+            try
+            {
+                // Load the real collection from API
+                var detail = await CardCollectionFacade.GetByIdAsync(CollectionId);
 
-        await Task.CompletedTask;
-    }
+                if (detail is null)
+                {
+                    // Redirect or show error if not found
+                    NavigationManager.NavigateTo("/collections");
+                    return;
+                }
 
-    protected async Task HandleSubmit(CardCollectionUpdateModel updatedCollection)
-    {
-        // Mock "saving"
-        Console.WriteLine($"Saving collection: {updatedCollection.Title}");
+                // Map API detail model to update model
+                Collection = new CardCollectionUpdateModel
+                {
+                    Id = detail.Id,
+                    Title = detail.Title,
+                    Description = detail.Description,
+                    CardsStartTime = detail.CardsStartTime,
+                    CardsEndTime = detail.CardsEndTime,
+                    CreatorId = detail.Creator?.Id ?? Guid.Empty
+                };
+            }
+            catch (Exception ex)
+            {
+                ErrorMessage = $"Failed to load collection: {ex.Message}";
+            }
+        }
 
-        // await CardCollectionFacade.UpdateAsync(updatedCard);
+        protected async Task HandleSubmit(CardCollectionUpdateModel updatedCollection)
+        {
+            if (Collection is null)
+                return;
 
-        NavigationManager.NavigateTo($"/collections/{CollectionId}");
+            try
+            {
+                // Call facade to update via API
+                await CardCollectionFacade.UpdateAsync(updatedCollection);
 
-        await Task.CompletedTask;
-    }
+                // Navigate back to detail page after successful update
+                NavigationManager.NavigateTo($"/collections/{CollectionId}");
+            }
+            catch (Exception ex)
+            {
+                ErrorMessage = $"Failed to save collection: {ex.Message}";
+            }
+        }
 
-    protected void HandleCancel()
-    {
-        NavigationManager.NavigateTo($"/collections/{CollectionId}");
+        protected void HandleCancel()
+        {
+            NavigationManager.NavigateTo($"/collections/{CollectionId}");
+        }
     }
 }
