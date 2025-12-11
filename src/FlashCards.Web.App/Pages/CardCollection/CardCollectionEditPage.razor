@@ -5,11 +5,10 @@
 
 @if (Collection is null)
 {
-	<p>Loading card...</p>
+    <p>Loading collection...</p>
 }
 else
 {
-	<CardCollectionEditForm Model="Collection"
-							OnSubmit="HandleSubmit"
-							OnCancel="HandleCancel" />
+    <CardCollectionEditForm Model="Collection"
+                            OnCancel="HandleCancel" />
 }
