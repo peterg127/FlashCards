@@ -1,9 +1,9 @@
-using CookBook.IdentityProvider.App.Endpoints;
 using FlashCards.IdentityProvider.App;
 using FlashCards.IdentityProvider.App.Installers;
 using FlashCards.IdentityProvider.BL.Installers;
 using FlashCards.IdentityProvider.DAL.Installers;
 using FlashCards.Common.Extensions;
+using FlashCards.IdentityProvider.App.Endpoints;
 using Serilog;
 
 Log.Logger = new LoggerConfiguration()

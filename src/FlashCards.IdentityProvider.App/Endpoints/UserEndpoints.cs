@@ -3,7 +3,7 @@ using FlashCards.IdentityProvider.BL.Models;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
-namespace CookBook.IdentityProvider.App.Endpoints;
+namespace FlashCards.IdentityProvider.App.Endpoints;
 
 public static class UserEndpoints
 {

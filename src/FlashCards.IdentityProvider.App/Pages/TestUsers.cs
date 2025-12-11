@@ -1,60 +1,40 @@
 using System.Security.Claims;
-using System.Text.Json;
 using Duende.IdentityModel;
-using Duende.IdentityServer;
 using Duende.IdentityServer.Test;
 
-namespace FlashCards.IdentityProvider.App;
-
-public static class TestUsers
+namespace FlashCards.IdentityProvider.App
 {
-    public static List<TestUser> Users
+    // Simple in-memory test users for local/dev only.
+    public static class TestUsers
     {
-        get
+        public static List<TestUser> Users { get; } = new()
         {
-            var address = new
+            new TestUser
             {
-                street_address = "One Hacker Way",
-                locality = "Heidelberg",
-                postal_code = "69118",
-                country = "Germany"
-            };
-
-            return new List<TestUser>
-            {
-                new TestUser
+                SubjectId = "1",
+                Username = "admin",
+                Password = "P@ssw0rd!",
+                Claims =
                 {
-                    SubjectId = "1",
-                    Username = "alice",
-                    Password = "alice",
-                    Claims =
-                    {
-                        new Claim(JwtClaimTypes.Name, "Alice Smith"),
-                        new Claim(JwtClaimTypes.GivenName, "Alice"),
-                        new Claim(JwtClaimTypes.FamilyName, "Smith"),
-                        new Claim(JwtClaimTypes.Email, "AliceSmith@example.com"),
-                        new Claim(JwtClaimTypes.EmailVerified, "true", ClaimValueTypes.Boolean),
-                        new Claim(JwtClaimTypes.WebSite, "http://alice.example.com"),
-                        new Claim(JwtClaimTypes.Address, JsonSerializer.Serialize(address), IdentityServerConstants.ClaimValueTypes.Json)
-                    }
-                },
-                new TestUser
-                {
-                    SubjectId = "2",
-                    Username = "bob",
-                    Password = "bob",
-                    Claims =
-                    {
-                        new Claim(JwtClaimTypes.Name, "Bob Smith"),
-                        new Claim(JwtClaimTypes.GivenName, "Bob"),
-                        new Claim(JwtClaimTypes.FamilyName, "Smith"),
-                        new Claim(JwtClaimTypes.Email, "BobSmith@example.com"),
-                        new Claim(JwtClaimTypes.EmailVerified, "true", ClaimValueTypes.Boolean),
-                        new Claim(JwtClaimTypes.WebSite, "http://bob.example.com"),
-                        new Claim(JwtClaimTypes.Address, JsonSerializer.Serialize(address), IdentityServerConstants.ClaimValueTypes.Json)
-                    }
+                    new Claim(JwtClaimTypes.Name, "Admin User"),
+                    new Claim(JwtClaimTypes.Email, "admin@local"),
+                    new Claim(JwtClaimTypes.Subject, "1"),
+                    new Claim(JwtClaimTypes.Role, "admin")
                 }
-            };
-        }
+            },
+            new TestUser
+            {
+                SubjectId = "2",
+                Username = "user",
+                Password = "P@ssw0rd!",
+                Claims =
+                {
+                    new Claim(JwtClaimTypes.Name, "Regular User"),
+                    new Claim(JwtClaimTypes.Email, "user@local"),
+                    new Claim(JwtClaimTypes.Subject, "2"),
+                    new Claim(JwtClaimTypes.Role, "user")
+                }
+            }
+        };
     }
 }

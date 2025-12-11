@@ -1,6 +1,8 @@
+using FlashCards.IdentityProvider.App.Services;
 using Serilog;
 using Serilog.Filters;
 using System.Globalization;
+using Flashcards.IdentityProvider.App.Services;
 
 namespace FlashCards.IdentityProvider.App
 {
@@ -49,6 +51,9 @@ namespace FlashCards.IdentityProvider.App
                 .AddInMemoryIdentityResources(Config.IdentityResources)
                 .AddInMemoryApiScopes(Config.ApiScopes)
                 .AddInMemoryClients(Config.Clients)
+                .AddResourceOwnerValidator<ResourceOwnerPasswordValidator>()
+                .AddProfileService<LocalAppUserProfileService>()
+                //.AddTestUsers(TestUsers.Users)
                 .AddLicenseSummary();
 
             return builder.Build();
