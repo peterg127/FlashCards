@@ -1,4 +1,5 @@
-﻿using FlashCards.Common.Enums;
+﻿using System.Threading.Tasks;
+using FlashCards.Common.Enums;
 using FlashCards.Common.Objects.Models.Card;
 using FlashCards.Common.Objects.Models.CardCollection;
 using FlashCards.Web.BL.Facades;
@@ -31,5 +32,10 @@ public class CardCollectionDetailBase : ComponentBase
     protected void Play(Guid collectionId)
     {
         NavigationManager.NavigateTo($"collections/{collectionId}/play");
+    }
+
+    protected async Task DeleteCard()
+    {
+        await CardCollectionFacade.DeleteAsync(Id);
     }
 }
