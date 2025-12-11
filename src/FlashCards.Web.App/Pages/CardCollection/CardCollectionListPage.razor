@@ -2,91 +2,111 @@
 @using FlashCards.Common.Objects.Models.CardCollection
 @inherits CardCollectionListBase
 
-<div class="row mb-4">
-    <h2 class="text-grey fw-bold">Your Collections</h2>
-</div>
-
-<!-- Search filter -->
-<div class="row g-3 mb-4">
-    <div class="col-12 col-md-6">
-        <div class="d-flex mb-4 search-bar-custom">
-            <input type="text"
-                   class="form-control me-2"
-                   placeholder="Search collections ..." />
-
-            <button class="btn btn-primary-custom" type="button">
-                Search
-            </button>
+<div class="container mt-4">
+    @if (IsLoading)
+    {
+        <div class="alert alert-info">
+            <span class="spinner-border spinner-border-sm me-2"></span>
+            Loading collections...
         </div>
-    </div>
-</div>
+    }
+    else if (ErrorMessage != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <strong>Error:</strong> @ErrorMessage
+            <button type="button" class="btn-close" @onclick="() => ErrorMessage = null"></button>
+        </div>
+    }
+    else
+    {
+        <div class="row mb-4">
+            <h2 class="text-grey fw-bold">Your Collections</h2>
+        </div>
 
-<!-- Date filter-->
-<div class="row g-3 mb-4">
+        <!-- Search filter -->
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-md-6">
+                <div class="d-flex mb-4 search-bar-custom">
+                    <input type="text"
+                           class="form-control me-2"
+                           placeholder="Search collections ..."
+                           @bind="SearchQuery" />
 
-    <div class="col-auto">
-        <label class="form-label text-grey">Start Time</label>
-        <input type="date" @bind="Filter.CardsStartTime" class="form-control" />
-    </div>
-
-    <div class="col-auto">
-        <label class="form-label text-grey">End Time</label>
-        <input type="date" @bind="Filter.CardsEndTime" class="form-control" />
-    </div>
-
-    <div class="col-auto align-self-end">
-        <button class="btn btn-primary-custom" @onclick="ApplyFiltersAsync">
-            Apply Filters
-        </button>
-    </div>
-</div>
-
-<div class="row mb-4">
-    <div class="col d-flex justify-content-between align-items-center">
-        <h2 class="text-grey fw-bold">Card Collections</h2>
-        <button class="btn btn-primary-custom"
-                @onclick="CreateCardCollection">
-            Create
-        </button>
-    </div>
-</div>
-<hr class="section-divider" />
-
-@if (Collections == null || Collections.Count == 0)
-{
-    <h3 class="text-grey">No collections found. Adjust filters and click Apply.</h3>
-}
-else
-{
-    <div class="row g-4">
-        @foreach (var collection in Collections)
-        {
-            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-                <div class="card shadow-sm h-100 card-body-custom">
-                    <h5 class="card-title">@collection.Title</h5>
-
-                    @if (collection.Creator != null)
-                    {
-                        <h6 class="text-grey">
-                            By @collection.Creator.GivenName @collection.Creator.Surname
-                        </h6>
-                    }
-
-                    <div class="d-grid gap-2 mt-3">
-                        <!-- Green PLAY button -->
-                        <button class="btn btn-play"
-                                @onclick="@(() => Play(collection.Id))">
-                            Play
-                        </button>
-
-                        <!-- Blue SHOW CARDS button -->
-                        <button class="btn btn-primary-custom"
-                                @onclick="@(() => ShowCards(collection.Id))">
-                            Detail
-                        </button>
-                    </div>
+                    <button class="btn btn-primary-custom" type="button" @onclick="SearchAsync">
+                        Search
+                    </button>
                 </div>
             </div>
+        </div>
+
+        <!-- Date filter-->
+        <div class="row g-3 mb-4">
+
+            <div class="col-auto">
+                <label class="form-label text-grey">Start Time</label>
+                <input type="date" @bind="Filter.CardsStartTime" class="form-control" />
+            </div>
+
+            <div class="col-auto">
+                <label class="form-label text-grey">End Time</label>
+                <input type="date" @bind="Filter.CardsEndTime" class="form-control" />
+            </div>
+
+            <div class="col-auto align-self-end">
+                <button class="btn btn-primary-custom" @onclick="ApplyFiltersAsync">
+                    Apply Filters
+                </button>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col d-flex justify-content-between align-items-center">
+                <h2 class="text-grey fw-bold">Card Collections</h2>
+                <button class="btn btn-primary-custom"
+                        @onclick="CreateCardCollection">
+                    Create
+                </button>
+            </div>
+        </div>
+        <hr class="section-divider" />
+
+        @if (Collections == null || Collections.Count == 0)
+        {
+            <h3 class="text-grey">No collections found. Adjust filters and click Apply.</h3>
         }
-    </div>
-}
+        else
+        {
+            <div class="row g-4">
+                @foreach (var collection in Collections)
+                {
+                    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                        <div class="card shadow-sm h-100 card-body-custom">
+                            <h5 class="card-title">@collection.Title</h5>
+
+                            @if (collection.Creator != null)
+                            {
+                                <h6 class="text-grey">
+                                    By @collection.Creator.GivenName @collection.Creator.Surname
+                                </h6>
+                            }
+
+                            <div class="d-grid gap-2 mt-3">
+                                <!-- Green PLAY button -->
+                                <button class="btn btn-play"
+                                        @onclick="@(() => Play(collection.Id))">
+                                    Play
+                                </button>
+
+                                <!-- Blue SHOW CARDS button -->
+                                <button class="btn btn-primary-custom"
+                                        @onclick="@(() => ShowCards(collection.Id))">
+                                    Detail
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    }
+</div>

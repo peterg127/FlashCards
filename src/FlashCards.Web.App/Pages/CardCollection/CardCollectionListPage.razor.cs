@@ -2,39 +2,113 @@
 using FlashCards.Common.Objects.Models.CardCollection;
 using FlashCards.Web.BL.Facades;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
 
 public class CardCollectionListBase : ComponentBase
 {
     [Inject] protected CardCollectionFacade CardCollectionFacade { get; set; } = null!;
     [Inject] protected NavigationManager NavigationManager { get; set; } = null!;
+    [Inject] protected AuthenticationStateProvider AuthenticationStateProvider { get; set; } = null!;
 
     protected ICollection<CardCollectionListModel> Collections { get; set; } = new List<CardCollectionListModel>();
     protected CardCollectionFilter Filter { get; set; } = new CardCollectionFilter();
 
+    protected string? SearchQuery { get; set; }
+    protected bool IsAuthenticated { get; set; }
+    protected bool IsLoading { get; set; }
+    protected string? ErrorMessage { get; set; }
+
     protected override async Task OnInitializedAsync()
     {
-        Collections = await CardCollectionFacade.GetAllAsync(
-            page: Filter.Page,
-            pageSize: Filter.PageSize,
-            ascending: Filter.Ascending,
-            sortFields: Filter.SortFields,
-            filterAvailableCollections: Filter.FilterAvailableCollections,
-            cardsStartTime: Filter.CardsStartTime,
-            cardsEndTime: Filter.CardsEndTime
-        );
+        try
+        {
+            // Check authentication state
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            IsAuthenticated = authState.User.Identity?.IsAuthenticated ?? false;
+
+            // Load collections for everyone (authenticated or not)
+            await LoadCollectionsAsync();
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+    }
+
+    protected async Task LoadCollectionsAsync()
+    {
+        try
+        {
+            IsLoading = true;
+            ErrorMessage = null;
+
+            Collections = await CardCollectionFacade.GetAllAsync(
+                page: Filter.Page,
+                pageSize: Filter.PageSize,
+                ascending: Filter.Ascending,
+                sortFields: Filter.SortFields,
+                filterAvailableCollections: Filter.FilterAvailableCollections,
+                cardsStartTime: Filter.CardsStartTime,
+                cardsEndTime: Filter.CardsEndTime
+            );
+        }
+        catch (AccessTokenNotAvailableException ex)
+        {
+            // Only redirect if user is authenticated but token is missing
+            if (IsAuthenticated)
+            {
+                ex.Redirect();
+            }
+            else
+            {
+                // Unauthenticated users can still view public collections
+                ErrorMessage = "Unable to load collections at this time.";
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Failed to load collections: {ex.Message}";
+        }
+        finally
+        {
+            IsLoading = false;
+        }
     }
 
     protected async Task ApplyFiltersAsync()
     {
-        Collections = await CardCollectionFacade.GetAllAsync(
-            page: Filter.Page,
-            pageSize: Filter.PageSize,
-            ascending: Filter.Ascending,
-            sortFields: Filter.SortFields,
-            filterAvailableCollections: Filter.FilterAvailableCollections,
-            cardsStartTime: Filter.CardsStartTime,
-            cardsEndTime: Filter.CardsEndTime
-        );
+        await LoadCollectionsAsync();
+    }
+
+    protected async Task SearchAsync()
+    {
+        try
+        {
+            IsLoading = true;
+            ErrorMessage = null;
+
+            Collections = await CardCollectionFacade.SearchAsync(SearchQuery, null);
+        }
+        catch (AccessTokenNotAvailableException ex)
+        {
+            if (IsAuthenticated)
+            {
+                ex.Redirect();
+            }
+            else
+            {
+                ErrorMessage = "Unable to search at this time.";
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Search failed: {ex.Message}";
+        }
+        finally
+        {
+            IsLoading = false;
+        }
     }
 
     protected void Play(Guid collectionId)
