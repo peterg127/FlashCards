@@ -68,6 +68,7 @@ public class InMemoryDatabaseFixture : IDatabaseFixture
                 GivenName = "Jack",
                 Surname = "Black",
                 Role = "Teacher",
+                CreatorId = UserGuids[0]
             },
             new UserEntity
             {
@@ -75,6 +76,7 @@ public class InMemoryDatabaseFixture : IDatabaseFixture
                 GivenName = "Adam",
                 Surname = "White",
                 Role = "Student",
+                CreatorId = UserGuids[1]
             }
         );
 
@@ -109,6 +111,7 @@ public class InMemoryDatabaseFixture : IDatabaseFixture
                 CorrectAnswerText = "12",
                 Description = "Basic Addition",
                 CardCollectionId = CardCollectionGuids[0],
+                CreatorId = UserGuids[0]
             },
             new CardEntity
             {
@@ -119,6 +122,7 @@ public class InMemoryDatabaseFixture : IDatabaseFixture
                 CorrectAnswerText = "9",
                 Description = "Square root problem",
                 CardCollectionId = CardCollectionGuids[0],
+                CreatorId = UserGuids[0]
             },
             new CardEntity
             {
@@ -129,6 +133,7 @@ public class InMemoryDatabaseFixture : IDatabaseFixture
                 CorrectAnswerText = "4",
                 Description = "Simple algebra",
                 CardCollectionId= CardCollectionGuids[0],
+                CreatorId = UserGuids[0]
             },
             new CardEntity
             {
@@ -139,6 +144,7 @@ public class InMemoryDatabaseFixture : IDatabaseFixture
                 CorrectAnswerText = "2x",
                 Description = "Basic calculus",
                 CardCollectionId = CardCollectionGuids[0],
+                CreatorId = UserGuids[0]
             },
             new CardEntity
             {
@@ -149,6 +155,7 @@ public class InMemoryDatabaseFixture : IDatabaseFixture
                 CorrectAnswerText = "Carbon dioxide",
                 Description = "Photosynthesis basics",
                 CardCollectionId = CardCollectionGuids[1],
+                CreatorId = UserGuids[0]
             },
             new CardEntity
             {
@@ -159,6 +166,7 @@ public class InMemoryDatabaseFixture : IDatabaseFixture
                 CorrectAnswerText = "H2O",
                 Description = "Periodic table",
                 CardCollectionId = CardCollectionGuids[1],
+                CreatorId = UserGuids[0]
             },
             new CardEntity
             {
@@ -169,6 +177,7 @@ public class InMemoryDatabaseFixture : IDatabaseFixture
                 CorrectAnswerText = "Mars",
                 Description = "Astronomy trivia",
                 CardCollectionId = CardCollectionGuids[1],
+                CreatorId = UserGuids[0]
             }
         );
 
@@ -178,7 +187,7 @@ public class InMemoryDatabaseFixture : IDatabaseFixture
                 Id = LectureGuids[0],
                 IsCompleted = true,
                 CardCollectionId = CardCollectionGuids[0],
-                UserId = UserGuids[1],
+                CreatorId = UserGuids[1],
                 StartedAt = DateTimeOffset.UtcNow,
             }
         );
@@ -190,6 +199,7 @@ public class InMemoryDatabaseFixture : IDatabaseFixture
                 CardId = CardGuids[0],
                 LectureId = LectureGuids[0],
                 AnsweredAt = DateTime.UtcNow.AddMinutes(60),
+                CreatorId = UserGuids[1],
             },
             new CardResultEntity
             {
@@ -197,6 +207,7 @@ public class InMemoryDatabaseFixture : IDatabaseFixture
                 CardId = CardGuids[1],
                 LectureId = LectureGuids[0],
                 AnsweredAt = DateTime.UtcNow.AddMinutes(63),
+                CreatorId = UserGuids[1],
             },
             new CardResultEntity
             {
@@ -204,6 +215,7 @@ public class InMemoryDatabaseFixture : IDatabaseFixture
                 CardId = CardGuids[2],
                 LectureId = LectureGuids[0],
                 AnsweredAt = DateTime.UtcNow.AddMinutes(65),
+                CreatorId = UserGuids[1],
             }
         );
     }

@@ -55,7 +55,8 @@ public class UserRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
             Id = Guid.Parse("5E121981-1C6B-49B1-8952-CA2708D226ED"),
             GivenName = "Tester",
             Surname = "Tester",
-            Role = "Test user"
+            Role = "Test user",
+            CreatorId = Guid.Parse("5E121981-1C6B-49B1-8952-CA2708D226ED"),
         };
 
         //Act
@@ -92,6 +93,7 @@ public class UserRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
             GivenName = "Jack",
             Surname = "Black",
             Role = "Teacher",
+            CreatorId = dbFixture.UserGuids[0]
         };
 
         //Assert & Act
@@ -112,6 +114,7 @@ public class UserRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
             GivenName = "Jack",
             Surname = "Black",
             Role = "Updated",
+            CreatorId= dbFixture.UserGuids[0]
         };
 
         //Act
@@ -134,6 +137,7 @@ public class UserRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
             GivenName = "Jack",
             Surname = "Black",
             Role = "Updated",
+            CreatorId = Guid.NewGuid(),
         };
 
         //Act & Assert

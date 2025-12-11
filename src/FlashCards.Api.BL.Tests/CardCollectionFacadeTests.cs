@@ -3,6 +3,7 @@ using FlashCards.Api.BL.Facades;
 using FlashCards.Api.BL.Mappers;
 using FlashCards.Api.DAL;
 using FlashCards.Api.DAL.Entities;
+using FlashCards.Api.DAL.Entities.Interfaces;
 using FlashCards.Api.DAL.Mappers;
 using FlashCards.Api.DAL.Repositories;
 using FlashCards.Api.DAL.Repositories.Interfaces;
@@ -22,7 +23,19 @@ public class CardCollectionFacadeTests
         var cardCollectionRepositoryMock = new Mock<ICardCollectionRepository>(MockBehavior.Strict);
         var cardRepositoryMock = new Mock<ICardRepository>(MockBehavior.Strict);
         var itemId = Guid.NewGuid();
+        var creatorId = Guid.NewGuid();
+        var userRoles = new List<string>();
 
+        var entity = new CardCollectionEntity
+        {
+            Id = itemId,
+            Title = "",
+            CardsStartTime = DateTime.Now,
+            CardsEndTime = DateTime.Now,
+            CreatorId = creatorId
+        };
+
+        cardCollectionRepositoryMock.Setup(r => r.GetByIdAsync(itemId)).ReturnsAsync(entity);
         cardCollectionRepositoryMock.Setup(r => r.DeleteAsync(itemId)).Returns(Task.CompletedTask);
         cardCollectionRepositoryMock.Setup(r => r.ExistsAsync(itemId)).ReturnsAsync(true);
 
@@ -31,9 +44,10 @@ public class CardCollectionFacadeTests
         var facade = new CardCollectionFacade(cardCollectionRepository, cardRepository);
 
         //Act
-        await facade.DeleteAsync(itemId, TODO, TODO);
+        var result = await facade.DeleteAsync(itemId, creatorId, userRoles);
 
         //Assert
+        Assert.True(result);
         cardCollectionRepositoryMock.Verify(r => r.DeleteAsync(itemId), Times.Once);
     }
 
@@ -45,7 +59,10 @@ public class CardCollectionFacadeTests
         var cardRepositoryMock = new Mock<ICardRepository>(MockBehavior.Strict);
 
         var itemId = Guid.NewGuid();
+        var creatorId = Guid.NewGuid();
+        var userRoles = new List<string>();
 
+        repositoryMock.Setup(r => r.GetByIdAsync(itemId)).ReturnsAsync((CardCollectionEntity?)null);
         repositoryMock.Setup(r => r.ExistsAsync(itemId)).ReturnsAsync(false);
 
         var repository = repositoryMock.Object;
@@ -54,9 +71,10 @@ public class CardCollectionFacadeTests
         var facade = new CardCollectionFacade(repository, cardRepository);
 
         //Act
-        await facade.DeleteAsync(itemId, TODO, TODO);
+        var result = await facade.DeleteAsync(itemId, creatorId, userRoles);
 
         //Assert
+        Assert.False(result);
         repositoryMock.Verify(r => r.DeleteAsync(It.IsAny<Guid>()), Times.Never);
     }
 
@@ -108,9 +126,19 @@ public class CardCollectionFacadeTests
             CardsStartTime = DateTime.UtcNow,
             Title = "Title",
         };
-        var entity = updateModel.MapToEntity();
 
-        repositoryMock.Setup(r => r.ExistsAsync(updateModel.Id)).ReturnsAsync(true);
+        var entity = new CardCollectionEntity
+        {
+            Id = updateModel.Id,
+            Title = updateModel.Title,
+            CardsStartTime = updateModel.CardsStartTime,
+            CardsEndTime = updateModel.CardsEndTime,
+            Description = updateModel.Description,
+            CreatorId = updateModel.CreatorId,
+        };
+
+
+        repositoryMock.Setup(r => r.GetByIdAsync(updateModel.Id)).ReturnsAsync(entity);
         repositoryMock.Setup(r => r.UpdateAsync(It.IsAny<CardCollectionEntity>())).ReturnsAsync(entity);
 
         var repository = repositoryMock.Object;
@@ -118,12 +146,20 @@ public class CardCollectionFacadeTests
 
         var facade = new CardCollectionFacade(repository, cardRepository);
 
+        var creatorId = updateModel.CreatorId;
+        var userRoles = new List<string>();
+
         //Act
-        var result = await facade.UpdateAsync(updateModel);
+        var result = await facade.UpdateAsync(updateModel, creatorId, userRoles);
 
         //Assert
         repositoryMock.Verify(r => r.UpdateAsync(It.Is<CardCollectionEntity>(
-            e => e.Id == updateModel.Id)), Times.Once);
+            e => e.Id == updateModel.Id && e.Title == updateModel.Title)), Times.Once);
+
+        Assert.NotNull(result);
+        Assert.Equal(updateModel.Id, result!.Id);
+        Assert.Equal(updateModel.Title, result.Title);
+
     }
 
     [Fact]
@@ -142,17 +178,19 @@ public class CardCollectionFacadeTests
             CardsStartTime = DateTime.UtcNow,
             Title = "Title",
         };
-        var entity = updateModel.MapToEntity();
 
-        repositoryMock.Setup(r => r.ExistsAsync(updateModel.Id)).ReturnsAsync(false);
+        repositoryMock.Setup(r => r.GetByIdAsync(updateModel.Id)).ReturnsAsync((CardCollectionEntity?)null);
 
         var repository = repositoryMock.Object;
         var cardRepository = cardRepositoryMock.Object;
 
         var facade = new CardCollectionFacade(repository, cardRepository);
 
+        var creatorId = updateModel.CreatorId;
+        var userRoles = new List<string>();
+
         //Act
-        var result = await facade.UpdateAsync(updateModel);
+        var result = await facade.UpdateAsync(updateModel, creatorId, userRoles);
 
         //Assert
         Assert.Null(result);
@@ -233,6 +271,7 @@ public class CardCollectionFacadeTests
                 GivenName = "Jack",
                 Surname = "Black",
                 Role = "Teacher",
+                CreatorId = Guid.Parse("04c2cac7-3b78-48e4-8c3c-a0287477d64f")
             },
             new UserEntity
             {
@@ -240,6 +279,7 @@ public class CardCollectionFacadeTests
                 GivenName = "Adam",
                 Surname = "White",
                 Role = "Student",
+                CreatorId = Guid.Parse("49783723-78fe-4a7a-a42a-1a624d41313a")
             });
         dbContext.SaveChanges();
 

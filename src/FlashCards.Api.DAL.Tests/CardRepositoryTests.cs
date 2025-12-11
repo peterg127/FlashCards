@@ -62,7 +62,8 @@ public class CardRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
             AnswerType = CardAnswerType.Text,
             CorrectAnswerText = "The Mercury",
             Description = "Basic astronomy",
-            CardCollectionId = dbFixture.CardCollectionGuids[1]
+            CardCollectionId = dbFixture.CardCollectionGuids[1],
+            CreatorId = dbFixture.UserGuids[0]
         };
 
         //Act
@@ -104,6 +105,7 @@ public class CardRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
             CorrectAnswerText = "12",
             Description = "Should fail",
             CardCollectionId = dbFixture.CardCollectionGuids[0],
+            CreatorId = dbFixture.UserGuids[0],
         };
 
         //Assert & Act
@@ -126,7 +128,8 @@ public class CardRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
             AnswerType = CardAnswerType.Text,
             CorrectAnswerText = "4",
             Description = "Updated algebra question",
-            CardCollectionId = dbFixture.CardCollectionGuids[0]
+            CardCollectionId = dbFixture.CardCollectionGuids[0],
+            CreatorId = dbFixture.UserGuids[0]
 
         };
 
@@ -152,7 +155,8 @@ public class CardRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
             AnswerType = CardAnswerType.Text,
             CorrectAnswerText = "4",
             Description = "Updated algebra question",
-            CardCollectionId = dbFixture.CardCollectionGuids[0]
+            CardCollectionId = dbFixture.CardCollectionGuids[0],
+            CreatorId = dbFixture.UserGuids[0]
         };
 
         //Act & Assert

@@ -54,6 +54,7 @@ public class CardResultRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
             CardId = dbFixture.CardGuids[0],
             LectureId = dbFixture.LectureGuids[0],
             AnsweredAt = DateTime.UtcNow.AddMinutes(60),
+            CreatorId = dbFixture.UserGuids[1]
         };
 
         //Act
@@ -90,6 +91,7 @@ public class CardResultRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
             CardId = dbFixture.CardGuids[0],
             LectureId = dbFixture.LectureGuids[0],
             AnsweredAt = DateTime.UtcNow.AddMinutes(60),
+            CreatorId = dbFixture.UserGuids[1]
         };
 
         //Assert & Act
@@ -110,6 +112,7 @@ public class CardResultRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
             CardId = dbFixture.CardGuids[0],
             LectureId = dbFixture.LectureGuids[0],
             AnsweredAt = DateTime.UtcNow.AddMinutes(60),
+            CreatorId = dbFixture.UserGuids[1]
         };
 
         //Act
@@ -131,6 +134,7 @@ public class CardResultRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
             CardId = dbFixture.CardGuids[0],
             LectureId = dbFixture.LectureGuids[0],
             AnsweredAt = DateTime.UtcNow.AddMinutes(60),
+            CreatorId = dbFixture.UserGuids[1]
         };
 
         //Act & Assert
