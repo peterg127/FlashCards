@@ -5,12 +5,12 @@
       {
         "Path": "FlashCards.Api.App\\FlashCards.Api.App.csproj",
         "Action": "Start",
-        "DebugTarget": "FlashCards.Api.App"
+        "DebugTarget": "https"
       },
       {
         "Path": "FlashCards.Web.App\\FlashCards.Web.App.csproj",
         "Action": "Start",
-        "DebugTarget": "http"
+        "DebugTarget": "FlashCards.Web.App"
       }
     ]
   }
