@@ -64,5 +64,5 @@ public static partial class CardCollectionMapper
     [MapperIgnoreTarget(nameof(CardCollectionEntity.Cards))]
     [MapperIgnoreTarget(nameof(CardCollectionEntity.Lectures))]
     [MapperIgnoreTarget(nameof(CardCollectionEntity.CreatorId))]
-    public static partial CardCollectionEntity MapToEntity(this CardCollectionUpdateModel model);
+    public static partial void MapToEntity(this CardCollectionUpdateModel model, CardCollectionEntity target);
 }

@@ -41,9 +41,14 @@ public static partial class UserMapper
     [MapperIgnoreTarget(nameof(UserEntity.CreatedCollections))]
     public static partial UserEntity MapToEntity(this UserCreateModel model, Guid creatorId);
 
-    // PUT update
-    [MapperIgnoreTarget(nameof(UserEntity.AttendedLectures))]
-    [MapperIgnoreTarget(nameof(UserEntity.CreatedCollections))]
-    [MapperIgnoreTarget(nameof(UserEntity.CreatorId))]
-    public static partial UserEntity MapToEntity(this UserUpdateModel model);
+    public static UserEntity MapToEntity(this UserUpdateModel model, UserEntity target)
+    {
+        target.Id = model.Id;
+        target.GivenName = model.GivenName;
+        target.Surname = model.Surname;
+        target.Role = model.Role;
+        target.PhotoUrl = model.PhotoUrl;
+
+        return target;
+    }
 }

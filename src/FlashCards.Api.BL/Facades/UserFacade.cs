@@ -42,9 +42,13 @@ public class UserFacade(IUserRepository userRepository) : IUserFacade
 
     public async Task<UserDetailModel?> UpdateAsync(UserUpdateModel model, Guid userId)
     {
-        if (!await userRepository.ExistsAsync(model.Id)) return null;
-        var entity = model.MapToEntity();
+        var entity = await userRepository.GetByIdAsync(model.Id);
+        if (entity is null) return null;
+
+        model.MapToEntity(entity);
+
         var updatedEntity = await userRepository.UpdateAsync(entity);
+
         return updatedEntity.MapToDetailModel(userId);
     }
 

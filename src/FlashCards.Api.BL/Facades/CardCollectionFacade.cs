@@ -51,9 +51,14 @@ public class CardCollectionFacade(ICardCollectionRepository cardCollectionReposi
     {
         await ThrowIfWrongOwnerAndNotAdmin(model.Id, userRoles, creatorId);
 
-        if (!await _cardCollectionRepository.ExistsAsync(model.Id)) return null;
+        var entity = await _cardCollectionRepository.GetByIdAsync(model.Id);
+        if (entity is null)
+        {
+            return null;
+        }
 
-        var entity = model.MapToEntity();
+        model.MapToEntity(entity);
+
         var updatedEntity = await _cardCollectionRepository.UpdateAsync(entity);
 
         return updatedEntity.MapToDetailModel();

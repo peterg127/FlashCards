@@ -19,7 +19,8 @@ namespace FlashCards.Api.DAL.Migrations
                     GivenName = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Surname = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     PhotoUrl = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Role = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                    Role = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CreatorId = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -59,7 +60,8 @@ namespace FlashCards.Api.DAL.Migrations
                     AnswerType = table.Column<int>(type: "int", nullable: false),
                     CorrectAnswerText = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     Description = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    CardCollectionId = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
+                    CardCollectionId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    CreatorId = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -78,7 +80,7 @@ namespace FlashCards.Api.DAL.Migrations
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     CardCollectionId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    CreatorId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     IsCompleted = table.Column<bool>(type: "bit", nullable: false),
                     StartedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
                     EndedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
@@ -94,8 +96,8 @@ namespace FlashCards.Api.DAL.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_Lectures_Users_UserId",
-                        column: x => x.UserId,
+                        name: "FK_Lectures_Users_CreatorId",
+                        column: x => x.CreatorId,
                         principalTable: "Users",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
@@ -109,7 +111,8 @@ namespace FlashCards.Api.DAL.Migrations
                     CardId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     AnsweredAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     LectureId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    IsCorrect = table.Column<bool>(type: "bit", nullable: true)
+                    IsCorrect = table.Column<bool>(type: "bit", nullable: true),
+                    CreatorId = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -154,9 +157,9 @@ namespace FlashCards.Api.DAL.Migrations
                 column: "CardCollectionId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Lectures_UserId",
+                name: "IX_Lectures_CreatorId",
                 table: "Lectures",
-                column: "UserId");
+                column: "CreatorId");
         }
 
         /// <inheritdoc />

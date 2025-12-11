@@ -52,9 +52,9 @@ public static partial class CardMapper
     [MapperIgnoreTarget(nameof(CardEntity.CardResults))]
     public static partial CardEntity MapToEntity(this CardCreateModel model, Guid creatorId);
 
-    // PUT update
+    // PUT update: map onto existing entity instance
     [MapperIgnoreTarget(nameof(CardEntity.CardCollection))]
     [MapperIgnoreTarget(nameof(CardEntity.CardResults))]
     [MapperIgnoreTarget(nameof(CardEntity.CreatorId))]
-    public static partial CardEntity MapToEntity(this CardUpdateModel model);
+    public static partial void MapToEntity(this CardUpdateModel model, CardEntity target);
 }

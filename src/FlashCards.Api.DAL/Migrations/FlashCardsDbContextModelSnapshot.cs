@@ -66,6 +66,9 @@ namespace FlashCards.Api.DAL.Migrations
                     b.Property<string>("CorrectAnswerText")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<Guid>("CreatorId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
@@ -97,6 +100,9 @@ namespace FlashCards.Api.DAL.Migrations
                     b.Property<Guid>("CardId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid>("CreatorId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<bool?>("IsCorrect")
                         .HasColumnType("bit");
 
@@ -121,6 +127,9 @@ namespace FlashCards.Api.DAL.Migrations
                     b.Property<Guid>("CardCollectionId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid>("CreatorId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<double?>("DurationSeconds")
                         .HasColumnType("float");
 
@@ -133,14 +142,11 @@ namespace FlashCards.Api.DAL.Migrations
                     b.Property<DateTimeOffset>("StartedAt")
                         .HasColumnType("datetimeoffset");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.HasKey("Id");
 
                     b.HasIndex("CardCollectionId");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("CreatorId");
 
                     b.ToTable("Lectures");
                 });
@@ -149,6 +155,9 @@ namespace FlashCards.Api.DAL.Migrations
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CreatorId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("GivenName")
@@ -222,7 +231,7 @@ namespace FlashCards.Api.DAL.Migrations
 
                     b.HasOne("FlashCards.Api.DAL.Entities.UserEntity", "User")
                         .WithMany("AttendedLectures")
-                        .HasForeignKey("UserId")
+                        .HasForeignKey("CreatorId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
