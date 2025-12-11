@@ -1,4 +1,5 @@
-﻿using FlashCards.Api.BL.Facades.Interfaces;
+﻿using FlashCards.Api.App.Filters;
+using FlashCards.Api.BL.Facades.Interfaces;
 using FlashCards.Common.Objects.FilterObjects;
 using FlashCards.Common.Objects.Models.Card;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -73,6 +74,7 @@ public class CardEndpoints : EndpointsBase
                     }
                 })
             .RequireAuthorization()
+            .AddEndpointFilter<ValidationFilter<CardCreateModel>>()
             .WithName("CreateCard")
             .WithOpenApi();
 
@@ -122,6 +124,7 @@ public class CardEndpoints : EndpointsBase
                     }
                 })
             .RequireAuthorization()
+            .AddEndpointFilter<ValidationFilter<CardUpdateModel>>()
             .WithName("UpdateCard")
             .WithOpenApi();
 

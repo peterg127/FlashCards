@@ -1,4 +1,5 @@
-﻿using FlashCards.Api.BL.Facades.Interfaces;
+﻿using FlashCards.Api.App.Filters;
+using FlashCards.Api.BL.Facades.Interfaces;
 using FlashCards.Common.Objects.FilterObjects;
 using FlashCards.Common.Objects.Models.User;
 using Microsoft.AspNetCore.Mvc;
@@ -41,14 +42,20 @@ public class UserEndpoints : EndpointsBase
         {
             var result = await userFacade.CreateAsync(model, Guid.Empty);
             return Results.Ok(result);
-        }).WithName("CreateUser").WithOpenApi();
+        })
+        .AddEndpointFilter<ValidationFilter<UserCreateModel>>()
+        .WithName("CreateUser")
+        .WithOpenApi();
 
         userEndpoints.MapPut("/{id:guid}", async ([FromServices] IUserFacade userFacade, Guid id, UserUpdateModel model) =>
         {
             if (id != model.Id) return Results.BadRequest("ID in URL does not match model ID.");
             var result = await userFacade.UpdateAsync(model, Guid.Empty);
             return result != null ? TypedResults.Ok(result) : Results.NotFound();
-        }).WithName("UpdateUser").WithOpenApi();
+        })
+        .AddEndpointFilter<ValidationFilter<UserUpdateModel>>()
+        .WithName("UpdateUser")
+        .WithOpenApi();
 
         userEndpoints.MapDelete("/{id:guid}", async ([FromServices] IUserFacade userFacade, Guid id) =>
         {

@@ -80,6 +80,8 @@ public class CardCollectionEndpoints : EndpointsBase
                     return TypedResults.BadRequest(ex.Message);
                 }
             })
+            .RequireAuthorization()
+            .AddEndpointFilter<ValidationFilter<CardCollectionCreateModel>>()
             .WithName("CreateCardCollection")
             .WithOpenApi();
 
@@ -123,6 +125,7 @@ public class CardCollectionEndpoints : EndpointsBase
                 }
             })
             .RequireAuthorization()
+            .AddEndpointFilter<ValidationFilter<CardCollectionUpdateModel>>()
             .WithName("UpdateCardCollection")
             .WithOpenApi();
 

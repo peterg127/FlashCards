@@ -1,4 +1,5 @@
-﻿using FlashCards.Api.BL.Facades.Interfaces;
+﻿using FlashCards.Api.App.Filters;
+using FlashCards.Api.BL.Facades.Interfaces;
 using FlashCards.Common.Objects.Models.CardResult;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -39,9 +40,10 @@ public class CardResultEndpoints : EndpointsBase
                         return TypedResults.Conflict(ex.Message);
                     }
                 })
-            .RequireAuthorization()
-            .WithName("CreateCardResult")
-            .WithOpenApi();
+                .RequireAuthorization()
+                .AddEndpointFilter<ValidationFilter<CardResultCreateModel>>()
+                .WithName("CreateCardResult")
+                .WithOpenApi();
 
         cardResultEndpoints.MapPut(
                 "/set",
