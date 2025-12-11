@@ -6,7 +6,11 @@
 </div>
 
 <h3 class="text-grey">Average Lecture Duration:</h3>
-<h4 class="text-grey">@Statistics.AverageLectureDurationSeconds</h4>
+@{
+    var seconds = Statistics.AverageLectureDurationSeconds ?? 0;
+    var total = TimeSpan.FromSeconds(seconds);
+}
+<h4 class="text-grey">@total.ToString(@"mm\:ss")</h4>
 <h3 class="text-grey">Total Lecture Count:</h3>
 <h4 class="text-grey">@Statistics.TotalLecturesCount</h4>
 <h3 class="text-grey">Total Cards Review Count:</h3>
