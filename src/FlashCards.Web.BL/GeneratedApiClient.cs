@@ -42,14 +42,12 @@ namespace FlashCards.Web.BL
         /// <exception cref="ApiException">A server side error occurred.</exception>
         System.Threading.Tasks.Task<System.Collections.Generic.ICollection<CardListModel>> CardsGetAsync(int? page, int? pageSize, System.Threading.CancellationToken cancellationToken);
 
-        /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task CardsPostAsync(CardCreateModel model);
+        System.Threading.Tasks.Task<CardDetailModel> CardsPostAsync(CardCreateModel model);
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
-        /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task CardsPostAsync(CardCreateModel model, System.Threading.CancellationToken cancellationToken);
+        System.Threading.Tasks.Task<CardDetailModel> CardsPostAsync(CardCreateModel model, System.Threading.CancellationToken cancellationToken);
 
         /// <exception cref="ApiException">A server side error occurred.</exception>
         System.Threading.Tasks.Task<CardDetailModel> CardsGetAsync(System.Guid id);
@@ -210,17 +208,15 @@ namespace FlashCards.Web.BL
             }
         }
 
-        /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual System.Threading.Tasks.Task CardsPostAsync(CardCreateModel model)
+        public virtual System.Threading.Tasks.Task<CardDetailModel> CardsPostAsync(CardCreateModel model)
         {
             return CardsPostAsync(model, System.Threading.CancellationToken.None);
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
-        /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task CardsPostAsync(CardCreateModel model, System.Threading.CancellationToken cancellationToken)
+        public virtual async System.Threading.Tasks.Task<CardDetailModel> CardsPostAsync(CardCreateModel model, System.Threading.CancellationToken cancellationToken)
         {
             if (model == null)
                 throw new System.ArgumentNullException("model");
@@ -268,17 +264,12 @@ namespace FlashCards.Web.BL
                         var status_ = (int)response_.StatusCode;
                         if (status_ == 200)
                         {
-                            return;
-                        }
-                        else
-                        if (status_ == 201)
-                        {
                             var objectResponse_ = await ReadObjectResponseAsync<CardDetailModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
                             if (objectResponse_.Object == null)
                             {
                                 throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
                             }
-                            throw new ApiException<CardDetailModel>("A server side error occurred.", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                            return objectResponse_.Object;
                         }
                         else
                         if (status_ == 400)
@@ -739,14 +730,12 @@ namespace FlashCards.Web.BL
         /// <exception cref="ApiException">A server side error occurred.</exception>
         System.Threading.Tasks.Task<System.Collections.Generic.ICollection<CardCollectionListModel>> CardcollectionsGetAsync(int? page, int? pageSize, bool? ascending, System.Collections.Generic.IEnumerable<string> sortFields, bool? filterAvailableCollections, System.DateTimeOffset? cardsStartTime, System.DateTimeOffset? cardsEndTime, System.Threading.CancellationToken cancellationToken);
 
-        /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task CardcollectionsPostAsync(CardCollectionCreateModel model);
+        System.Threading.Tasks.Task<CardCollectionDetailModel> CardcollectionsPostAsync(CardCollectionCreateModel model);
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
-        /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task CardcollectionsPostAsync(CardCollectionCreateModel model, System.Threading.CancellationToken cancellationToken);
+        System.Threading.Tasks.Task<CardCollectionDetailModel> CardcollectionsPostAsync(CardCollectionCreateModel model, System.Threading.CancellationToken cancellationToken);
 
         /// <exception cref="ApiException">A server side error occurred.</exception>
         System.Threading.Tasks.Task<CardCollectionDetailModel> CardcollectionsPutAsync(CardCollectionUpdateModel model);
@@ -941,17 +930,15 @@ namespace FlashCards.Web.BL
             }
         }
 
-        /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual System.Threading.Tasks.Task CardcollectionsPostAsync(CardCollectionCreateModel model)
+        public virtual System.Threading.Tasks.Task<CardCollectionDetailModel> CardcollectionsPostAsync(CardCollectionCreateModel model)
         {
             return CardcollectionsPostAsync(model, System.Threading.CancellationToken.None);
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
-        /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task CardcollectionsPostAsync(CardCollectionCreateModel model, System.Threading.CancellationToken cancellationToken)
+        public virtual async System.Threading.Tasks.Task<CardCollectionDetailModel> CardcollectionsPostAsync(CardCollectionCreateModel model, System.Threading.CancellationToken cancellationToken)
         {
             if (model == null)
                 throw new System.ArgumentNullException("model");
@@ -999,17 +986,12 @@ namespace FlashCards.Web.BL
                         var status_ = (int)response_.StatusCode;
                         if (status_ == 200)
                         {
-                            return;
-                        }
-                        else
-                        if (status_ == 201)
-                        {
                             var objectResponse_ = await ReadObjectResponseAsync<CardCollectionDetailModel>(response_, headers_, cancellationToken).ConfigureAwait(false);
                             if (objectResponse_.Object == null)
                             {
                                 throw new ApiException("Response was null which was not expected.", status_, objectResponse_.Text, headers_, null);
                             }
-                            throw new ApiException<CardCollectionDetailModel>("A server side error occurred.", status_, objectResponse_.Text, headers_, objectResponse_.Object, null);
+                            return objectResponse_.Object;
                         }
                         else
                         if (status_ == 400)
@@ -1851,7 +1833,7 @@ namespace FlashCards.Web.BL
                 using (var request_ = new System.Net.Http.HttpRequestMessage())
                 {
                     request_.Content = new System.Net.Http.StringContent(string.Empty, System.Text.Encoding.UTF8, "application/json");
-                    request_.Method = new System.Net.Http.HttpMethod("POST");
+                    request_.Method = new System.Net.Http.HttpMethod("PUT");
                     request_.Headers.Accept.Add(System.Net.Http.Headers.MediaTypeWithQualityHeaderValue.Parse("application/json"));
 
                     var urlBuilder_ = new System.Text.StringBuilder();

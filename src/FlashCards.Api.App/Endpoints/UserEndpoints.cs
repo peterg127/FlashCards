@@ -40,7 +40,7 @@ public class UserEndpoints : EndpointsBase
         userEndpoints.MapPost("/", async ([FromServices] IUserFacade userFacade, UserCreateModel model) =>
         {
             var result = await userFacade.CreateAsync(model, Guid.Empty);
-            return Results.Created($"/api/users/{result.Id}", result);
+            return Results.Ok(result);
         }).WithName("CreateUser").WithOpenApi();
 
         userEndpoints.MapPut("/{id:guid}", async ([FromServices] IUserFacade userFacade, Guid id, UserUpdateModel model) =>

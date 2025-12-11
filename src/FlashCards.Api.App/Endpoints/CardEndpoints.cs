@@ -50,7 +50,7 @@ public class CardEndpoints : EndpointsBase
 
         cardEndpoints.MapPost(
                 "/",
-                async Task<Results<Created<CardDetailModel>, BadRequest<string>>>(
+                async Task<Results<Ok<CardDetailModel>, BadRequest<string>>>(
                     [FromServices] ICardFacade cardFacade,
                     [FromServices] IHttpContextAccessor httpContextAccessor,
                     CardCreateModel model) =>
@@ -65,7 +65,7 @@ public class CardEndpoints : EndpointsBase
                         }
 
                         var result = await cardFacade.CreateAsync(model, userId.Value);
-                        return TypedResults.Created($"/api/cards/{result.Id}", result);
+                        return TypedResults.Ok(result);
                     }
                     catch (ArgumentException ex)
                     {

@@ -1,4 +1,5 @@
-﻿using FlashCards.Api.BL.Facades.Interfaces;
+﻿using FlashCards.Api.App.Filters;
+using FlashCards.Api.BL.Facades.Interfaces;
 using FlashCards.Common.Objects.FilterObjects;
 using FlashCards.Common.Objects.Models.CardCollection;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -58,7 +59,7 @@ public class CardCollectionEndpoints : EndpointsBase
 
         cardCollectionEndpoints.MapPost(
             "/",
-            async Task<Results<Created<CardCollectionDetailModel>, BadRequest<string>>>(
+            async Task<Results<Ok<CardCollectionDetailModel>, BadRequest<string>>>(
                 [FromServices] ICardCollectionFacade facade,
                 [FromServices] IHttpContextAccessor httpContextAccessor,
                 CardCollectionCreateModel model) =>
@@ -72,7 +73,7 @@ public class CardCollectionEndpoints : EndpointsBase
                     }
 
                     var result = await facade.CreateAsync(model, userId.Value);
-                    return TypedResults.Created($"/api/cardcollections/{result.Id}", result);
+                    return TypedResults.Ok(result);
                 }
                 catch (ArgumentException ex)
                 {

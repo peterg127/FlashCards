@@ -43,7 +43,7 @@ public class CardResultEndpoints : EndpointsBase
             .WithName("CreateCardResult")
             .WithOpenApi();
 
-        cardResultEndpoints.MapPost(
+        cardResultEndpoints.MapPut(
                 "/set",
                 async Task<Results<Ok<bool>, BadRequest<string>, ForbidHttpResult, ProblemHttpResult>> (
                     [FromServices] ICardResultFacade cardResultFacade,
