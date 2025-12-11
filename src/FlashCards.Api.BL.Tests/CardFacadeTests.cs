@@ -22,7 +22,19 @@ public class CardFacadeTests
         // Arrange
         var repositoryMock = new Mock<ICardRepository>(MockBehavior.Strict);
         var itemId = Guid.NewGuid();
+        var creatorId = Guid.NewGuid();
+        var userRoles = new List<string>();
 
+        var entity = new CardEntity
+        {
+            Id = itemId,
+            QuestionType = CardQuestionType.Text,
+            AnswerType = CardAnswerType.Text,
+            CardCollectionId = Guid.NewGuid(),
+            CreatorId = creatorId
+        };
+
+        repositoryMock.Setup(r => r.GetByIdAsync(itemId)).ReturnsAsync(entity);
         repositoryMock.Setup(r => r.DeleteAsync(itemId)).Returns(Task.CompletedTask);
         repositoryMock.Setup(r => r.ExistsAsync(itemId)).ReturnsAsync(true);
 
@@ -30,7 +42,7 @@ public class CardFacadeTests
         var facade = new CardFacade(repository);
 
         //Act
-        await facade.DeleteAsync(itemId);
+        await facade.DeleteAsync(itemId, creatorId, userRoles);
 
         //Assert
         repositoryMock.Verify(r => r.DeleteAsync(itemId), Times.Once);
@@ -42,14 +54,17 @@ public class CardFacadeTests
         // Arrange
         var repositoryMock = new Mock<ICardRepository>(MockBehavior.Strict);
         var itemId = Guid.NewGuid();
+        var creatorId = Guid.NewGuid();
+        var userRoles = new List<string>();
 
+        repositoryMock.Setup(r => r.GetByIdAsync(itemId)).ReturnsAsync((CardEntity?)null);
         repositoryMock.Setup(r => r.ExistsAsync(itemId)).ReturnsAsync(false);
 
         var repository = repositoryMock.Object;
         var facade = new CardFacade(repository);
 
         //Act
-        await facade.DeleteAsync(itemId);
+        await facade.DeleteAsync(itemId, creatorId, userRoles);
 
         //Assert
         repositoryMock.Verify(r => r.DeleteAsync(It.IsAny<Guid>()), Times.Never);
@@ -60,6 +75,7 @@ public class CardFacadeTests
     {
         //Arrange
         var repositoryMock = new Mock<ICardRepository>(MockBehavior.Strict);
+        var creatorId = Guid.NewGuid();
 
         var createModel = new CardCreateModel
         {
@@ -67,7 +83,7 @@ public class CardFacadeTests
             AnswerType = CardAnswerType.Text,
             QuestionType = CardQuestionType.Text,
         };
-        var entity = createModel.MapToEntity();
+        var entity = createModel.MapToEntity(creatorId);
 
         repositoryMock.Setup(r => r.InsertAsync(It.IsAny<CardEntity>())).ReturnsAsync(entity);
 
@@ -75,7 +91,7 @@ public class CardFacadeTests
         var facade = new CardFacade(repository);
 
         //Act
-        var result = await facade.CreateAsync(createModel);
+        var result = await facade.CreateAsync(createModel, creatorId);
 
         //Assert
         repositoryMock.Verify(r => r.InsertAsync(It.Is<CardEntity>(
@@ -95,16 +111,27 @@ public class CardFacadeTests
             AnswerType = CardAnswerType.Text,
             QuestionType = CardQuestionType.Text,
         };
-        var entity = updateModel.MapToEntity();
 
-        repositoryMock.Setup(r => r.ExistsAsync(updateModel.Id)).ReturnsAsync(true);
+        var entity = new CardEntity
+        {
+            Id = updateModel.Id,
+            CardCollectionId = updateModel.CardCollectionId,
+            AnswerType = updateModel.AnswerType,
+            QuestionType = updateModel.QuestionType,
+            CreatorId = Guid.NewGuid(),
+        };
+
+        repositoryMock.Setup(r => r.GetByIdAsync(updateModel.Id)).ReturnsAsync(entity);
         repositoryMock.Setup(r => r.UpdateAsync(It.IsAny<CardEntity>())).ReturnsAsync(entity);
 
         var repository = repositoryMock.Object;
         var facade = new CardFacade(repository);
 
+        var creatorId = entity.CreatorId;
+        var userRoles = new List<string>();
+
         //Act
-        var result = await facade.UpdateAsync(updateModel);
+        var result = await facade.UpdateAsync(updateModel, creatorId, userRoles);
 
         //Assert
         repositoryMock.Verify(r => r.UpdateAsync(It.Is<CardEntity>(
@@ -124,15 +151,18 @@ public class CardFacadeTests
             AnswerType = CardAnswerType.Text,
             QuestionType = CardQuestionType.Text,
         };
-        var entity = updateModel.MapToEntity();
 
+        repositoryMock.Setup(r => r.GetByIdAsync(updateModel.Id)).ReturnsAsync((CardEntity?)null);
         repositoryMock.Setup(r => r.ExistsAsync(updateModel.Id)).ReturnsAsync(false);
 
         var repository = repositoryMock.Object;
         var facade = new CardFacade(repository);
 
+        var creatorId = Guid.NewGuid();
+        var userRoles = new List<string>();
+
         //Act
-        var result = await facade.UpdateAsync(updateModel);
+        var result = await facade.UpdateAsync(updateModel, creatorId, userRoles);
 
         //Assert
         Assert.Null(result);

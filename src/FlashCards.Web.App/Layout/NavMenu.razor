@@ -1,0 +1,44 @@
+﻿@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.WebAssembly.Authentication
+@inject NavigationManager Navigation
+@inject SignOutSessionStateManager SignOutManager
+
+<div class="navbar navbar-dark top-row ps-3">
+    <div class="container-fluid">
+        <a class="navbar-title" href="">FlashCards</a>
+    </div>
+</div>
+
+<div class="nav-scrollable navbar-bg">
+    <nav class="nav flex-column">
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
+                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
+            </NavLink>
+        </div>
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="collections">
+                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Your Collections
+            </NavLink>
+        </div>
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="statistics">
+                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Your statistics
+            </NavLink>
+        </div>
+        <div class="nav-item px-3">
+            <button class="btn btn-link nav-link text-start px-0" @onclick="Logout">
+                <span class="bi bi-box-arrow-right" aria-hidden="true"></span> Logout
+            </button>
+        </div>
+    </nav>
+</div>
+
+@code
+{
+    private async Task Logout()
+    {
+        await SignOutManager.SetSignOutState();
+        Navigation.NavigateTo("authentication/logout?returnUrl=/", forceLoad: true);
+    }
+}

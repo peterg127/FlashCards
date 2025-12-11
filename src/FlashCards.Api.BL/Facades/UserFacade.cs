@@ -1,22 +1,26 @@
 ﻿using FlashCards.Api.BL.Facades.Interfaces;
 using FlashCards.Api.BL.Mappers;
 using FlashCards.Api.DAL.Entities;
-using FlashCards.Api.DAL.Repositories;
 using FlashCards.Api.DAL.Repositories.Interfaces;
 using FlashCards.Common.Objects.FilterObjects;
-using FlashCards.Common.Objects.Models.CardCollection;
 using FlashCards.Common.Objects.Models.User;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
+using FlashCards.Api.DAL.Repositories.Extensions;
 
 namespace FlashCards.Api.BL.Facades;
 
 public class UserFacade(IUserRepository userRepository) : IUserFacade
 {
-    public IQueryable<UserListModel> GetQuery(UserFilter filter, bool tracking = false)
-        => userRepository
+    public Task<List<UserListModel>> GetAllAsync(UserFilter filter, bool tracking = false)
+    {
+        var query =  userRepository
             .GetUsersFilteredQuery(filter, tracking)
+            .ApplyPagination(filter)
             .ProjectToListModel();
+        return query.ToListAsync();
+    }
+
     public async Task<UserDetailModel?> GetByIdAsync(Guid id, Guid userId)
     {
         var entity = await userRepository.GetByIdAsync(id);
@@ -31,16 +35,20 @@ public class UserFacade(IUserRepository userRepository) : IUserFacade
 
     public async Task<UserDetailModel> CreateAsync(UserCreateModel model, Guid userId)
     {
-        var entity = model.MapToEntity();
+        var entity = model.MapToEntity(Guid.Empty);
         var createdEntity = await userRepository.InsertAsync(entity);
         return createdEntity.MapToDetailModel(userId);
     }
 
     public async Task<UserDetailModel?> UpdateAsync(UserUpdateModel model, Guid userId)
     {
-        if (!await userRepository.ExistsAsync(model.Id)) return null;
-        var entity = model.MapToEntity();
+        var entity = await userRepository.GetByIdAsync(model.Id);
+        if (entity is null) return null;
+
+        model.MapToEntity(entity);
+
         var updatedEntity = await userRepository.UpdateAsync(entity);
+
         return updatedEntity.MapToDetailModel(userId);
     }
 
@@ -59,10 +67,11 @@ public class UserFacade(IUserRepository userRepository) : IUserFacade
 
     public async Task<List<UserListModel>> SearchByNameAsync(string namePart)
         => await SearchInternalAsync(u =>
-            u.GivenName.ToLower().Contains(namePart.ToLower()) ||
-            u.Surname.ToLower().Contains(namePart.ToLower()));
+            EF.Functions.Like(u.GivenName, "%" + namePart + "%") ||
+            EF.Functions.Like(u.Surname, "%" + namePart + "%")
+        );
 
-    private async Task<List<UserListModel>> SearchInternalAsync(Expression<Func<UserEntity, bool>> predicate)
+private async Task<List<UserListModel>> SearchInternalAsync(Expression<Func<UserEntity, bool>> predicate)
     {
         var query = userRepository.SearchQuery(predicate);
         return await query.ProjectToListModel().ToListAsync();

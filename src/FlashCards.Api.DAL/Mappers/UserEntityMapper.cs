@@ -13,7 +13,5 @@ public partial class UserEntityMapper : IEntityMapper<UserEntity>
     [MapperIgnoreTarget(nameof(UserEntity.AttendedLectures))]
     [MapperIgnoreSource(nameof(UserEntity.CreatedCollections))]
     [MapperIgnoreTarget(nameof(UserEntity.CreatedCollections))]
-    [MapperIgnoreSource(nameof(UserEntity.CardResults))]
-    [MapperIgnoreTarget(nameof(UserEntity.CardResults))]
     public partial void MapToExistingEntity(UserEntity source, UserEntity target);
 }

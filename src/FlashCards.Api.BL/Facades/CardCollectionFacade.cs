@@ -1,98 +1,117 @@
 ﻿using FlashCards.Api.BL.Facades.Interfaces;
 using FlashCards.Api.BL.Mappers;
 using FlashCards.Api.DAL.Entities;
+using FlashCards.Api.DAL.Repositories.Extensions;
+using FlashCards.Api.DAL.Repositories.Interfaces;
+using FlashCards.Common.Objects.FilterObjects;
 using FlashCards.Common.Objects.Models.CardCollection;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
-using FlashCards.Api.DAL.Repositories.Interfaces;
-using FlashCards.Common.Objects.FilterObjects;
 
 namespace FlashCards.Api.BL.Facades;
 
-public class CardCollectionFacade(ICardCollectionRepository cardCollectionRepository, ICardRepository cardRepository) : ICardCollectionFacade
+public class CardCollectionFacade(ICardCollectionRepository cardCollectionRepository, ICardRepository cardRepository) 
+    : FacadeBase<ICardCollectionRepository, CardCollectionEntity>(cardCollectionRepository), 
+        ICardCollectionFacade
 {
-    public IQueryable<CardCollectionListModel> GetQuery(CardCollectionFilter filter, Guid userId, bool tracking = false)
-        => cardCollectionRepository
-            .GetCardCollectionFilteredQuery(filter, tracking)
-            .ProjectToListModel(userId);
+    private readonly ICardCollectionRepository _cardCollectionRepository = cardCollectionRepository;
 
-    public async Task<CardCollectionDetailModel?> GetByIdAsync(Guid id, Guid userId)
+    public Task<List<CardCollectionListModel>> GetAllAsync(CardCollectionFilter filter, Guid creatorId, bool tracking = false)
     {
-        var entity = await cardCollectionRepository.GetByIdAsync(id);
+        var query = _cardCollectionRepository
+            .GetCardCollectionFilteredQuery(filter, tracking)
+            .ApplyPagination(filter)
+            .ProjectToListModel(creatorId);
+        return query.ToListAsync();
+    }
+
+    public async Task<CardCollectionDetailModel?> GetByIdAsync(Guid id)
+    {
+        var entity = await _cardCollectionRepository.GetByIdWithDetailsAsync(id);
         return entity?.MapToDetailModel();
     }
 
     public async Task<int> GetCountAsync(CardCollectionFilter filter, bool tracking = false)
-        => await cardCollectionRepository
+        => await _cardCollectionRepository
             .GetCardCollectionFilteredQuery(filter, tracking)
             .CountAsync()
             .ConfigureAwait(false);
 
-    public async Task<CardCollectionDetailModel> CreateAsync(CardCollectionCreateModel model)
+    public async Task<CardCollectionDetailModel> CreateAsync(CardCollectionCreateModel model, Guid creatorId)
     {
 
-        var entity = model.MapToEntity();
+        var entity = model.MapToEntity(creatorId);
 
-        var createdEntity = await cardCollectionRepository.InsertAsync(entity);
+        var createdEntity = await _cardCollectionRepository.InsertAsync(entity);
 
         return createdEntity.MapToDetailModel();
     }
 
-    public async Task<CardCollectionDetailModel?> UpdateAsync(CardCollectionUpdateModel model)
+    public async Task<CardCollectionDetailModel?> UpdateAsync(CardCollectionUpdateModel model, Guid creatorId, IList<string> userRoles)
     {
-        if (!await cardCollectionRepository.ExistsAsync(model.Id)) return null;
+        await ThrowIfWrongOwnerAndNotAdmin(model.Id, userRoles, creatorId);
 
-        var entity = model.MapToEntity();
-        var updatedEntity = await cardCollectionRepository.UpdateAsync(entity);
+        var entity = await _cardCollectionRepository.GetByIdAsync(model.Id);
+        if (entity is null)
+        {
+            return null;
+        }
+
+        model.MapToEntity(entity);
+
+        var updatedEntity = await _cardCollectionRepository.UpdateAsync(entity);
 
         return updatedEntity.MapToDetailModel();
     }
 
-    public async Task<bool> DeleteAsync(Guid id)
+    public async Task<bool> DeleteAsync(Guid id, Guid creatorId, IList<string> userRoles)
     {
-        var exists = await cardCollectionRepository.ExistsAsync(id);
+        await ThrowIfWrongOwnerAndNotAdmin(id, userRoles, creatorId);
+
+        var exists = await _cardCollectionRepository.ExistsAsync(id);
         if (!exists)
             return false;
 
-        await cardCollectionRepository.DeleteAsync(id);
+        await _cardCollectionRepository.DeleteAsync(id);
         return true;
     }
 
     public async Task<bool> ExistsAsync(Guid id)
-        => await cardCollectionRepository.ExistsAsync(id);
+        => await _cardCollectionRepository.ExistsAsync(id);
 
     public async Task<List<CardCollectionListModel>> FindByTitleAsync(string titlePart)
         => await SearchInternalAsync(c =>
-            c.Title.ToLower().Contains(titlePart.ToLower()));
+            EF.Functions.Like(c.Title, "%" + titlePart + "%"));
 
     public async Task<List<CardCollectionListModel>> FindByCreatorNameAsync(string namePart)
         => await SearchInternalAsync(c =>
             c.Creator != null &&
             (
-                c.Creator.GivenName.ToLower().Contains(namePart.ToLower()) ||
-                c.Creator.Surname.ToLower().Contains(namePart.ToLower())
+                EF.Functions.Like(c.Creator.GivenName, "%" + namePart + "%") ||
+                EF.Functions.Like(c.Creator.Surname, "%" + namePart + "%")
             ));
-
 
     private async Task<List<CardCollectionListModel>> SearchInternalAsync(Expression<Func<CardCollectionEntity, bool>> predicate)
     {
-        var query = cardCollectionRepository.SearchQuery(predicate);
+        var query = _cardCollectionRepository.SearchQuery(predicate);
         return await query.ProjectToListModel(Guid.Empty).ToListAsync();
     }
 
-    public async Task<CardCollectionDetailModel?> AddCardToCardCollection(Guid cardId, Guid cardCollectionId, Guid userId)
+    public async Task<CardCollectionDetailModel?> AddCardToCardCollection(Guid cardId, Guid cardCollectionId, Guid creatorId, IList<string> userRoles)
     {
-        if (!await cardCollectionRepository.ExistsAsync(cardCollectionId)) return null;
+        await ThrowIfWrongOwnerAndNotAdmin(cardId, userRoles, creatorId);
+
+        if (!await _cardCollectionRepository.ExistsAsync(cardCollectionId)) return null;
 
         var cardEntity = await cardRepository.GetByIdAsync(cardId);
         if (cardEntity is null) return null;
 
         if (cardEntity.CardCollectionId == cardCollectionId)
-            return await GetByIdAsync(cardCollectionId, userId);
+            return await GetByIdAsync(cardCollectionId);
 
         cardEntity.CardCollectionId = cardCollectionId;
         await cardRepository.UpdateAsync(cardEntity);
-
-        return await GetByIdAsync(cardCollectionId, userId);
+            
+        return await GetByIdAsync(cardCollectionId);
     }
 }

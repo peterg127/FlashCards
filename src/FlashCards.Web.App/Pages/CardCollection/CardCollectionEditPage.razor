@@ -1,0 +1,14 @@
+﻿@page "/collections/{CollectionId:guid}/edit"
+@using FlashCards.Common.Objects.Models.CardCollection
+@using FlashCards.Web.App.Components
+@inherits CardCollectionEditPageBase
+
+@if (Collection is null)
+{
+    <p>Loading collection...</p>
+}
+else
+{
+    <CardCollectionEditForm Model="Collection"
+                            OnCancel="HandleCancel" />
+}

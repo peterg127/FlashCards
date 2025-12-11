@@ -1,0 +1,26 @@
+﻿@page "/collections/create"
+@using FlashCards.Common.Objects.Models.CardCollection
+@using FlashCards.Web.App.Components
+
+
+<CardCollectionCreateForm OnSubmit="HandleCreate" />
+
+@if (Success)
+{
+    <div class="alert alert-success mt-4">
+        Collection created successfully!
+    </div>
+} 
+
+@code {
+    private bool Success = false;
+
+    private Task HandleCreate(CardCollectionCreateModel model)
+    {
+        
+
+        Success = true;
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+}

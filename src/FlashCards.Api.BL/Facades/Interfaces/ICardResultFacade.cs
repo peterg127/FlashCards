@@ -4,6 +4,8 @@ namespace FlashCards.Api.BL.Facades.Interfaces;
 
 public interface ICardResultFacade
 {
-    Task<bool> DeleteAsync(Guid id);
-    Task<bool> MarkCardResultAsCorrectAsync(Guid cardId, Guid userId, Guid lectureId, bool isCorrect);
+    Task<bool> ExistsAsync(Guid id);
+    Task<bool> DeleteAsync(Guid id, Guid creatorId, IList<string> userRoles);
+    Task<bool> SetCardResultAsync(Guid cardResultId, bool isCorrect, Guid creatorId, IList<string> userRoles);
+    Task<CardResultDetailModel> CreateAsync(Guid cardId, Guid lectureId, Guid creatorId);
 }

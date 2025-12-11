@@ -8,7 +8,10 @@ using System.Linq.Dynamic.Core;
 
 namespace FlashCards.Api.DAL.Repositories;
 
-public class CardCollectionRepository(FlashCardsDbContext dbContext, IEntityMapper<CardCollectionEntity> entityMapper)
+public class CardCollectionRepository(
+    FlashCardsDbContext dbContext, 
+    IEntityMapper<CardCollectionEntity> entityMapper,
+    ICardRepository cardRepository)
     : RepositoryBase<CardCollectionEntity>(dbContext, entityMapper), ICardCollectionRepository
 {
     public IQueryable<CardCollectionEntity> GetCardCollectionFilteredQuery(CardCollectionFilter filter, bool tracking = false)
@@ -61,7 +64,8 @@ public class CardCollectionRepository(FlashCardsDbContext dbContext, IEntityMapp
         }
         if (filter.WithUsersAttendedLectures)
         {
-            query = query.Include(c => c.Lectures).ThenInclude(l => l.User);
+            query = query.Include(c => c.Lectures)
+                         .ThenInclude(l => l.User);
         }
         return query;
     }
@@ -70,4 +74,51 @@ public class CardCollectionRepository(FlashCardsDbContext dbContext, IEntityMapp
     {
         { "Title", nameof(CardCollectionEntity.Title) },
     };
+
+    public override async Task DeleteAsync(Guid id)
+    {
+        var collection = await dbContext.CardCollection
+            .Include(cc => cc.Cards)
+            .Include(cc => cc.Lectures)
+            .FirstOrDefaultAsync(cc => cc.Id == id);
+
+        if (collection is null)
+        {
+            throw new KeyNotFoundException($"CardCollection with id '{id}' was not found.");
+        }
+
+        //  Delete lectures for this collection
+        if (collection.Lectures.Count > 0)
+        {
+            dbContext.Lectures.RemoveRange(collection.Lectures);
+        }
+
+        // Delete all cards via CardRepository (each removes its CardResults via CardId)
+        var cardIds = collection.Cards.Select(c => c.Id).ToList();
+
+        foreach (var cardId in cardIds)
+        {
+            await cardRepository.DeleteAsync(cardId);
+        }
+
+        dbContext.CardCollection.Remove(collection);
+
+        await dbContext.SaveChangesAsync();
+    }
+
+    public async Task<CardCollectionEntity?> GetByIdWithDetailsAsync(Guid id, bool tracking = false)
+    {
+        IQueryable<CardCollectionEntity> query = dbContext.CardCollection;
+
+        if (!tracking)
+        {
+            query = query.AsNoTracking();
+        }
+
+        return await query
+            .Include(c => c.Cards)
+            .Include(c => c.Lectures)
+            .SingleOrDefaultAsync(c => c.Id == id)
+            .ConfigureAwait(false);
+    }
 }

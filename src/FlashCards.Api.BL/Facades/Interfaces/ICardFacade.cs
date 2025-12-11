@@ -5,11 +5,11 @@ namespace FlashCards.Api.BL.Facades.Interfaces;
 
 public interface ICardFacade
 {
-    IQueryable<CardListModel> GetQuery(CardFilter filter, bool tracking = false);
+    Task<List<CardListModel>> GetAllAsync(CardFilter filter, bool tracking = false);
     Task<CardDetailModel?> GetByIdAsync(Guid id, bool tracking = false);
     Task<int> GetCountAsync(CardFilter filter, bool tracking = false);
-    Task<CardDetailModel> CreateAsync(CardCreateModel model);
-    Task<CardDetailModel?> UpdateAsync(CardUpdateModel model);
-    Task<bool> DeleteAsync(Guid id);
+    Task<CardDetailModel> CreateAsync(CardCreateModel model, Guid creatorId);
+    Task<CardDetailModel?> UpdateAsync(CardUpdateModel model, Guid creatorId, IList<string> userRoles);
+    Task<bool> DeleteAsync(Guid id, Guid creatorId, IList<string> userRoles);
     Task<bool> ExistsAsync(Guid id);
 }

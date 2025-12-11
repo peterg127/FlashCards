@@ -55,7 +55,8 @@ public class UserRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
             Id = Guid.Parse("5E121981-1C6B-49B1-8952-CA2708D226ED"),
             GivenName = "Tester",
             Surname = "Tester",
-            Role = "Test user"
+            Role = "Test user",
+            CreatorId = Guid.Parse("5E121981-1C6B-49B1-8952-CA2708D226ED"),
         };
 
         //Act
@@ -92,6 +93,7 @@ public class UserRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
             GivenName = "Jack",
             Surname = "Black",
             Role = "Teacher",
+            CreatorId = dbFixture.UserGuids[0]
         };
 
         //Assert & Act
@@ -112,6 +114,7 @@ public class UserRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
             GivenName = "Jack",
             Surname = "Black",
             Role = "Updated",
+            CreatorId= dbFixture.UserGuids[0]
         };
 
         //Act
@@ -134,6 +137,7 @@ public class UserRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
             GivenName = "Jack",
             Surname = "Black",
             Role = "Updated",
+            CreatorId = Guid.NewGuid(),
         };
 
         //Act & Assert
@@ -144,10 +148,11 @@ public class UserRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
     }
 
     [Fact]
-    public async Task DeleteAsync_ExistingUser()
+    public async Task DeleteAsync_ExistingUserWithCollection()
     {
         //Arrange
         var userRepository = dbFixture.GetUserRepository();
+        var collectionRepository = dbFixture.GetCardCollectionRepository();
 
         //Act
         await userRepository.DeleteAsync(dbFixture.UserGuids[0]);
@@ -155,19 +160,27 @@ public class UserRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
         //Assert
         var deletedUser = await userRepository.GetByIdAsync(dbFixture.UserGuids[0]);
         Assert.Null(deletedUser);
+        var deletedCollection = await collectionRepository.GetByIdAsync(dbFixture.CardCollectionGuids[0]);
+        Assert.Null(deletedCollection);
+        deletedCollection = await collectionRepository.GetByIdAsync(dbFixture.CardCollectionGuids[1]);
+        Assert.Null(deletedCollection);
     }
 
     [Fact]
-    public async Task DeleteAsync_ExistingUser_WithLectureAndCardResults()
+    public async Task DeleteAsync_ExistingUserWithLecture()
     {
         //Arrange
         var userRepository = dbFixture.GetUserRepository();
+        var lectureRepository = dbFixture.GetLectureRepository();
 
-        //Act & Assert
-        await Assert.ThrowsAsync<InvalidOperationException>(async () =>
-        {
-            await userRepository.DeleteAsync(dbFixture.UserGuids[1]);
-        });
+        //Act 
+        await userRepository.DeleteAsync(dbFixture.UserGuids[1]);
+
+        //Assert
+        var deletedUser = await userRepository.GetByIdAsync(dbFixture.UserGuids[1]);
+        Assert.Null(deletedUser);
+        var deletedLecture = await lectureRepository.GetByIdAsync(dbFixture.LectureGuids[0]);
+        Assert.Null(deletedLecture);
     }
 
     [Fact]

@@ -19,10 +19,11 @@ public class ApiDALInstaller : IInstaller
 
     public void Install(IServiceCollection serviceCollection)
     {
-        serviceCollection.AddScoped<IEntityMapper<CardEntity>, FlashCards.Api.DAL.Mappers.CardEntityMapper>();
-        serviceCollection.AddScoped<IEntityMapper<UserEntity>, FlashCards.Api.DAL.Mappers.UserEntityMapper>();
-        serviceCollection.AddScoped<IEntityMapper<CardCollectionEntity>, FlashCards.Api.DAL.Mappers.CardCollectionEntityMapper>();
-        serviceCollection.AddScoped<IEntityMapper<CardResultEntity>, FlashCards.Api.DAL.Mappers.CardResultMapper>();
+        serviceCollection.AddScoped<IEntityMapper<CardEntity>, CardEntityMapper>();
+        serviceCollection.AddScoped<IEntityMapper<UserEntity>, UserEntityMapper>();
+        serviceCollection.AddScoped<IEntityMapper<CardCollectionEntity>, CardCollectionEntityMapper>();
+        serviceCollection.AddScoped<IEntityMapper<CardResultEntity>, CardResultMapper>();
+        serviceCollection.AddScoped<IEntityMapper<LectureEntity>, LectureEntityMapper>();
         serviceCollection.AddDbContext<FlashCardsDbContext>(options =>
             options.UseSqlServer(_connectionString));
 

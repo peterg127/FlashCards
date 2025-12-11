@@ -57,6 +57,7 @@ public class UserFacadeTests
     {
         //Arrange
         var repositoryMock = new Mock<IUserRepository>(MockBehavior.Strict);
+        var creatorId = Guid.NewGuid();
 
         var createModel = new UserCreateModel
         {
@@ -64,7 +65,7 @@ public class UserFacadeTests
             Surname = "Black",
             Role = "Teacher",
         };
-        var entity = createModel.MapToEntity();
+        var entity = createModel.MapToEntity(creatorId);
 
         repositoryMock.Setup(r => r.InsertAsync(It.IsAny<UserEntity>())).ReturnsAsync(entity);
 
@@ -93,13 +94,24 @@ public class UserFacadeTests
             Surname = "Black",
             Role = "Teacher",
         };
-        var entity = updateModel.MapToEntity();
 
-        repositoryMock.Setup(r => r.ExistsAsync(updateModel.Id)).ReturnsAsync(true);
+        var entity = new UserEntity
+        {
+            Id = updateModel.Id,
+            GivenName = updateModel.GivenName,
+            Surname = updateModel.Surname,
+            Role = updateModel.Role,
+            CreatorId = userId,
+        };
+
+        repositoryMock.Setup(r => r.GetByIdAsync(updateModel.Id)).ReturnsAsync(entity);
         repositoryMock.Setup(r => r.UpdateAsync(It.IsAny<UserEntity>())).ReturnsAsync(entity);
 
         var repository = repositoryMock.Object;
         var facade = new UserFacade(repository);
+
+        var creatorId = userId;
+        var userRoles = new List<string>();
 
         //Act
         var result = await facade.UpdateAsync(updateModel, userId);
@@ -123,9 +135,8 @@ public class UserFacadeTests
             Surname = "Black",
             Role = "Teacher",
         };
-        var entity = updateModel.MapToEntity();
 
-        repositoryMock.Setup(r => r.ExistsAsync(updateModel.Id)).ReturnsAsync(false);
+        repositoryMock.Setup(r => r.GetByIdAsync(updateModel.Id)).ReturnsAsync((UserEntity?)null);
 
         var repository = repositoryMock.Object;
         var facade = new UserFacade(repository);
@@ -144,7 +155,8 @@ public class UserFacadeTests
         //Arrange
         var dbContext = CreateInMemoryDatabase();
 
-        var repository = new UserRepository(dbContext, new UserEntityMapper());
+        var cardCollectionRepositoryMock = new Mock<ICardCollectionRepository>(MockBehavior.Strict);
+        var repository = new UserRepository(dbContext, new UserEntityMapper(), cardCollectionRepositoryMock.Object);
         var facade = new UserFacade(repository);
 
         //Act
@@ -170,6 +182,7 @@ public class UserFacadeTests
                 GivenName = "Jack",
                 Surname = "Black",
                 Role = "Teacher",
+                CreatorId = Guid.Parse("04c2cac7-3b78-48e4-8c3c-a0287477d64f"),
             },
             new UserEntity
             {
@@ -177,6 +190,7 @@ public class UserFacadeTests
                 GivenName = "Adam",
                 Surname = "White",
                 Role = "Student",
+                CreatorId = Guid.Parse("49783723-78fe-4a7a-a42a-1a624d41313a"),
             });
         dbContext.SaveChanges();
 

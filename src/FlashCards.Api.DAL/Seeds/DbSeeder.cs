@@ -47,7 +47,10 @@ public class DbSeeder(FlashCardsDbContext dbContext, IOptions<DALOptions> option
 
     public async Task SeedAsync(CancellationToken cancellationToken = default)
     {
-        await dbContext.Database.MigrateAsync(cancellationToken);
+        if(!await dbContext.Database.CanConnectAsync(cancellationToken))
+        {
+            await dbContext.Database.MigrateAsync(cancellationToken);
+        }
 
         if (options.Value.SeedDemoData)
         {
@@ -60,6 +63,7 @@ public class DbSeeder(FlashCardsDbContext dbContext, IOptions<DALOptions> option
                         GivenName = "Jack",
                         Surname = "Black",
                         Role = "Teacher",
+                        CreatorId = UserGuids[0]
                     },
                     new UserEntity
                     {
@@ -67,6 +71,7 @@ public class DbSeeder(FlashCardsDbContext dbContext, IOptions<DALOptions> option
                         GivenName = "Adam",
                         Surname = "White",
                         Role = "Student",
+                        CreatorId = UserGuids[1]
                     });
             }
 
@@ -105,6 +110,7 @@ public class DbSeeder(FlashCardsDbContext dbContext, IOptions<DALOptions> option
                         CorrectAnswerText = "12",
                         Description = "Basic Addition",
                         CardCollectionId = CardCollectionGuids[0],
+                        CreatorId = UserGuids[0]
                     },
                     new CardEntity
                     {
@@ -115,6 +121,7 @@ public class DbSeeder(FlashCardsDbContext dbContext, IOptions<DALOptions> option
                         CorrectAnswerText = "9",
                         Description = "Square root problem",
                         CardCollectionId = CardCollectionGuids[0],
+                        CreatorId = UserGuids[0]
                     },
                     new CardEntity
                     {
@@ -125,6 +132,7 @@ public class DbSeeder(FlashCardsDbContext dbContext, IOptions<DALOptions> option
                         CorrectAnswerText = "4",
                         Description = "Simple algebra",
                         CardCollectionId = CardCollectionGuids[0],
+                        CreatorId = UserGuids[0]
                     },
                     new CardEntity
                     {
@@ -135,6 +143,7 @@ public class DbSeeder(FlashCardsDbContext dbContext, IOptions<DALOptions> option
                         CorrectAnswerText = "2x",
                         Description = "Basic calculus",
                         CardCollectionId = CardCollectionGuids[0],
+                        CreatorId = UserGuids[0]
                     },
                     new CardEntity
                     {
@@ -145,6 +154,7 @@ public class DbSeeder(FlashCardsDbContext dbContext, IOptions<DALOptions> option
                         CorrectAnswerText = "Carbon dioxide",
                         Description = "Photosynthesis basics",
                         CardCollectionId = CardCollectionGuids[1],
+                        CreatorId = UserGuids[0]
                     },
                     new CardEntity
                     {
@@ -155,6 +165,7 @@ public class DbSeeder(FlashCardsDbContext dbContext, IOptions<DALOptions> option
                         CorrectAnswerText = "H2O",
                         Description = "Periodic table",
                         CardCollectionId = CardCollectionGuids[1],
+                        CreatorId = UserGuids[0]
                     },
                     new CardEntity
                     {
@@ -165,6 +176,7 @@ public class DbSeeder(FlashCardsDbContext dbContext, IOptions<DALOptions> option
                         CorrectAnswerText = "Mars",
                         Description = "Astronomy trivia",
                         CardCollectionId = CardCollectionGuids[1],
+                        CreatorId = UserGuids[0]
                     });
             }
 
@@ -176,7 +188,8 @@ public class DbSeeder(FlashCardsDbContext dbContext, IOptions<DALOptions> option
                         Id = LectureGuids[0],
                         IsCompleted = true,
                         CardCollectionId = CardCollectionGuids[0],
-                        UserId = UserGuids[1],
+                        CreatorId = UserGuids[1],
+                        StartedAt = DateTimeOffset.UtcNow,
                     });
             }
 
@@ -187,25 +200,25 @@ public class DbSeeder(FlashCardsDbContext dbContext, IOptions<DALOptions> option
                     {
                         Id = CardResultGuids[0],
                         CardId = CardGuids[0],
-                        UserId = UserGuids[1],
                         LectureId = LectureGuids[0],
                         AnsweredAt = DateTime.UtcNow.AddMinutes(60),
+                        CreatorId = UserGuids[1]
                     },
                     new CardResultEntity
                     {
                         Id = CardResultGuids[1],
                         CardId = CardGuids[1],
-                        UserId = UserGuids[1],
                         LectureId = LectureGuids[0],
                         AnsweredAt = DateTime.UtcNow.AddMinutes(63),
+                        CreatorId = UserGuids[1]
                     },
                     new CardResultEntity
                     {
                         Id = CardResultGuids[2],
                         CardId = CardGuids[2],
-                        UserId = UserGuids[1],
                         LectureId = LectureGuids[0],
                         AnsweredAt = DateTime.UtcNow.AddMinutes(65),
+                        CreatorId = UserGuids[1]
                     });
             }
         }
