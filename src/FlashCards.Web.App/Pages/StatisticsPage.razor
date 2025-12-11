@@ -1,0 +1,13 @@
+﻿@page "/statistics"
+@inherits StatisticsBase
+
+<div class="row mb-4">
+    <h2 class="text-grey fw-bold">Your Statistics</h2>
+</div>
+
+<h3 class="text-grey">Average Lecture Duration:</h3>
+<h4 class="text-grey">@Statistics.AverageLectureDurationSeconds</h4>
+<h3 class="text-grey">Total Lecture Count:</h3>
+<h4 class="text-grey">@Statistics.TotalLecturesCount</h4>
+<h3 class="text-grey">Total Cards Review Count:</h3>
+<h4 class="text-grey">@Statistics.TotalCardsReviewedCount</h4>
