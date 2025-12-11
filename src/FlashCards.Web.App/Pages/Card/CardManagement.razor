@@ -6,82 +6,65 @@
 @inherits CardManagementPageBase
 
 <div class="row g-4 mt-4 mb-4">
-    <div class="col-md-6">
+    @if(Collection is null)
+    {
+        <h3 class="text-grey">Loading card details ...</h3>
+    }
+    else
+    {
+        <div class="col-md-6">
 
-        <!-- Collection Info -->
-        <div class="card shadow-sm card-body-custom mb-4">
-            <h3 class="mb-2 text-grey fw-bold">@Collection.Title</h3>
+            <!-- Collection Info -->
+            <div class="card shadow-sm card-body-custom mb-4">
+                <h3 class="mb-2 text-grey fw-bold">@Collection.Title</h3>
 
-            @if (!string.IsNullOrWhiteSpace(Collection.Description))
-            {
-                <p class="text-grey">@Collection.Description</p>
-            }
-
-            <button class="btn btn-secondary" @onclick="GoBack">Back to Collections</button>
-        </div>
-
-        <!-- Create Card Component -->
-        <CardCreateForm Model="NewCard" OnSubmit="AddCard" />
-    </div>
-
-    <div class="col-md-6">
-        <!-- Cards Grid -->
-
-        <div class="row g-3 mb-4">         
-                <div class="d-flex mb-4 search-bar-custom">
-                    <input type="text"
-                           class="form-control me-2"
-                           placeholder="Search cards ..." />
-
-                    <button class="btn btn-primary-custom" type="button">
-                        Search
-                    </button>
-                </div>   
-        </div>
-
-        @if (Cards.Count == 0)
-        {
-            <h3 class="text-grey">No cards added yet. Add one above.</h3>
-        }
-        else
-        {
-            <div class="cards-scroll">
-                @foreach (var card in Cards)
+                @if (!string.IsNullOrWhiteSpace(Collection.Description))
                 {
-                    <div class="card shadow-sm card-body-custom mb-2">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <div class="d-grid">
-                                @if (card.QuestionType == CardQuestionType.Text)
-                                {
-                                    <h5 class="card-title">@card.QuestionText</h5>
-                                }
-                                else if (card.QuestionType == CardQuestionType.Image)
-                                {
-                                    <img src="@card.QuestionImageUrl" class="img-fluid mb-2" />
-                                }
+                    <p class="text-grey">@Collection.Description</p>
+                }
 
-                                <p class="text-grey">@card.CorrectAnswerText</p>
+                <button class="btn btn-secondary" @onclick="GoBack">Back to Collections</button>
+            </div>
 
-                                @if (!string.IsNullOrWhiteSpace(card.Description))
-                                {
-                                    <p class="text-grey"><em>@card.Description</em></p>
-                                }
-                            </div>
+            <!-- Create Card Component -->
+            <CardCreateForm Model="NewCard" OnSubmit="AddCard" />
+        </div>
 
-                            <div class="d-flex gap-3">
-                                <button class="btn btn-primary-custom" title="Edit"
-                                        @onclick="() => EditCard(card)">
-                                    <i class="bi bi-pencil text-grey"></i>
-                                </button>
-                                <button class="btn btn-wrong" title="Delete"
-                                        @onclick="() => DeleteCard(card)">
-                                    <i class="bi bi-trash text-grey"></i>
-                                </button>
+        <div class="col-md-6">
+            <!-- Cards Grid -->
+            @if (Collection.Cards.Count == 0)
+            {
+                <h3 class="text-grey">No cards added yet. Add one above.</h3>
+            }
+            else
+            {
+                <div class="cards-scroll">
+                    @foreach (var card in Collection.Cards)
+                    {
+                        <div class="card shadow-sm card-body-custom mb-2">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="d-grid">
+                                    @if (card.QuestionType == CardQuestionType.Text)
+                                    {
+                                        <h5 class="card-title">@card.QuestionText</h5>
+                                    }
+                                </div>
+
+                                <div class="d-flex gap-3">
+                                    <button class="btn btn-primary-custom" title="Edit"
+                                            @onclick="() => EditCard(card.Id)">
+                                        <i class="bi bi-pencil text-grey"></i>
+                                    </button>
+                                    <button class="btn btn-wrong" title="delete"
+                                            @onclick="() => DeleteCard(card.Id)">
+                                        <i class="bi bi-trash text-grey"></i>
+                                    </button>
+                                </div>
                             </div>
                         </div>
-                    </div>        
-                }
-            </div>
-        }
-    </div>
+                    }
+                </div>
+            }
+        </div>
+    }  
 </div>

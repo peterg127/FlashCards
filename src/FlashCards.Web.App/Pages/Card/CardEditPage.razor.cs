@@ -1,5 +1,6 @@
 ﻿using FlashCards.Common.Enums;
 using FlashCards.Common.Objects.Models.Card;
+using FlashCards.Web.BL.Facades;
 using Microsoft.AspNetCore.Components;
 
 namespace FlashCards.Web.App.Pages.Card
@@ -10,36 +11,58 @@ namespace FlashCards.Web.App.Pages.Card
         [Parameter] public Guid CardId { get; set; }
 
         [Inject] protected NavigationManager NavigationManager { get; set; } = null!;
+        [Inject] protected CardFacade CardFacade { get; set; } = null!;
 
         protected CardUpdateModel? Card { get; set; }
 
+        protected string? ErrorMessage { get; set; }
+
         protected override async Task OnInitializedAsync()
         {
-            // Mocking card load for now
-            Card = new CardUpdateModel
+            try
             {
-                Id = CardId,
-                CardCollectionId = CollectionId,
-                QuestionType = CardQuestionType.Text,
-                QuestionText = "Example question?",
-                CorrectAnswerText = "Example answer",
-                Description = "Sample description",
-                AnswerType = CardAnswerType.Text
-            };
+                var detail = await CardFacade.GetByIdAsync(CardId);
 
-            await Task.CompletedTask;
+                if (detail is null)
+                {
+                    NavigationManager.NavigateTo($"/collections/{CollectionId}/cards");
+                    return;
+                }
+
+                Card = new CardUpdateModel
+                {
+                    Id = detail.Id,
+                    QuestionType = detail.QuestionType,
+                    QuestionText = detail.QuestionText,
+                    QuestionImageUrl = detail.QuestionImageUrl,
+                    AnswerType = detail.AnswerType,
+                    CorrectAnswerText = detail.CorrectAnswerText,
+                    Description = detail.Description,
+                    CardCollectionId = detail.CardCollectionId,
+                };
+            }
+            catch (Exception ex)
+            {
+                ErrorMessage = $"Failed to load collection: {ex.Message}";
+            }
+
         }
 
         protected async Task HandleSubmit(CardUpdateModel updatedCard)
         {
-            // Mock "saving"
-            Console.WriteLine($"Saving card: {updatedCard.QuestionText}");
+            if (Card is null)
+                return;
 
-            // In reality: await CardFacade.UpdateAsync(updatedCard);
+            try
+            {
+                await CardFacade.UpdateAsync(updatedCard.Id, updatedCard);
 
-            NavigationManager.NavigateTo($"/collections/{CollectionId}/cards");
-
-            await Task.CompletedTask;
+                NavigationManager.NavigateTo($"/collections/{CollectionId}/cards");
+            }
+            catch (Exception ex)
+            {
+                ErrorMessage = $"Failed to save to collection: {ex.Message}";
+            }
         }
 
         protected void HandleCancel()

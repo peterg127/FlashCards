@@ -1,6 +1,8 @@
-﻿using FlashCards.Common.Enums;
+﻿using System.Threading.Tasks;
+using FlashCards.Common.Enums;
 using FlashCards.Common.Objects.Models.Card;
 using FlashCards.Common.Objects.Models.CardCollection;
+using FlashCards.Web.BL.Facades;
 using Microsoft.AspNetCore.Components;
 
 namespace FlashCards.Web.App.Pages.Card
@@ -10,64 +12,43 @@ namespace FlashCards.Web.App.Pages.Card
         [Parameter] public Guid CollectionId { get; set; }
 
         [Inject] protected NavigationManager NavigationManager { get; set; } = null!;
+        [Inject] protected CardCollectionFacade CardCollectionFacade { get; set; } = null!;
+        [Inject] protected CardFacade CardFacade { get; set; } = null!;
 
-        protected CardCollectionDetailModel Collection { get; set; } = new()
-        {
-            Id = Guid.NewGuid(),
-            Title = "Demo Collection",
-            Description = "This is a mocked collection for testing UI",
-            CreatorId = Guid.NewGuid(),
-            CardsStartTime = DateTime.UtcNow,
-            CardsEndTime = DateTime.UtcNow.AddDays(30)
-        };
-
-        protected List<CardCreateModel> Cards { get; set; } = new();
-
+        protected CardCollectionDetailModel? Collection { get; set; }
         protected CardCreateModel NewCard { get; set; } = new CardCreateModel
         {
             QuestionType = CardQuestionType.Text,
+            QuestionText = string.Empty,
+            QuestionImageUrl = string.Empty,
             AnswerType = CardAnswerType.Text,
-            CardCollectionId = Guid.Empty   
+            CorrectAnswerText = string.Empty,
+            CardCollectionId = Guid.Empty
         };
 
-        protected void GoBack() => NavigationManager.NavigateTo("/");
-
-        protected void AddCard(CardCreateModel card)
+        protected override async Task OnInitializedAsync()
         {
-            card = card with { CardCollectionId = Collection.Id };
-
-            Cards.Add(card);
-
-            // Reset form
-            NewCard = new CardCreateModel
-            {
-                QuestionType = CardQuestionType.Text,
-                AnswerType = CardAnswerType.Text,
-                CardCollectionId = Guid.Empty  
-            };
+            Collection = await CardCollectionFacade.GetByIdAsync(CollectionId);
         }
 
-        protected void DeleteCard(CardCreateModel card)
+        protected void GoBack() => NavigationManager.NavigateTo($"/collections/{CollectionId}");
+
+        protected async Task AddCard(CardCreateModel card)
         {
-            Cards.Remove(card);
+            card = card with { CardCollectionId = CollectionId };
+
+            await CardFacade.CreateAsync(card);
         }
 
-        protected void EditCard(CardCreateModel card)
+        protected async Task DeleteCard(Guid cardId)
         {
-            var cardUpdate = new CardUpdateModel
-            {
-                Id = Guid.NewGuid(), // Mocked
-                CardCollectionId = Collection.Id,
-                QuestionType = card.QuestionType,
-                AnswerType = card.AnswerType,
-                QuestionText = card.QuestionText,
-                QuestionImageUrl = card.QuestionImageUrl,
-                CorrectAnswerText = card.CorrectAnswerText,
-                Description = card.Description
-            };
+            await CardFacade.DeleteAsync(cardId);
+        }
 
+        protected void EditCard(Guid cardId)
+        {
             NavigationManager.NavigateTo(
-                $"/collections/{CollectionId}/cards/{cardUpdate.Id}/edit"
+                $"/collections/{CollectionId}/cards/{cardId}/edit"
             );
         }
     }
