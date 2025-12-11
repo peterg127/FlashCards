@@ -1,4 +1,4 @@
-using FlashCards.IdentityProvider.App.Services;
+﻿using FlashCards.IdentityProvider.App.Services;
 using Serilog;
 using Serilog.Filters;
 using System.Globalization;
@@ -44,6 +44,22 @@ namespace FlashCards.IdentityProvider.App
 
         public static WebApplication ConfigureServices(this WebApplicationBuilder builder)
         {
+            // ✅ ADD CORS SUPPORT FOR BROWSER-BASED CLIENTS
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("BrowserClients", policy =>
+                {
+                    policy
+                        .WithOrigins(
+                            "https://localhost:7048",  // Blazor WebAssembly app
+                            "https://localhost:7175"   // Any other frontend
+                        )
+                        .AllowAnyHeader()
+                        .AllowAnyMethod()
+                        .AllowCredentials();
+                });
+            });
+
             // uncomment if you want to add a UI
             builder.Services.AddRazorPages();
 
@@ -67,6 +83,9 @@ namespace FlashCards.IdentityProvider.App
             {
                 app.UseDeveloperExceptionPage();
             }
+
+            // ✅ USE CORS MIDDLEWARE BEFORE ROUTING
+            app.UseCors("BrowserClients");
 
             // uncomment if you want to add a UI
             app.UseStaticFiles();

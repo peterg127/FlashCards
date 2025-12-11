@@ -1,4 +1,4 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using Duende.IdentityModel;
 using Duende.IdentityServer;
 using Duende.IdentityServer.Models;
@@ -17,7 +17,8 @@ namespace FlashCards.IdentityProvider.App
                 return new IdentityResource[]
                 {
                     new IdentityResources.OpenId(),
-                    profileIdentityResources
+                    profileIdentityResources,
+                    new IdentityResources.Email()
                 };
             }
         }
@@ -44,7 +45,28 @@ namespace FlashCards.IdentityProvider.App
         public static IEnumerable<Client> Clients =>
             new Client[]
             {
-                // For Blazor WebAssembly Client
+                // For Testing/Postman (Resource Owner Password)
+                new Client
+                {
+                    ClientName = "Interactive Client",
+                    ClientId = "interactive",
+                    AllowedGrantTypes = GrantTypes.ResourceOwnerPassword,
+                    ClientSecrets =
+                    {
+                        new Secret("secret".Sha256())
+                    },
+                    AllowedScopes =
+                    {
+                        IdentityServerConstants.StandardScopes.OpenId,
+                        IdentityServerConstants.StandardScopes.Profile,
+                        IdentityServerConstants.StandardScopes.Email,
+                        IdentityServerConstants.StandardScopes.OfflineAccess,
+                        "flashcardsapi"
+                    },
+                    AllowOfflineAccess = true
+                },
+
+                // For Blazor WebAssembly Client (Updated Port)
                 new Client
                 {
                     ClientName = "FlashCards Web Client",
@@ -55,20 +77,21 @@ namespace FlashCards.IdentityProvider.App
                     AllowAccessTokensViaBrowser = true,
                     RedirectUris =
                     {
-                        "https://localhost:7175/authentication/login-callback"
+                        "https://localhost:7048/authentication/login-callback"
                     },
                     PostLogoutRedirectUris =
                     {
-                        "https://localhost:7175"
+                        "https://localhost:7048"
                     },
                     AllowedCorsOrigins =
                     {
-                        "https://localhost:7175"
+                        "https://localhost:7048"
                     },
                     AllowedScopes =
                     {
                         IdentityServerConstants.StandardScopes.OpenId,
                         IdentityServerConstants.StandardScopes.Profile,
+                        IdentityServerConstants.StandardScopes.Email,
                         "flashcardsapi"
                     },
                     AllowOfflineAccess = true
