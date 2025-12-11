@@ -105,4 +105,20 @@ public class CardCollectionRepository(
 
         await dbContext.SaveChangesAsync();
     }
+
+    public async Task<CardCollectionEntity?> GetByIdWithDetailsAsync(Guid id, bool tracking = false)
+    {
+        IQueryable<CardCollectionEntity> query = dbContext.CardCollection;
+
+        if (!tracking)
+        {
+            query = query.AsNoTracking();
+        }
+
+        return await query
+            .Include(c => c.Cards)
+            .Include(c => c.Lectures)
+            .SingleOrDefaultAsync(c => c.Id == id)
+            .ConfigureAwait(false);
+    }
 }

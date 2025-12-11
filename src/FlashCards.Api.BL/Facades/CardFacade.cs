@@ -26,7 +26,7 @@ public class CardFacade(ICardRepository cardRepository)
 
     public async Task<CardDetailModel?> GetByIdAsync(Guid id, bool tracking = false)
     {
-        var entity = await _cardRepository.GetByIdAsync(id);
+        var entity = await _cardRepository.GetByIdWithDetailsAsync(id);
         return entity?.MapToDetailModel();
     }
 

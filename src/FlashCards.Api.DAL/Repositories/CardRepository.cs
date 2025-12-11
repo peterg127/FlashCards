@@ -52,4 +52,20 @@ public class CardRepository(FlashCardsDbContext dbContext, IEntityMapper<CardEnt
 
         await dbContext.SaveChangesAsync();
     }
+
+    public async Task<CardEntity?> GetByIdWithDetailsAsync(Guid id, bool tracking = false)
+    {
+        IQueryable<CardEntity> query = dbContext.Cards;
+
+        if (!tracking)
+        {
+            query = query.AsNoTracking();
+        }
+
+        return await query
+            .Include(c => c.CardResults)
+            .Include(c => c.CardCollection)
+            .SingleOrDefaultAsync(c => c.Id == id)
+            .ConfigureAwait(false);
+    }
 }

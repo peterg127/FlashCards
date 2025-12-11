@@ -27,7 +27,7 @@ public class CardCollectionFacade(ICardCollectionRepository cardCollectionReposi
 
     public async Task<CardCollectionDetailModel?> GetByIdAsync(Guid id)
     {
-        var entity = await _cardCollectionRepository.GetByIdAsync(id);
+        var entity = await _cardCollectionRepository.GetByIdWithDetailsAsync(id);
         return entity?.MapToDetailModel();
     }
 
