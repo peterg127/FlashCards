@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
 public class CardCollectionPlayBase : ComponentBase
 {
     [Parameter] public Guid Id { get; set; }
+    [SupplyParameterFromQuery] public Guid? ResumeLectureId { get; set; }
 
     [Inject] protected CardCollectionFacade CardCollectionFacade { get; set; } = null!;
     [Inject] protected LectureFacade LectureFacade { get; set; } = null!;
@@ -23,6 +24,7 @@ public class CardCollectionPlayBase : ComponentBase
     protected bool ShowAnswer { get; set; } = false;
     protected bool IsLoading { get; set; } = true;
     protected string? ErrorMessage { get; set; }
+    protected bool IsResuming { get; set; } = false;
 
     private System.Timers.Timer _timer;
     protected TimeSpan Elapsed { get; set; } = TimeSpan.Zero;

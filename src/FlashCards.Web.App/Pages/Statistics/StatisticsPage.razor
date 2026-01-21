@@ -1,0 +1,154 @@
+﻿@page "/statistics"
+@using FlashCards.Common.Objects.Models
+@using FlashCards.Common.Objects.Models.Lecture
+@inherits StatisticsPageBase
+
+@if (IsLoading)
+{
+    <div class="alert alert-info">
+        <span class="spinner-border spinner-border-sm me-2"></span>
+        <span class="text-white">Loading statistics...</span>
+    </div>
+}
+else if (ErrorMessage != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <strong class="text-white">Error:</strong> <span class="text-white">@ErrorMessage</span>
+        <button type="button" class="btn-close" @onclick="() => ErrorMessage = null"></button>
+    </div>
+}
+else if (Statistics != null)
+{
+    <!-- Summary Section -->
+    <div class="row mb-5">
+        <h2 class="text-white fw-bold mb-4">Your Statistics</h2>
+        
+        <div class="col-md-4">
+            <div class="card shadow-sm card-body-custom h-100">
+                <h5 class="text-white">Total Lectures</h5>
+                <h2 class="text-white fw-bold">@Statistics.TotalLecturesCount</h2>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm card-body-custom h-100">
+                <h5 class="text-white">Cards Reviewed</h5>
+                <h2 class="text-white fw-bold">@Statistics.TotalCardsReviewedCount</h2>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm card-body-custom h-100">
+                <h5 class="text-white">Avg Duration</h5>
+                <h2 class="text-white fw-bold">@GetFormattedDuration(Statistics.AverageLectureDurationSeconds)</h2>
+            </div>
+        </div>
+    </div>
+
+    <hr class="section-divider" />
+
+    <!-- Lectures/Collections with Scores -->
+    <div class="row mt-5">
+        <h3 class="text-white fw-bold mb-4">Lecture Sessions</h3>
+
+        @if (Statistics.Lectures?.Items == null || Statistics.Lectures.Items.Count == 0)
+        {
+            <div class="col-12">
+                <p class="text-white">No lecture sessions yet.</p>
+            </div>
+        }
+        else
+        {
+            @foreach (var lecture in Statistics.Lectures.Items)
+            {
+                var collectionName = GetCollectionName(lecture.CardCollectionId);
+                var score = CalculateScore(lecture);
+                var percentage = CalculatePercentage(lecture);
+
+                <div class="col-12 col-md-6 col-lg-4 mb-4">
+                    <div class="card shadow-sm h-100 card-body-custom lecture-card">
+                        <!-- Header -->
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <h5 class="card-title text-white fw-bold">@collectionName</h5>
+                                <small class="text-white">@lecture.StartedAt.ToString("yyyy-MM-dd HH:mm")</small>
+                            </div>
+                            <span class="badge bg-success text-dark">@(lecture.IsCompleted ? "Completed" : "In Progress")</span>
+                        </div>
+
+                        <hr class="my-3" />
+
+                        <!-- Score Section -->
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h6 class="text-white">Accuracy</h6>
+                                <strong class="text-white">@percentage%</strong>
+                            </div>
+                            <div class="progress" style="height: 8px;">
+                                <div class="progress-bar" 
+                                     role="progressbar" 
+                                     style="width: @percentage%;" 
+                                     aria-valuenow="@percentage" 
+                                     aria-valuemin="0" 
+                                     aria-valuemax="100">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Stats -->
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <small class="text-white d-block">Duration</small>
+                                <h6 class="text-white">@GetFormattedDuration(lecture.DurationSeconds)</h6>
+                            </div>
+                            <div class="col-6">
+                                <small class="text-white d-block">Correct Answers</small>
+                                <h6 class="text-white">@score/@(lecture.CardsPage?.Items.Count ?? 0)</h6>
+                            </div>
+                        </div>
+
+                        <hr class="my-3" />
+
+                        <!-- Cards Breakdown -->
+                        @if (lecture.CardsPage?.Items?.Count > 0)
+                        {
+                            <div class="mb-3">
+                                <small class="text-white d-block mb-2">Cards</small>
+                                <div class="cards-mini-list">
+                                    @foreach (var card in lecture.CardsPage.Items)
+                                    {
+                                        var cardResult = card.CardResults?.FirstOrDefault();
+                                        var isCorrect = cardResult?.IsCorrect;
+                                        
+                                        // Determine styling based on IsCorrect state
+                                        var (bgColor, badgeClass, displayText) = isCorrect switch
+                                        {
+                                            true => ("#d4edda", "bg-success", "✓ Correct"),      // Green - Answered correctly
+                                            false => ("#f8d7da", "bg-danger", "✗ Incorrect"),    // Red - Answered incorrectly
+                                            null => ("#e2e3e5", "bg-secondary", "⊘ Unanswered")  // Gray - Not answered
+                                        };
+                                        
+                                        <div class="mini-card-item mb-2 p-2 rounded" style="background-color: @bgColor;">
+                                            <small class="text-truncate d-block text-dark">
+                                                @card.QuestionText
+                                            </small>
+                                            <span class="badge @badgeClass mt-1 text-dark">
+                                                @displayText
+                                            </span>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+
+                        <!-- View Details Button -->
+                        <button class="btn btn-sm btn-primary-custom w-100" 
+                                @onclick="() => ViewLectureDetails(lecture.Id)">
+                            View Details
+                        </button>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+}
