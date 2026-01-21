@@ -155,6 +155,11 @@ namespace FlashCards.Web.App.Pages.Card
             NavigationManager.NavigateTo($"/collections/{CollectionId}/cards/{cardId}/edit");
         }
 
+        protected void ViewCard(Guid cardId)
+        {
+            NavigationManager.NavigateTo($"/collections/{CollectionId}/cards/{cardId}");
+        }
+
         private async Task<bool> ConfirmDelete()
         {
             return await JSRuntime.InvokeAsync<bool>("confirm", "Are you sure you want to delete this card?");

@@ -113,6 +113,11 @@
                                 </div>
 
                                 <div class="d-flex gap-2 ms-3">
+                                    <button class="btn btn-sm btn-info" title="View"
+                                            @onclick="() => ViewCard(card.Id)"
+                                            disabled="@IsDeleting">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
                                     <button class="btn btn-sm btn-primary-custom" title="Edit"
                                             @onclick="() => EditCard(card.Id)"
                                             disabled="@IsDeleting">

@@ -1,0 +1,137 @@
+@page "/collections/{CollectionId:guid}/cards/{CardId:guid}"
+@using FlashCards.Common.Objects.Models.Card
+@using FlashCards.Common.Enums
+@inherits CardDetailPageBase
+
+<div class="row g-4 justify-content-center">
+    <div class="col-12 col-sm-10 col-md-8 col-lg-6">
+        @if (IsLoading)
+        {
+            <div class="card shadow-sm card-body-custom p-4">
+                <div class="alert alert-info">
+                    <span class="spinner-border spinner-border-sm me-2"></span>
+                    <span>Loading card...</span>
+                </div>
+            </div>
+        }
+        else if (ErrorMessage != null)
+        {
+            <div class="card shadow-sm card-body-custom p-4">
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <strong>Error:</strong> @ErrorMessage
+                    <button type="button" class="btn-close" @onclick="() => ErrorMessage = null"></button>
+                </div>
+            </div>
+        }
+        else if (Card is not null)
+        {
+            <!-- Card Header -->
+            <div class="card shadow-sm card-body-custom p-4">
+                <div class="d-flex justify-content-between align-items-start mb-4">
+                    <h3 class="text-grey fw-bold mb-0">Card Details</h3>
+                    <button class="btn btn-sm btn-primary-custom" @onclick="EditCard" title="Edit card">
+                        <i class="bi bi-pencil"></i> Edit
+                    </button>
+                </div>
+
+                <!-- Question Section -->
+                <div class="mb-4">
+                    <h5 class="text-grey fw-bold">Question</h5>
+                    <div class="card bg-light border-0 p-3">
+                        @if (Card.QuestionType == CardQuestionType.Text)
+                        {
+                            <p class="text-dark mb-0">@Card.QuestionText</p>
+                        }
+                        else if (Card.QuestionType == CardQuestionType.Image)
+                        {
+                            @if (!string.IsNullOrWhiteSpace(Card.QuestionImageUrl))
+                            {
+                                <img src="@Card.QuestionImageUrl" alt="Question Image" class="img-fluid rounded" style="max-height: 300px;" />
+                            }
+                            else
+                            {
+                                <p class="text-muted mb-0"><em>No image available</em></p>
+                            }
+                        }
+                        <small class="text-muted d-block mt-2">Type: @Card.QuestionType</small>
+                    </div>
+                </div>
+
+                <!-- Answer Section -->
+                <div class="mb-4">
+                    <h5 class="text-grey fw-bold">Correct Answer</h5>
+                    <div class="card bg-light border-0 p-3">
+                        <p class="text-dark mb-0">@Card.CorrectAnswerText</p>
+                        <small class="text-muted d-block mt-2">Answer Type: @Card.AnswerType</small>
+                    </div>
+                </div>
+
+                <!-- Description Section -->
+                @if (!string.IsNullOrWhiteSpace(Card.Description))
+                {
+                    <div class="mb-4">
+                        <h5 class="text-grey fw-bold">Description</h5>
+                        <div class="card bg-light border-0 p-3">
+                            <p class="text-dark mb-0">@Card.Description</p>
+                        </div>
+                    </div>
+                }
+
+                <!-- Card Results / Statistics -->
+                @if (Card.CardResults != null && Card.CardResults.Count > 0)
+                {
+                    <div class="mb-4">
+                        <h5 class="text-grey fw-bold">Results (@Card.CardResults.Count)</h5>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="text-grey">Answered At</th>
+                                        <th class="text-grey">Result</th>
+                                        <th class="text-grey">Answer Text</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var result in Card.CardResults.OrderByDescending(r => r.AnsweredAt))
+                                    {
+                                        <tr>
+                                            <td>
+                                                <small class="text-muted">
+                                                    @result.AnsweredAt.ToString("g")
+                                                </small>
+                                            </td>
+                                            <td>
+                                                @if (result.IsCorrect == true)
+                                                {
+                                                    <span class="badge bg-success">Correct</span>
+                                                }
+                                                else if (result.IsCorrect == false)
+                                                {
+                                                    <span class="badge bg-danger">Wrong</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-secondary">Pending</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <small class="text-grey">@(result.AnswerText ?? "—")</small>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                }
+
+                <!-- Action Buttons -->
+                <div class="d-grid gap-2">
+                    <button class="btn btn-secondary" @onclick="GoBack">
+                        Back to Cards
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+</div>
