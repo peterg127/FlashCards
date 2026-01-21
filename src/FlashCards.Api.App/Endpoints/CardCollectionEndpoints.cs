@@ -20,7 +20,7 @@ public class CardCollectionEndpoints : EndpointsBase
                 [FromServices] ICardCollectionFacade facade,
                 [FromQuery] int page = 1,
                 [FromQuery] int pageSize = 10,
-                [FromQuery] bool ascending = true,
+                [FromQuery] bool? ascending = null,
                 [FromQuery] string[]? sortFields = null,
                 [FromQuery] bool filterAvailableCollections = false,
                 [FromQuery] DateTime? cardsStartTime = null,
@@ -30,7 +30,7 @@ public class CardCollectionEndpoints : EndpointsBase
                 {
                     Page = page,
                     PageSize = pageSize,
-                    Ascending = ascending,
+                    Ascending = ascending ?? true,
                     SortFields = sortFields?.ToList(),
                     FilterAvailableCollections = filterAvailableCollections,
                     CardsStartTime = cardsStartTime,

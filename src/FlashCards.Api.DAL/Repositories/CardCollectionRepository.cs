@@ -72,7 +72,9 @@ public class CardCollectionRepository(
 
     private static readonly Dictionary<string, string> SortingMappings = new(StringComparer.OrdinalIgnoreCase)
     {
-        { "Title", nameof(CardCollectionEntity.Title) },
+        { "title", nameof(CardCollectionEntity.Title) },
+        { "cardsStartTime", nameof(CardCollectionEntity.CardsStartTime) },
+        { "cardsEndTime", nameof(CardCollectionEntity.CardsEndTime) },
     };
 
     public override async Task DeleteAsync(Guid id)

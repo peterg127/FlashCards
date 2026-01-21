@@ -14,6 +14,7 @@ public class HomeBase : ComponentBase
     protected ICollection<CardCollectionListModel> Collections { get; set; } = new List<CardCollectionListModel>();
     protected CardCollectionFilter Filter { get; set; } = new CardCollectionFilter();
     protected string? SearchQuery { get; set; }
+    protected string SelectedSortField { get; set; } = "";
     protected bool IsAuthenticated { get; set; }
     protected bool IsLoading { get; set; }
     protected string? ErrorMessage { get; set; }
@@ -77,7 +78,18 @@ public class HomeBase : ComponentBase
 
     protected async Task ApplyFiltersAsync()
     {
+        // Update sort fields based on selected field
+        if (!string.IsNullOrEmpty(SelectedSortField))
+        {
+            Filter.SortFields = new List<string> { SelectedSortField };
+        }
+        else
+        {
+            Filter.SortFields = null;
+        }
+
         await LoadCollectionsAsync();
+        StateHasChanged();
     }
 
     protected async Task SearchAsync()
@@ -133,5 +145,13 @@ public class HomeBase : ComponentBase
             return;
         }
         NavigationManager.NavigateTo($"collections/create");
+    }
+
+    protected void OnSortOrderChanged(ChangeEventArgs e)
+    {
+        if (bool.TryParse(e.Value?.ToString(), out var isAscending))
+        {
+            Filter.Ascending = isAscending;
+        }
     }
 }

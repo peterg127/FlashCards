@@ -36,28 +36,46 @@
             </div>
         </div>
 
-        <!-- Date filter-->
+        <!-- Date filter & Sorting -->
         <div class="row g-3 mb-4">
             <div class="col-auto">
-                <label class="form-label text-grey">Start Time</label>
+                <label class="form-label text-white">Start Time</label>
                 <input type="date" @bind="Filter.CardsStartTime" class="form-control" />
             </div>
 
             <div class="col-auto">
-                <label class="form-label text-grey">End Time</label>
+                <label class="form-label text-white">End Time</label>
                 <input type="date" @bind="Filter.CardsEndTime" class="form-control" />
+            </div>
+
+            <div class="col-auto">
+                <label class="form-label text-white">Sort By</label>
+                <select class="form-select" @bind="SelectedSortField">
+                    <option value="">-- None --</option>
+                    <option value="title">Title</option>
+                    <option value="cardsStartTime">Start Date</option>
+                    <option value="cardsEndTime">End Date</option>
+                </select>
+            </div>
+
+            <div class="col-auto">
+                <label class="form-label text-white">Order</label>
+                <select class="form-select" @onchange="OnSortOrderChanged">
+                    <option value="true" selected="@Filter.Ascending">Ascending</option>
+                    <option value="false" selected="@(!Filter.Ascending)">Descending</option>
+                </select>
             </div>
 
             <div class="col-auto align-self-end">
                 <button class="btn btn-primary-custom" @onclick="ApplyFiltersAsync">
-                    Apply Filters
+                    Apply
                 </button>
             </div>
         </div>
 
         <div class="row mb-4">
             <div class="col d-flex justify-content-between align-items-center">
-                <h2 class="text-grey fw-bold">Card Collections</h2>
+                <h2 class="text-white fw-bold">Card Collections</h2>
                 @if (IsAuthenticated)
                 {
                     <button class="btn btn-primary-custom" @onclick="CreateCardCollection">
@@ -76,7 +94,7 @@
 
         @if (Collections == null || Collections.Count == 0)
         {
-            <h3 class="text-grey">No collections found. Adjust filters and click Apply.</h3>
+            <h3 class="text-white">No collections found. Adjust filters and click Apply.</h3>
         }
         else
         {
@@ -85,11 +103,11 @@
                 {
                     <div class="col-12 col-sm-6 col-md-4 col-lg-3">
                         <div class="card shadow-sm h-100 card-body-custom">
-                            <h5 class="card-title">@collection.Title</h5>
+                            <h5 class="card-title text-white">@collection.Title</h5>
 
                             @if (collection.Creator != null)
                             {
-                                <h6 class="text-grey">
+                                <h6 class="text-white">
                                     By @collection.Creator.GivenName @collection.Creator.Surname
                                 </h6>
                             }
