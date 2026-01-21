@@ -28,7 +28,7 @@ public class CardResultEndpoints : EndpointsBase
                             return TypedResults.BadRequest("Invalid or missing user ID.");
                         }
 
-                        var created = await cardResultFacade.CreateAsync(model.CardId, model.LectureId, userId.Value);
+                        var created = await cardResultFacade.CreateAsync(model, userId.Value);
                         return TypedResults.Ok(created);
                     }
                     catch (ArgumentException ex)

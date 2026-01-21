@@ -45,32 +45,24 @@ public class CardResultFacade(ICardResultRepository cardResultRepository)
         return isCorrect;
     }
 
-    public async Task<CardResultDetailModel> CreateAsync(Guid cardId, Guid lectureId, Guid creatorId)
+    public async Task<CardResultDetailModel> CreateAsync(CardResultCreateModel model, Guid creatorId)
     {
-        if (cardId == Guid.Empty)
-            throw new ArgumentException("Card ID cannot be empty.", nameof(cardId));
+        if (model.CardId == Guid.Empty)
+            throw new ArgumentException("Card ID cannot be empty.", nameof(model.CardId));
 
-
-        if (lectureId == Guid.Empty)
-            throw new ArgumentException("Lecture ID cannot be empty.", nameof(lectureId));
+        if (model.LectureId == Guid.Empty)
+            throw new ArgumentException("Lecture ID cannot be empty.", nameof(model.LectureId));
 
         var existing = await _cardResultRepository
             .SearchQuery(r =>
-                r.CardId == cardId &&
-                r.LectureId == lectureId)
+                r.CardId == model.CardId &&
+                r.LectureId == model.LectureId)
             .FirstOrDefaultAsync();
 
         if (existing != null)
-            throw new InvalidOperationException("Card result already exists.");
+            throw new InvalidOperationException("Card result already exists for this card in this lecture.");
 
-        var model = new CardResultCreateModel
-        {
-            CardId = cardId,
-            LectureId = lectureId,
-            IsCorrect = false
-        };
-
-        var createdEntity =  await _cardResultRepository.InsertAsync(model.MapToEntity(creatorId));
+        var createdEntity = await _cardResultRepository.InsertAsync(model.MapToEntity(creatorId));
 
         return createdEntity.MapToDetailModel();
     }
