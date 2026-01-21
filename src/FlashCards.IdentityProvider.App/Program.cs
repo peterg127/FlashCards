@@ -4,6 +4,7 @@ using FlashCards.IdentityProvider.BL.Installers;
 using FlashCards.IdentityProvider.DAL.Installers;
 using FlashCards.Common.Extensions;
 using FlashCards.IdentityProvider.App.Endpoints;
+using FlashCards.IdentityProvider.App.Seeds;
 using Serilog;
 
 Log.Logger = new LoggerConfiguration()
@@ -28,6 +29,14 @@ try
     var app = builder.ConfigureServices();
 
     app.ConfigurePipeline();
+
+    await app.InitializeRolesAsync();
+
+    // Seed test users to the database
+    if (app.Environment.IsDevelopment())
+    {
+        await IdentityDbSeeder.SeedAsync(app.Services);
+    }
 
     app.MapGroup("api")
         .AllowAnonymous()

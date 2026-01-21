@@ -1,9 +1,10 @@
+using FlashCards.Common.Options;
 using FlashCards.Web.App;
+using FlashCards.Web.BL.Extensions;
 using FlashCards.Web.BL.Installers;
 using Microsoft.AspNetCore.Components.Web;
-using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
-using FlashCards.Web.BL.Extensions;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
+using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
@@ -12,12 +13,18 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 
 builder.Configuration.AddJsonFile("appsettings.json");
 var apiBaseUrl = builder.Configuration.GetValue<string>("ApiBaseUrl");
+var identityOptions = builder.Configuration.GetSection(nameof(IdentityOptions)).Get<IdentityOptions>();
+if (identityOptions is null)
+{
+    throw new ArgumentNullException("Failed to load IdentityOptions from configuration.");
+}
+builder.Services.Configure<IdentityOptions>(builder.Configuration.GetSection(nameof(IdentityOptions)));
 
 builder.Services.AddOidcAuthentication(options =>
 {
-    builder.Configuration.Bind("Oidc", options.ProviderOptions);
+    builder.Configuration.Bind(nameof(IdentityOptions), options.ProviderOptions);
     // ensure API scope present
-    options.ProviderOptions.DefaultScopes.Add("flashcardsapi");
+    //options.ProviderOptions.DefaultScopes.Add("flashcardsapi");
 });
 
 // named client that automatically attaches access token
@@ -28,6 +35,6 @@ builder.Services.AddHttpClient("API", client => client.BaseAddress = new Uri(api
 builder.Services.AddScoped(sp => sp.GetRequiredService<IHttpClientFactory>().CreateClient("API"));
 
 // register BL services (installer will resolve IHttpClientFactory)
-builder.Services.AddInstaller<WebBLInstaller>(apiBaseUrl);
+builder.Services.AddInstaller<WebBLInstaller>(identityOptions ,apiBaseUrl);
 
 await builder.Build().RunAsync();

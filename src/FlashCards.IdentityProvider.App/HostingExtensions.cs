@@ -3,6 +3,8 @@ using Serilog;
 using Serilog.Filters;
 using System.Globalization;
 using Flashcards.IdentityProvider.App.Services;
+using FlashCards.IdentityProvider.DAL.Entities;
+using Microsoft.AspNetCore.Identity;
 
 namespace FlashCards.IdentityProvider.App
 {
@@ -60,16 +62,17 @@ namespace FlashCards.IdentityProvider.App
                 });
             });
 
+
             // uncomment if you want to add a UI
             builder.Services.AddRazorPages();
 
             builder.Services.AddIdentityServer()
                 .AddInMemoryIdentityResources(Config.IdentityResources)
+                .AddInMemoryApiResources(Config.ApiResources)  // ✅ ADD THIS LINE
                 .AddInMemoryApiScopes(Config.ApiScopes)
                 .AddInMemoryClients(Config.Clients)
                 .AddResourceOwnerValidator<ResourceOwnerPasswordValidator>()
                 .AddProfileService<LocalAppUserProfileService>()
-                //.AddTestUsers(TestUsers.Users)
                 .AddLicenseSummary();
 
             return builder.Build();
@@ -98,6 +101,27 @@ namespace FlashCards.IdentityProvider.App
             app.MapRazorPages().RequireAuthorization();
 
             return app;
+        }
+
+        public static async Task<IHost> InitializeRolesAsync(this IHost host)
+        {
+            using (var scope = host.Services.CreateScope())
+            {
+                var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<AppRoleEntity>>();
+
+                // Create default roles if they don't exist
+                string[] roleNames = { "admin", "user" };
+                foreach (var roleName in roleNames)
+                {
+                    var roleExist = await roleManager.RoleExistsAsync(roleName);
+                    if (!roleExist)
+                    {
+                        await roleManager.CreateAsync(new AppRoleEntity { Name = roleName });
+                    }
+                }
+            }
+
+            return host;
         }
     }
 }

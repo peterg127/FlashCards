@@ -1,36 +1,45 @@
-﻿using System;
-using System.Net.Http;
+﻿using FlashCards.Common.Options;
 using FlashCards.Web.BL;
 using FlashCards.Web.BL.Facades;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+using System;
+using System.Net.Http;
+using FlashCards.Web.BL.MessageHandlers;
 
 namespace FlashCards.Web.BL.Installers
 {
     public class WebBLInstaller
     {
-        public void Install(IServiceCollection services, string apiBaseUrl)
+        public void Install(IServiceCollection services,IdentityOptions identityOptions, string apiBaseUrl)
         {
-                services.AddTransient<ICardApiClient, CardApiClient>(provider =>
-            {
-                var client = CreateApiHttpClient(provider, apiBaseUrl);
-                return new CardApiClient(client, apiBaseUrl);
-            });
-            services.AddTransient<ICardCollectionApiClient, CardCollectionApiClient>(provider =>
-            {
-                var client = CreateApiHttpClient(provider, apiBaseUrl);
-                return new CardCollectionApiClient(client, apiBaseUrl);
-            });
+            // Register the CustomAuthorizationMessageHandler
+            services.AddScoped<CustomAuthorizationMessageHandler>();
+
+            AddApiClient<ICardApiClient, CardApiClient>(services, identityOptions, apiBaseUrl);
+            AddApiClient<ICardCollectionApiClient, CardCollectionApiClient>(services, identityOptions, apiBaseUrl);
 
             services.AddTransient<CardFacade>();
             services.AddTransient<CardCollectionFacade>();
         }
 
-        public HttpClient CreateApiHttpClient(IServiceProvider _, string apiBaseUrl)
+        private void AddApiClient<TInterface, TImplementation>(
+            IServiceCollection serviceCollection,
+            IdentityOptions identityOptions,
+            string apiBaseUrl)
+            where TInterface : class, IApiClient
+            where TImplementation : class, TInterface
         {
-            return new HttpClient
+            var httpClient = serviceCollection.AddHttpClient<TInterface, TImplementation>(client =>
             {
-                BaseAddress = new Uri(apiBaseUrl)
-            };
+                client.BaseAddress = new Uri(apiBaseUrl);
+            });
+            httpClient.AddHttpMessageHandler(serviceProvider
+                => serviceProvider.GetRequiredService<CustomAuthorizationMessageHandler>()
+                    .ConfigureHandler(
+                        authorizedUrls: [apiBaseUrl],
+                        scopes: identityOptions.DefaultScopes));
+            
         }
     }
 }

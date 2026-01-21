@@ -18,4 +18,8 @@
     <ProjectReference Include="..\FlashCards.Web.BL\FlashCards.Web.BL.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Pages\AdminPanel\" />
+  </ItemGroup>
+
 </Project>

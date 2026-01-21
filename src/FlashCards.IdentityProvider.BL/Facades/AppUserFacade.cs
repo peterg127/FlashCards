@@ -21,7 +21,18 @@ public class AppUserFacade(
         }
 
         var appUserEntity = appUserMapper.ToEntity(appUserModel);
-        await userManager.CreateAsync(appUserEntity, appUserModel.Password);
+        var result = await userManager.CreateAsync(appUserEntity, appUserModel.Password);
+
+        if (result.Succeeded)
+
+        {
+            // Add default role to new user
+            await userManager.AddToRoleAsync(appUserEntity, "user");
+
+            // Optionally add role claim
+            await userManager.AddClaimAsync(appUserEntity, new System.Security.Claims.Claim("role", "user"));
+        }
+
         return (await userManager.FindByNameAsync(appUserModel.UserName))?.Id;
     }
 
