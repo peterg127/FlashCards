@@ -39,6 +39,42 @@ public class LectureEndpoints : EndpointsBase
             .WithName("StartLecture")
             .WithOpenApi();
 
+        lectureEndpoints.MapGet(
+                "/{lectureId:guid}",
+                async Task<Results<Ok<LectureDetailModel>, BadRequest<string>, NotFound<string>, ForbidHttpResult, ProblemHttpResult>> (
+                    [FromServices] ILectureFacade facade,
+                    [FromServices] IHttpContextAccessor httpContextAccessor,
+                    Guid lectureId) =>
+                {
+                    try
+                    {
+                        var userId = GetUserId(httpContextAccessor);
+                        if (userId is null)
+                        {
+                            return TypedResults.BadRequest("Invalid or missing user ID.");
+                        }
+
+                        var result = await facade.GetLectureById(lectureId);
+
+                        return TypedResults.Ok(result);
+                    }
+                    catch (KeyNotFoundException ex)
+                    {
+                        return TypedResults.NotFound(ex.Message);
+                    }
+                    catch (UnauthorizedAccessException)
+                    {
+                        return TypedResults.Forbid();
+                    }
+                    catch (Exception)
+                    {
+                        return TypedResults.Problem("An unexpected error occurred while retrieving the lecture.");
+                    }
+                })
+            .RequireAuthorization()
+            .WithName("GetLecture")
+            .WithOpenApi();
+
         lectureEndpoints.MapPut(
                 "/end/{lectureId:guid}",
                 async Task<Results<Ok<LectureDetailModel>, BadRequest<string>, NotFound<string>, ForbidHttpResult, ProblemHttpResult>> (

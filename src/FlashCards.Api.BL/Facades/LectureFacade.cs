@@ -51,6 +51,25 @@ public class LectureFacade(ILectureRepository lectureRepository, ICardRepository
         return updatedLecture.MapToDetailModel();
     }
 
+    public async Task<LectureDetailModel> GetLectureById(Guid lectureId)
+    {
+        if (lectureId == Guid.Empty)
+            throw new ArgumentException("Lecture ID cannot be empty.", nameof(lectureId));
+
+        var lecture = await _lectureRepository.GetByIdAsync(lectureId);
+        if (lecture is null)
+            throw new KeyNotFoundException("Lecture not found.");
+
+        var lectureDetailModel = lecture.MapToDetailModel();
+
+        var filter = new CardFilter();
+        var cardsPage = await GetLectureCardsPageAsync(lectureId, filter);
+
+        lectureDetailModel.CardsPage = cardsPage;
+
+        return lectureDetailModel;
+    }
+
     private async Task<PagedResult<CardDetailModel>> GetLectureCardsPageAsync(Guid lectureId, CardFilter cardFilter, bool tracking = false)
     {
         var lecture = await _lectureRepository.GetByIdAsync(lectureId);

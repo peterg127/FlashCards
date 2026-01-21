@@ -141,11 +141,17 @@ else if (Statistics != null)
                             </div>
                         }
 
-                        <!-- View Details Button -->
-                        <button class="btn btn-sm btn-primary-custom w-100" 
-                                @onclick="() => ViewLectureDetails(lecture.Id)">
-                            View Details
-                        </button>
+                        <!-- Continue Playing Button (only if incomplete with unanswered cards) -->
+                        @if (!lecture.IsCompleted && HasUnansweredCards(lecture))
+                        {
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-sm btn-warning w-100" 
+                                        @onclick="() => ContinuePlaying(lecture.Id)"
+                                        title="Continue playing unanswered cards">
+                                    Continue Playing (@(CalculateUnansweredCount(lecture)) cards)
+                                </button>
+                            </div>
+                        }
                     </div>
                 </div>
             }

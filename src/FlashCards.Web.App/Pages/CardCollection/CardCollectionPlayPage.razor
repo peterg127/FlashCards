@@ -19,7 +19,13 @@ else if (ErrorMessage != null)
 else if (Collection != null && CurrentCard != null)
 {
 	<div class="row mb-4">
-		<h2 class="text-grey fw-bold">@Collection.Title</h2>
+		<div class="col-md-8">
+			<h2 class="text-grey fw-bold">@Collection.Title</h2>
+			@if (IsResuming)
+			{
+				<span class="badge bg-info text-dark">Resuming - Unanswered Cards</span>
+			}
+		</div>
 	</div>
 
 	<h5 class="text-grey">Time: @Elapsed.ToString(@"mm\:ss")</h5>

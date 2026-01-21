@@ -60,8 +60,15 @@ public class CardResultFacade(ICardResultRepository cardResultRepository)
             .FirstOrDefaultAsync();
 
         if (existing != null)
-            throw new InvalidOperationException("Card result already exists for this card in this lecture.");
+        {
+            existing.IsCorrect = model.IsCorrect;
+            existing.AnsweredAt = model.AnsweredAt;
+            
+            var updatedEntity = await _cardResultRepository.UpdateAsync(existing);
+            return updatedEntity.MapToDetailModel();
+        }
 
+        // Create new card result if it doesn't exist
         var createdEntity = await _cardResultRepository.InsertAsync(model.MapToEntity(creatorId));
 
         return createdEntity.MapToDetailModel();

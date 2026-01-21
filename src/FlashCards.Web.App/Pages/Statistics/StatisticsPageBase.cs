@@ -94,6 +94,23 @@ public class StatisticsPageBase : ComponentBase
                           card.CardResults.All(cr => cr.IsCorrect == null));
     }
 
+    protected bool HasUnansweredCards(LectureDetailModel lecture)
+    {
+        return CalculateUnansweredCount(lecture) > 0;
+    }
+
+    protected void ContinuePlaying(Guid lectureId)
+    {
+        // Navigate to play page with resume mode
+        NavigationManager.NavigateTo($"/collections/{GetLectureCollectionId(lectureId)}/play?resumeLectureId={lectureId}");
+    }
+
+    private Guid GetLectureCollectionId(Guid lectureId)
+    {
+        var lecture = Statistics?.Lectures?.Items?.FirstOrDefault(l => l.Id == lectureId);
+        return lecture?.CardCollectionId ?? Guid.Empty;
+    }
+
     protected string GetFormattedDuration(double? seconds)
     {
         if (seconds == null || seconds == 0)

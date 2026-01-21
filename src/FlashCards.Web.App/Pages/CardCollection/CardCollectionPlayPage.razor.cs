@@ -34,7 +34,7 @@ public class CardCollectionPlayBase : ComponentBase
     {
         try
         {
-            // Load the collection with cards
+            // Load the collection first
             Collection = await CardCollectionFacade.GetByIdAsync(Id);
 
             if (Collection == null)
@@ -44,29 +44,16 @@ public class CardCollectionPlayBase : ComponentBase
                 return;
             }
 
-            // Start a lecture session
-            CurrentLecture = await LectureFacade.StartLectureAsync(Id);
-
-            if (CurrentLecture?.CardsPage?.Items == null || CurrentLecture.CardsPage.Items.Count == 0)
+            // Check if resuming from statistics
+            if (ResumeLectureId.HasValue && ResumeLectureId.Value != Guid.Empty)
             {
-                ErrorMessage = "No cards available in this collection.";
-                IsLoading = false;
-                return;
+                IsResuming = true;
+                await ResumeLecture();
             }
-
-            // Get the first card
-            CurrentCard = CurrentLecture.CardsPage.Items.FirstOrDefault();
-            CurrentIndex = 0;
-
-            // Start the timer
-            _startTime = DateTime.UtcNow;
-            _timer = new System.Timers.Timer(1000);
-            _timer.Elapsed += (_, _) =>
+            else
             {
-                Elapsed = DateTime.UtcNow - _startTime;
-                InvokeAsync(StateHasChanged);
-            };
-            _timer.Start();
+                await StartNewLecture();
+            }
 
             IsLoading = false;
         }
@@ -79,6 +66,61 @@ public class CardCollectionPlayBase : ComponentBase
             ErrorMessage = $"Error loading collection: {ex.Message}";
             IsLoading = false;
         }
+    }
+
+    private async Task StartNewLecture()
+    {
+        // Start a lecture session
+        CurrentLecture = await LectureFacade.StartLectureAsync(Id);
+
+        if (CurrentLecture?.CardsPage?.Items == null || CurrentLecture.CardsPage.Items.Count == 0)
+        {
+            ErrorMessage = "No cards available in this collection.";
+            return;
+        }
+
+        // Get the first card
+        CurrentCard = CurrentLecture.CardsPage.Items.FirstOrDefault();
+        CurrentIndex = 0;
+
+        StartTimer();
+    }
+
+    private async Task ResumeLecture()
+    {
+        try
+        {
+            // ✅ Fetch the EXISTING lecture by ID (don't create a new one)
+            CurrentLecture = await LectureFacade.GetLectureByIdAsync(ResumeLectureId.Value);
+
+            if (CurrentLecture?.CardsPage?.Items == null || CurrentLecture.CardsPage.Items.Count == 0)
+            {
+                ErrorMessage = "No cards available in this lecture.";
+                return;
+            }
+
+            // ✅ Start from the BEGINNING (index 0), not from unanswered cards
+            CurrentIndex = 0;
+            CurrentCard = CurrentLecture.CardsPage.Items.FirstOrDefault();
+
+            StartTimer();
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Error resuming lecture: {ex.Message}";
+        }
+    }
+
+    private void StartTimer()
+    {
+        _startTime = DateTime.UtcNow;
+        _timer = new System.Timers.Timer(1000);
+        _timer.Elapsed += (_, _) =>
+        {
+            Elapsed = DateTime.UtcNow - _startTime;
+            InvokeAsync(StateHasChanged);
+        };
+        _timer.Start();
     }
 
     protected void ToggleCard() => ShowAnswer = !ShowAnswer;
