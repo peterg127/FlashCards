@@ -1,6 +1,7 @@
 ﻿using FlashCards.Common.Objects.Models.CardCollection;
 using FlashCards.Web.BL.Facades;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
 
 namespace FlashCards.Web.App.Pages.CardCollection
 {
@@ -13,17 +14,17 @@ namespace FlashCards.Web.App.Pages.CardCollection
 
         protected CardCollectionUpdateModel? Collection { get; set; }
         protected string? ErrorMessage { get; set; }
+        protected bool IsSubmitting { get; set; } = false;
 
         protected override async Task OnInitializedAsync()
         {
             try
             {
-                // Load the real collection from API
+                // Load the collection from API
                 var detail = await CardCollectionFacade.GetByIdAsync(CollectionId);
 
                 if (detail is null)
                 {
-                    // Redirect or show error if not found
                     NavigationManager.NavigateTo("/collections");
                     return;
                 }
@@ -39,32 +40,47 @@ namespace FlashCards.Web.App.Pages.CardCollection
                     CreatorId = detail.Creator?.Id ?? Guid.Empty
                 };
             }
+            catch (AccessTokenNotAvailableException ex)
+            {
+                ex.Redirect();
+            }
             catch (Exception ex)
             {
                 ErrorMessage = $"Failed to load collection: {ex.Message}";
             }
         }
 
-        protected async Task HandleSubmit(CardCollectionUpdateModel updatedCollection)
+        protected async Task HandleValidSubmit()
         {
             if (Collection is null)
                 return;
 
             try
             {
-                // Call facade to update via API
-                await CardCollectionFacade.UpdateAsync(updatedCollection);
+                IsSubmitting = true;
+                ErrorMessage = null;
 
-                // Navigate back to detail page after successful update
+                // Update via API
+                await CardCollectionFacade.UpdateAsync(Collection);
+
+                // Navigate back to collection detail
                 NavigationManager.NavigateTo($"/collections/{CollectionId}");
+            }
+            catch (AccessTokenNotAvailableException ex)
+            {
+                ex.Redirect();
             }
             catch (Exception ex)
             {
                 ErrorMessage = $"Failed to save collection: {ex.Message}";
             }
+            finally
+            {
+                IsSubmitting = false;
+            }
         }
 
-        protected void HandleCancel()
+        protected void Cancel()
         {
             NavigationManager.NavigateTo($"/collections/{CollectionId}");
         }

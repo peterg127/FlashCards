@@ -1,14 +1,73 @@
 ﻿@page "/collections/{CollectionId:guid}/edit"
 @using FlashCards.Common.Objects.Models.CardCollection
-@using FlashCards.Web.App.Components
 @inherits CardCollectionEditPageBase
 
-@if (Collection is null)
-{
-    <p>Loading collection...</p>
-}
-else
-{
-    <CardCollectionEditForm Model="Collection"
-                            OnCancel="HandleCancel" />
-}
+<div class="row g-4 justify-content-center">
+    <div class="col-12 col-sm-10 col-md-8 col-lg-6">
+        <div class="card shadow-sm card-body-custom">
+            <h3 class="mb-4 text-grey fw-bold">Edit Card Collection</h3>
+
+            @if (Collection is null)
+            {
+                <div class="alert alert-info">
+                    <span class="spinner-border spinner-border-sm me-2"></span>
+                    <span>Loading collection...</span>
+                </div>
+            }
+            else
+            {
+                <EditForm Model="Collection" OnValidSubmit="HandleValidSubmit">
+                    <DataAnnotationsValidator />
+                    <ValidationSummary />
+
+                    <!-- Title -->
+                    <div class="mb-3">
+                        <label class="form-label text-grey">Title</label>
+                        <input class="form-control" @bind="Collection.Title" placeholder="Enter collection title" />
+                    </div>
+
+                    <!-- Description -->
+                    <div class="mb-3">
+                        <label class="form-label text-grey">Description</label>
+                        <textarea class="form-control" @bind="Collection.Description" placeholder="Optional description"></textarea>
+                    </div>
+
+                    <!-- Start Date -->
+                    <div class="mb-3">
+                        <label class="form-label text-grey">Start Time</label>
+                        <input type="date" class="form-control" @bind="Collection.CardsStartTime" />
+                    </div>
+
+                    <!-- End Date -->
+                    <div class="mb-3">
+                        <label class="form-label text-grey">End Time</label>
+                        <input type="date" class="form-control" @bind="Collection.CardsEndTime" />
+                    </div>
+
+                    <!-- Error message -->
+                    @if (!string.IsNullOrEmpty(ErrorMessage))
+                    {
+                        <div class="alert alert-danger mt-3">@ErrorMessage</div>
+                    }
+
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary-custom" disabled="@IsSubmitting">
+                            @if (IsSubmitting)
+                            {
+                                <span class="spinner-border spinner-border-sm me-2"></span>
+                                <span>Saving...</span>
+                            }
+                            else
+                            {
+                                <span>Update</span>
+                            }
+                        </button>
+                        <button type="button" class="btn btn-secondary" @onclick="Cancel" disabled="@IsSubmitting">
+                            Cancel
+                        </button>
+                    </div>
+                </EditForm>
+            }
+        </div>
+    </div>
+</div>
