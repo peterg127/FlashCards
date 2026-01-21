@@ -27,6 +27,9 @@ builder.Services.AddOidcAuthentication(options =>
     //options.ProviderOptions.DefaultScopes.Add("flashcardsapi");
 });
 
+// Add cascading authentication state for AuthorizeView components
+builder.Services.AddCascadingAuthenticationState();
+
 // named client that automatically attaches access token
 builder.Services.AddHttpClient("API", client => client.BaseAddress = new Uri(apiBaseUrl))
     .AddHttpMessageHandler<BaseAddressAuthorizationMessageHandler>();

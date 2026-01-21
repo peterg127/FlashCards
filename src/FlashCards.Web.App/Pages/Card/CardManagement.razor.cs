@@ -4,8 +4,10 @@ using FlashCards.Common.Objects.Models.Card;
 using FlashCards.Common.Objects.Models.CardCollection;
 using FlashCards.Web.BL.Facades;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
 using Microsoft.JSInterop;
+using System.Security.Claims;
 
 namespace FlashCards.Web.App.Pages.Card
 {
@@ -16,6 +18,7 @@ namespace FlashCards.Web.App.Pages.Card
         [Inject] protected NavigationManager NavigationManager { get; set; } = null!;
         [Inject] protected CardCollectionFacade CardCollectionFacade { get; set; } = null!;
         [Inject] protected CardFacade CardFacade { get; set; } = null!;
+        [Inject] protected AuthenticationStateProvider AuthenticationStateProvider { get; set; } = null!;
         [Inject] protected IJSRuntime JSRuntime { get; set; } = null!;
 
         protected CardCollectionDetailModel? Collection { get; set; }
@@ -34,12 +37,42 @@ namespace FlashCards.Web.App.Pages.Card
         protected bool IsSubmitting { get; set; } = false;
         protected bool IsDeleting { get; set; } = false;
         protected Guid DeletingCardId { get; set; } = Guid.Empty;
+        protected bool IsUnauthorized { get; set; } = false;
+        protected bool IsLoading { get; set; } = true;
+        protected Guid CurrentUserId { get; set; } = Guid.Empty;
 
         protected override async Task OnInitializedAsync()
         {
             try
             {
+                // Get current user ID and roles
+                var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+                var userIdClaim = authState.User.FindFirst(ClaimTypes.NameIdentifier) 
+                    ?? authState.User.FindFirst("sub");
+                
+                if (userIdClaim?.Value != null && Guid.TryParse(userIdClaim.Value, out var userId))
+                {
+                    CurrentUserId = userId;
+                }
+
                 Collection = await CardCollectionFacade.GetByIdAsync(CollectionId);
+
+                if (Collection is null)
+                {
+                    NavigationManager.NavigateTo("/collections");
+                    return;
+                }
+
+                // Check if current user is the creator or admin
+                var isAdmin = authState.User.IsInRole("admin");
+                if (Collection.CreatorId != CurrentUserId && !isAdmin)
+                {
+                    IsUnauthorized = true;
+                    IsLoading = false;
+                    return;
+                }
+
+                IsLoading = false;
             }
             catch (AccessTokenNotAvailableException ex)
             {
@@ -48,6 +81,7 @@ namespace FlashCards.Web.App.Pages.Card
             catch (Exception ex)
             {
                 ErrorMessage = $"Failed to load collection: {ex.Message}";
+                IsLoading = false;
             }
         }
 

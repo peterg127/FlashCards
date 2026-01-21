@@ -1,7 +1,9 @@
 ﻿using FlashCards.Common.Objects.Models.CardCollection;
 using FlashCards.Web.BL.Facades;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
+using System.Security.Claims;
 
 namespace FlashCards.Web.App.Pages.CardCollection
 {
@@ -11,21 +13,44 @@ namespace FlashCards.Web.App.Pages.CardCollection
 
         [Inject] protected NavigationManager NavigationManager { get; set; } = null!;
         [Inject] protected CardCollectionFacade CardCollectionFacade { get; set; } = null!;
+        [Inject] protected AuthenticationStateProvider AuthenticationStateProvider { get; set; } = null!;
 
         protected CardCollectionUpdateModel? Collection { get; set; }
         protected string? ErrorMessage { get; set; }
         protected bool IsSubmitting { get; set; } = false;
+        protected bool IsUnauthorized { get; set; } = false;
+        protected bool IsLoading { get; set; } = true;
+        protected Guid CurrentUserId { get; set; } = Guid.Empty;
 
         protected override async Task OnInitializedAsync()
         {
             try
             {
+                // Get current user ID and roles
+                var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+                var userIdClaim = authState.User.FindFirst(ClaimTypes.NameIdentifier)
+                    ?? authState.User.FindFirst("sub");
+
+                if (userIdClaim?.Value != null && Guid.TryParse(userIdClaim.Value, out var userId))
+                {
+                    CurrentUserId = userId;
+                }
+
                 // Load the collection from API
                 var detail = await CardCollectionFacade.GetByIdAsync(CollectionId);
 
                 if (detail is null)
                 {
                     NavigationManager.NavigateTo("/collections");
+                    return;
+                }
+
+                // Check if current user is the creator or admin
+                var isAdmin = authState.User.IsInRole("admin");
+                if (detail.CreatorId != CurrentUserId && !isAdmin)
+                {
+                    IsUnauthorized = true;
+                    IsLoading = false;
                     return;
                 }
 
@@ -37,8 +62,10 @@ namespace FlashCards.Web.App.Pages.CardCollection
                     Description = detail.Description,
                     CardsStartTime = detail.CardsStartTime,
                     CardsEndTime = detail.CardsEndTime,
-                    CreatorId = detail.Creator?.Id ?? Guid.Empty
+                    CreatorId = detail.CreatorId
                 };
+
+                IsLoading = false;
             }
             catch (AccessTokenNotAvailableException ex)
             {
@@ -47,6 +74,7 @@ namespace FlashCards.Web.App.Pages.CardCollection
             catch (Exception ex)
             {
                 ErrorMessage = $"Failed to load collection: {ex.Message}";
+                IsLoading = false;
             }
         }
 
@@ -83,6 +111,10 @@ namespace FlashCards.Web.App.Pages.CardCollection
         protected void Cancel()
         {
             NavigationManager.NavigateTo($"/collections/{CollectionId}");
+        }
+        protected void GoBack()
+        {
+            NavigationManager.NavigateTo("/collections");
         }
     }
 }
