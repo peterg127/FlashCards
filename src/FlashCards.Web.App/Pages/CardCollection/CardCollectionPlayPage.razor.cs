@@ -1,105 +1,146 @@
 ﻿using FlashCards.Common.Enums;
 using FlashCards.Common.Objects.Models.Card;
 using FlashCards.Common.Objects.Models.CardCollection;
+using FlashCards.Common.Objects.Models.CardResult;
+using FlashCards.Common.Objects.Models.Lecture;
 using FlashCards.Web.BL.Facades;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
 
 public class CardCollectionPlayBase : ComponentBase
 {
     [Parameter] public Guid Id { get; set; }
 
     [Inject] protected CardCollectionFacade CardCollectionFacade { get; set; } = null!;
+    [Inject] protected LectureFacade LectureFacade { get; set; } = null!;
+    [Inject] protected CardResultFacade CardResultFacade { get; set; } = null!;
     [Inject] protected NavigationManager NavigationManager { get; set; } = null!;
 
     protected CardCollectionDetailModel? Collection { get; set; }
-    protected CardListModel? CurrentCard { get; set; }
+    protected LectureDetailModel? CurrentLecture { get; set; }
+    protected CardDetailModel? CurrentCard { get; set; }
     protected int CurrentIndex { get; set; } = 0;
     protected bool ShowAnswer { get; set; } = false;
+    protected bool IsLoading { get; set; } = true;
+    protected string? ErrorMessage { get; set; }
 
     private System.Timers.Timer _timer;
     protected TimeSpan Elapsed { get; set; } = TimeSpan.Zero;
     private DateTime _startTime;
 
-    private readonly List<CardListModel> mockCardList = new()
-    {
-        new CardListModel
-        {
-            Id = Guid.NewGuid(),
-            QuestionType = CardQuestionType.Text,
-            QuestionText = "What is 7 + 5?",
-            AnswerType = CardAnswerType.Text,
-        },
-        new CardListModel
-        {
-            Id = Guid.NewGuid(),
-            QuestionType = CardQuestionType.Text,
-            QuestionText = "What is the square root of 81?",
-            AnswerType = CardAnswerType.Text,
-        },
-        new CardListModel
-        {
-            Id = Guid.NewGuid(),
-            QuestionType = CardQuestionType.Text,
-            QuestionText = "Solve for x: 2x + 3 = 11",
-            AnswerType = CardAnswerType.Text,
-        },
-        new CardListModel
-        {
-            Id = Guid.NewGuid(),
-            QuestionType = CardQuestionType.Text,
-            QuestionText = "What is the derivate of x^2?",
-            AnswerType = CardAnswerType.Text,
-        }
-    };
-
-    private readonly CardCollectionDetailModel mockCollection = new()
-    {
-        Id = Guid.Parse("FF31299D-C73B-4624-B76A-BA78385996D5"),
-        Title = "Math Basics",
-        CardsStartTime = DateTime.UtcNow.AddDays(-30),
-        CardsEndTime = DateTime.UtcNow.AddDays(7),
-        CreatorId = Guid.NewGuid()
-    };
-
     protected override async Task OnInitializedAsync()
     {
-        //Collection = await CardCollectionFacade.GetByIdAsync(Id);
-
-        mockCollection.Cards = mockCardList;
-        Collection = mockCollection;
-        CurrentCard = Collection.Cards.FirstOrDefault();
-
-        _startTime = DateTime.UtcNow;
-
-        _timer = new System.Timers.Timer(1000);
-        _timer.Elapsed += (_, _) =>
+        try
         {
-            Elapsed = DateTime.UtcNow - _startTime;
-            InvokeAsync(StateHasChanged);
-        };
-        _timer.Start();
+            // Load the collection with cards
+            Collection = await CardCollectionFacade.GetByIdAsync(Id);
+
+            if (Collection == null)
+            {
+                ErrorMessage = "Collection not found.";
+                IsLoading = false;
+                return;
+            }
+
+            // Start a lecture session
+            CurrentLecture = await LectureFacade.StartLectureAsync(Id);
+
+            if (CurrentLecture?.CardsPage?.Items == null || CurrentLecture.CardsPage.Items.Count == 0)
+            {
+                ErrorMessage = "No cards available in this collection.";
+                IsLoading = false;
+                return;
+            }
+
+            // Get the first card
+            CurrentCard = CurrentLecture.CardsPage.Items.FirstOrDefault();
+            CurrentIndex = 0;
+
+            // Start the timer
+            _startTime = DateTime.UtcNow;
+            _timer = new System.Timers.Timer(1000);
+            _timer.Elapsed += (_, _) =>
+            {
+                Elapsed = DateTime.UtcNow - _startTime;
+                InvokeAsync(StateHasChanged);
+            };
+            _timer.Start();
+
+            IsLoading = false;
+        }
+        catch (AccessTokenNotAvailableException ex)
+        {
+            ex.Redirect();
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Error loading collection: {ex.Message}";
+            IsLoading = false;
+        }
     }
 
     protected void ToggleCard() => ShowAnswer = !ShowAnswer;
 
-    protected void NextCard()
+    protected async Task AnswerCard(bool isCorrect)
     {
-        ShowAnswer = false;
-        CurrentIndex++;
+        if (CurrentLecture == null || CurrentCard == null)
+            return;
 
-        if(CurrentIndex < Collection.Cards.Count)
+        try
         {
-            CurrentCard = Collection.Cards[CurrentIndex];
+            // Create CardResult
+            var cardResultModel = new CardResultCreateModel
+            {
+                CardId = CurrentCard.Id,
+                LectureId = CurrentLecture.Id,
+                AnsweredAt = DateTime.UtcNow,
+                IsCorrect = isCorrect
+            };
+
+            await CardResultFacade.CreateAsync(cardResultModel);
+
+            // Move to next card
+            ShowAnswer = false;
+            CurrentIndex++;
+
+            if (CurrentIndex < CurrentLecture.CardsPage?.Items.Count)
+            {
+                CurrentCard = CurrentLecture.CardsPage.Items[CurrentIndex];
+            }
+            else
+            {
+                // All cards completed, end the lecture
+                await EndLecture();
+            }
         }
-        else
+        catch (Exception ex)
         {
-            CurrentCard = null;
-            _timer.Stop();
+            ErrorMessage = $"Error recording answer: {ex.Message}";
         }
     }
 
-    protected void Back()
+    protected async Task EndLecture()
     {
+        _timer.Stop();
+
+        try
+        {
+            if (CurrentLecture != null)
+            {
+                await LectureFacade.EndLectureAsync(CurrentLecture.Id);
+            }
+
+            NavigationManager.NavigateTo($"/collections/{Id}");
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Error ending lecture: {ex.Message}";
+        }
+    }
+
+    protected async Task Back()
+    {
+        _timer.Stop();
         NavigationManager.NavigateTo($"/collections/{Id}");
     }
 }

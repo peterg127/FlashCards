@@ -41,7 +41,7 @@ public class DbSeeder(FlashCardsDbContext dbContext, IOptions<DALOptions> option
 
     public IList<Guid> UserGuids { get; } = new List<Guid>
     {
-        new("5076d826-2ce5-4c74-b613-76165abbd617"),
+        new("312D1944-2125-4274-17C0-08DE41AE7C9F"),
         new("a417a088-e211-4c16-a08d-cd254a6faa27")
     };
 
