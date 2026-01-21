@@ -117,18 +117,8 @@ public class Index : PageModel
                         return Redirect(Input.ReturnUrl ?? "~/");
                     }
 
-                    if (Url.IsLocalUrl(Input.ReturnUrl))
-                    {
-                        return Redirect(Input.ReturnUrl);
-                    }
-                    else if (string.IsNullOrEmpty(Input.ReturnUrl))
-                    {
-                        return Redirect("~/");
-                    }
-                    else
-                    {
-                        throw new ArgumentException("invalid return URL");
-                    }
+                    // Redirect to Blazor home page after successful login
+                    return Redirect("https://localhost:7048");
                 }
             }
 
