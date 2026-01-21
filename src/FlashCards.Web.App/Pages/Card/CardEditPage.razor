@@ -1,18 +1,100 @@
 ﻿@page "/collections/{CollectionId:guid}/cards/{CardId:guid}/edit"
-
 @using FlashCards.Common.Objects.Models.Card
-@using FlashCards.Web.App.Components
+@using FlashCards.Common.Enums
 @inherits CardEditPageBase
 
-<h3 class="mb-4 text-grey fw-bold">Edit Card</h3>
+<div class="row g-4 justify-content-center">
+    <div class="col-12 col-sm-10 col-md-8 col-lg-6">
+        <div class="card shadow-sm card-body-custom p-4">
+            <h4 class="mb-4 text-grey fw-bold">Edit Card</h4>
 
-@if (Card is null)
-{
-    <p>Loading card...</p>
-}
-else
-{
-    <CardEditForm Model="Card"
-                  OnSubmit="HandleSubmit"
-                  OnCancel="HandleCancel" />
-}
+            @if (Card is null)
+            {
+                <div class="alert alert-info">
+                    <span class="spinner-border spinner-border-sm me-2"></span>
+                    <span>Loading card...</span>
+                </div>
+            }
+            else
+            {
+                <EditForm Model="Card" OnValidSubmit="HandleValidSubmit">
+                    <DataAnnotationsValidator />
+                    <ValidationSummary />
+
+                    <!-- Question Type -->
+                    <div class="mb-3">
+                        <label class="form-label text-grey">Question Type</label>
+                        <select class="form-select" @bind="Card.QuestionType">
+                            @foreach (var type in Enum.GetValues<CardQuestionType>())
+                            {
+                                <option value="@type">@type</option>
+                            }
+                        </select>
+                    </div>
+
+                    <!-- Conditional Inputs -->
+                    @if (Card.QuestionType == CardQuestionType.Text)
+                    {
+                        <div class="mb-3">
+                            <label class="form-label text-grey">Question Text</label>
+                            <input class="form-control" @bind="Card.QuestionText" placeholder="Enter question" />
+                        </div>
+                    }
+                    else if (Card.QuestionType == CardQuestionType.Image)
+                    {
+                        <div class="mb-3">
+                            <label class="form-label text-grey">Image URL</label>
+                            <input class="form-control" @bind="Card.QuestionImageUrl" placeholder="Enter image URL" />
+                        </div>
+                    }
+
+                    <!-- Answer Type -->
+                    <div class="mb-3">
+                        <label class="form-label text-grey">Answer Type</label>
+                        <select class="form-select" @bind="Card.AnswerType">
+                            @foreach (var type in Enum.GetValues<CardAnswerType>())
+                            {
+                                <option value="@type">@type</option>
+                            }
+                        </select>
+                    </div>
+
+                    <!-- Correct Answer Text -->
+                    <div class="mb-3">
+                        <label class="form-label text-grey">Correct Answer</label>
+                        <input class="form-control" @bind="Card.CorrectAnswerText" placeholder="Enter correct answer" />
+                    </div>
+
+                    <!-- Optional Description -->
+                    <div class="mb-3">
+                        <label class="form-label text-grey">Description</label>
+                        <textarea class="form-control" @bind="Card.Description" placeholder="Optional description"></textarea>
+                    </div>
+
+                    <!-- Error message -->
+                    @if (!string.IsNullOrEmpty(ErrorMessage))
+                    {
+                        <div class="alert alert-danger mt-3">@ErrorMessage</div>
+                    }
+
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary-custom" disabled="@IsSubmitting">
+                            @if (IsSubmitting)
+                            {
+                                <span class="spinner-border spinner-border-sm me-2"></span>
+                                <span>Saving...</span>
+                            }
+                            else
+                            {
+                                <span>Save</span>
+                            }
+                        </button>
+                        <button type="button" class="btn btn-secondary" @onclick="Cancel" disabled="@IsSubmitting">
+                            Cancel
+                        </button>
+                    </div>
+                </EditForm>
+            }
+        </div>
+    </div>
+</div>

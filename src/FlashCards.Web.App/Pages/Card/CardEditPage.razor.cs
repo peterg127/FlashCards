@@ -2,6 +2,7 @@
 using FlashCards.Common.Objects.Models.Card;
 using FlashCards.Web.BL.Facades;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
 
 namespace FlashCards.Web.App.Pages.Card
 {
@@ -14,8 +15,8 @@ namespace FlashCards.Web.App.Pages.Card
         [Inject] protected CardFacade CardFacade { get; set; } = null!;
 
         protected CardUpdateModel? Card { get; set; }
-
         protected string? ErrorMessage { get; set; }
+        protected bool IsSubmitting { get; set; } = false;
 
         protected override async Task OnInitializedAsync()
         {
@@ -41,31 +42,66 @@ namespace FlashCards.Web.App.Pages.Card
                     CardCollectionId = detail.CardCollectionId,
                 };
             }
+            catch (AccessTokenNotAvailableException ex)
+            {
+                ex.Redirect();
+            }
             catch (Exception ex)
             {
-                ErrorMessage = $"Failed to load collection: {ex.Message}";
+                ErrorMessage = $"Failed to load card: {ex.Message}";
             }
-
         }
 
-        protected async Task HandleSubmit(CardUpdateModel updatedCard)
+        protected async Task HandleValidSubmit()
         {
             if (Card is null)
                 return;
 
             try
             {
-                await CardFacade.UpdateAsync(updatedCard.Id, updatedCard);
+                // Validation
+                if (Card.QuestionType == CardQuestionType.Text && string.IsNullOrWhiteSpace(Card.QuestionText))
+                {
+                    ErrorMessage = "Question text is required.";
+                    return;
+                }
 
+                if (Card.QuestionType == CardQuestionType.Image && string.IsNullOrWhiteSpace(Card.QuestionImageUrl))
+                {
+                    ErrorMessage = "Image URL is required.";
+                    return;
+                }
+
+                if (string.IsNullOrWhiteSpace(Card.CorrectAnswerText))
+                {
+                    ErrorMessage = "Correct answer is required.";
+                    return;
+                }
+
+                IsSubmitting = true;
+                ErrorMessage = null;
+
+                // Update card via API
+                await CardFacade.UpdateAsync(Card.Id, Card);
+
+                // Navigate back to card management
                 NavigationManager.NavigateTo($"/collections/{CollectionId}/cards");
+            }
+            catch (AccessTokenNotAvailableException ex)
+            {
+                ex.Redirect();
             }
             catch (Exception ex)
             {
-                ErrorMessage = $"Failed to save to collection: {ex.Message}";
+                ErrorMessage = $"Failed to save card: {ex.Message}";
+            }
+            finally
+            {
+                IsSubmitting = false;
             }
         }
 
-        protected void HandleCancel()
+        protected void Cancel()
         {
             NavigationManager.NavigateTo($"/collections/{CollectionId}/cards");
         }

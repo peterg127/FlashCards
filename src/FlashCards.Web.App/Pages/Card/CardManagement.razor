@@ -2,7 +2,6 @@
 @using FlashCards.Common.Objects.Models.Card
 @using FlashCards.Common.Objects.Models.CardCollection
 @using FlashCards.Common.Enums
-@using FlashCards.Web.App.Components
 @inherits CardManagementPageBase
 
 <div class="row g-4 mt-4 mb-4">
@@ -26,8 +25,67 @@
                 <button class="btn btn-secondary" @onclick="GoBack">Back to Collections</button>
             </div>
 
-            <!-- Create Card Component -->
-            <CardCreateForm Model="NewCard" OnSubmit="AddCard" />
+            <!-- Create Card Form -->
+            <div class="card shadow-sm card-body-custom mb-4">
+                <h4 class="mb-3 text-grey fw-bold">Add New Card</h4>
+
+                <!-- Question Type Selector -->
+                <div class="mb-3">
+                    <label class="form-label text-grey">Question Type</label>
+                    <select class="form-select" @bind="NewCard.QuestionType">
+                        @foreach (CardQuestionType type in Enum.GetValues(typeof(CardQuestionType)))
+                        {
+                            <option value="@type">@type</option>
+                        }
+                    </select>
+                </div>
+
+                <!-- Conditional Question Inputs -->
+                @if (NewCard.QuestionType == CardQuestionType.Text)
+                {
+                    <div class="mb-3">
+                        <label class="form-label text-grey">Question Text</label>
+                        <input class="form-control" @bind="NewCard.QuestionText" placeholder="Enter question" />
+                    </div>
+                }
+                else if (NewCard.QuestionType == CardQuestionType.Image)
+                {
+                    <div class="mb-3">
+                        <label class="form-label text-grey">Image URL</label>
+                        <input class="form-control" @bind="NewCard.QuestionImageUrl" placeholder="Enter image URL" />
+                    </div>
+                }
+
+                <!-- Answer -->
+                <div class="mb-3">
+                    <label class="form-label text-grey">Correct Answer</label>
+                    <input class="form-control" @bind="NewCard.CorrectAnswerText" placeholder="Enter correct answer" />
+                </div>
+
+                <!-- Description -->
+                <div class="mb-3">
+                    <label class="form-label text-grey">Description (optional)</label>
+                    <input class="form-control" @bind="NewCard.Description" placeholder="Optional description" />
+                </div>
+
+                <!-- Error Message -->
+                @if (!string.IsNullOrEmpty(ErrorMessage))
+                {
+                    <div class="alert alert-danger" role="alert">@ErrorMessage</div>
+                }
+
+                <button class="btn btn-primary-custom mt-2" @onclick="AddCard" disabled="@IsSubmitting">
+                    @if (IsSubmitting)
+                    {
+                        <span class="spinner-border spinner-border-sm me-2"></span>
+                        <span>Adding...</span>
+                    }
+                    else
+                    {
+                        <span>Add Card</span>
+                    }
+                </button>
+            </div>
         </div>
 
         <div class="col-md-6">
@@ -42,22 +100,35 @@
                     @foreach (var card in Collection.Cards)
                     {
                         <div class="card shadow-sm card-body-custom mb-2">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div class="d-grid">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="flex-grow-1">
                                     @if (card.QuestionType == CardQuestionType.Text)
                                     {
-                                        <h5 class="card-title">@card.QuestionText</h5>
+                                        <h5 class="card-title text-grey">@card.QuestionText</h5>
+                                    }
+                                    else if (card.QuestionType == CardQuestionType.Image)
+                                    {
+                                        <p class="text-grey"><em>Image Question</em></p>
                                     }
                                 </div>
 
-                                <div class="d-flex gap-3">
-                                    <button class="btn btn-primary-custom" title="Edit"
-                                            @onclick="() => EditCard(card.Id)">
-                                        <i class="bi bi-pencil text-grey"></i>
+                                <div class="d-flex gap-2 ms-3">
+                                    <button class="btn btn-sm btn-primary-custom" title="Edit"
+                                            @onclick="() => EditCard(card.Id)"
+                                            disabled="@IsDeleting">
+                                        <i class="bi bi-pencil"></i>
                                     </button>
-                                    <button class="btn btn-wrong" title="delete"
-                                            @onclick="() => DeleteCard(card.Id)">
-                                        <i class="bi bi-trash text-grey"></i>
+                                    <button class="btn btn-sm btn-wrong" title="Delete"
+                                            @onclick="() => DeleteCard(card.Id)"
+                                            disabled="@IsDeleting">
+                                        @if (IsDeleting && DeletingCardId == card.Id)
+                                        {
+                                            <span class="spinner-border spinner-border-sm"></span>
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-trash"></i>
+                                        }
                                     </button>
                                 </div>
                             </div>
