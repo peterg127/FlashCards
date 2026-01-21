@@ -4,19 +4,30 @@
 
 @if(Collection == null)
 {
-	<h3 class="text-grey">Loading collection ...</h3>
+	<div class="text-center py-5">
+		<div class="spinner-border text-primary" role="status">
+			<span class="visually-hidden">Loading...</span>
+		</div>
+		<p class="text-white mt-3">Loading collection...</p>
+	</div>
 }
 else
 {
-	<div class="row mb-4">
-		<div class="col d-flex justify-content-between align-items-center">
-			<h2 class="text-grey fw-bold">Card Collection</h2>
-			<div class="d-flex gap-3">
-				<button class="btn btn-primary-custom"
+	<!-- Header Section -->
+	<div class="mb-4">
+		<div class="d-flex justify-content-between align-items-center">
+			<div>
+				<h1 class="text-white fw-bold mb-0">@Collection.Title</h1>
+				<p class="text-white small mt-1">
+					@(Collection.Creator?.GivenName ?? "Unknown") @(Collection.Creator?.Surname ?? "")
+				</p>
+			</div>
+			<div class="d-flex gap-2">
+				<button class="btn btn-primary-custom" title="Edit collection"
 						@onclick="EditCardCollection">
 					Edit
 				</button>
-				<button class="btn btn-wrong"
+				<button class="btn btn-danger" title="Delete collection"
 						@onclick="DeleteCard">
 					Delete
 				</button>
@@ -26,73 +37,164 @@ else
 
 	<hr class="section-divider" />
 
-	<div class="row mt-3 mb-4">
-		<div class="col-md-6">
-			<h4 class="text-grey"><strong>Title:</strong></h4>
-			<h5 class="text-grey">@Collection.Title</h5>
+	<!-- Collection Details Section -->
+	<div class="row mb-4">
+		<div class="col-md-4">
+			<div class="card shadow-sm card-body-custom">
+				<h5 class="text-white fw-bold mb-3">Collection Details</h5>
+				
+				@if (!string.IsNullOrWhiteSpace(Collection.Description))
+				{
+					<div class="mb-3">
+						<small class="text-white d-block mb-1">Description</small>
+						<p class="text-white mb-0">@Collection.Description</p>
+					</div>
+				}
 
-			<div class="d-flex gap-4">
-				<div>
-					<h4 class="text-grey"><strong>Start Time:</strong></h4>
-					<h5 class="text-grey">@Collection.CardsStartTime.ToString("d")</h5>
+				<div class="mb-3">
+					<small class="text-white d-block mb-1">Available From</small>
+					<p class="text-white mb-0">
+						@Collection.CardsStartTime.ToString("dddd, MMMM dd, yyyy")
+					</p>
 				</div>
+
 				<div>
-					<h4 class="text-grey"><strong>End Time:</strong></h4>
-					<h5 class="text-grey">@Collection.CardsEndTime.ToString("d")</h5>
+					<small class="text-white d-block mb-1">Available Until</small>
+					<p class="text-white mb-0">
+						@Collection.CardsEndTime.ToString("dddd, MMMM dd, yyyy")
+					</p>
+				</div>
+
+				<div class="mt-3 pt-3 border-top">
+					<button class="btn btn-primary-custom w-100" 
+							@onclick="@(() => Play(Id))"
+							style="height: 45px; font-weight: 500;">
+						Start Practicing
+					</button>
 				</div>
 			</div>
-
-			<h4 class="text-grey"><strong>Creator:</strong></h4>
-			@if(Collection.Creator != null)
-			{
-				<h5 class="text-grey">@Collection.Creator.GivenName @Collection.Creator.Surname</h5>
-			}	
-
-			<h4 class="text-grey"><strong>Description:</strong></h4>
-			<h5 class="text-grey">@Collection.Description</h5>
 		</div>
 
-		<div class="col-md-6">
-			<div class="d-flex justify-content-between align-items-center">
-				<h2 class="text-grey">Cards</h2>
-				<button class="btn btn-primary-custom"
-						@onclick="ManageCards">
-					Manage Cards
-				</button>
-			</div>
+		<!-- Cards Section -->
+		<div class="col-md-8">
+			<div class="card shadow-sm card-body-custom">
+				<div class="d-flex justify-content-between align-items-center mb-3">
+					<h5 class="text-white fw-bold mb-0">
+						Cards (@(Collection.Cards?.Count ?? 0))
+					</h5>
+					<button class="btn btn-primary-custom btn-sm" 
+							@onclick="ManageCards">
+						Manage
+					</button>
+				</div>
 
-			@if (Collection.Cards == null || !Collection.Cards.Any())
-			{
-				<h4 class="text-grey">No cards available.</h4>
-			}
-			else
-			{
-				<div class="cards-scroll">
-					@foreach (var card in Collection.Cards)
-					{
-						<div class="card shadow-sm card-body-custom mb-2">
-							@if (card.QuestionType == CardQuestionType.Text)
-							{
-								<h5 class="card-title">@card.QuestionText</h5>
-							}
-							@*
-							else if (card.QuestionType == CardQuestionType.Image)
+				<!-- Search Bar -->
+				@if (Collection.Cards != null && Collection.Cards.Any())
+				{
+					<div class="mb-3">
+						<input type="text" 
+							   class="form-control search-input" 
+							   placeholder="Search cards by question..."
+							   @bind="SearchQuery"
+							   @onkeyup="OnSearchInputChange" />
+						@if (!string.IsNullOrWhiteSpace(SearchQuery))
 						{
-							<img src="@card.QuestionImageUrl" class="img-fluid mb-2" />
+							<small class="text-white d-block mt-1">
+								Found: @FilteredCards.Count() of @Collection.Cards.Count cards
+							</small>
 						}
-						*@
-						</div>
-					}
-				</div>
-			}
-		</div>
-	</div>
+					</div>
+				}
 
-	<div class="d-flex justify-content-center">
-		<button class="btn btn-primary-custom"
-				@onclick="@(() => Play(Id))"
-				style="height: 50px; width: 100px; font-size: 25px">
-			Play
-		</button>
+				<!-- Cards List -->
+				@if (Collection.Cards == null || !Collection.Cards.Any())
+				{
+					<div class="text-center py-4">
+						<p class="text-white mt-3">No cards in this collection yet.</p>
+					</div>
+				}
+				else if (!FilteredCards.Any())
+				{
+					<div class="text-center py-4">
+						<p class="text-white mt-3">No cards match your search.</p>
+					</div>
+				}
+				else
+				{
+					<div class="cards-scroll">
+						@foreach (var card in FilteredCards)
+						{
+							<div class="card shadow-sm card-body-custom mb-2 card-item-hover">
+								<div class="d-flex justify-content-between align-items-start">
+									<div class="flex-grow-1">
+										@if (card.QuestionType == CardQuestionType.Text)
+										{
+											<h6 class="card-title text-white mb-2">
+												@card.QuestionText
+											</h6>
+										}
+										else if (card.QuestionType == CardQuestionType.Image)
+										{
+											<p class="text-white mb-2">
+												Image Question
+											</p>
+										}
+										
+									</div>
+									<span class="badge bg-light text-dark ms-2">@card.QuestionType</span>
+								</div>
+							</div>
+						}
+					</div>
+				}
+			</div>
+		</div>
 	</div>
 }
+
+<style>
+	.card-item-hover {
+		transition: all 0.2s ease;
+	}
+
+	.card-item-hover:hover {
+		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
+		transform: translateY(-2px);
+	}
+
+	.search-input {
+		border: 1px solid #ddd;
+		border-radius: 6px;
+		padding: 10px 12px;
+		font-size: 0.95rem;
+	}
+
+	.search-input:focus {
+		border-color: #007bff;
+		box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+	}
+
+	.cards-scroll {
+		max-height: 600px;
+		overflow-y: auto;
+		padding-right: 5px;
+	}
+
+	.cards-scroll::-webkit-scrollbar {
+		width: 6px;
+	}
+
+	.cards-scroll::-webkit-scrollbar-track {
+		background: #f1f1f1;
+		border-radius: 10px;
+	}
+
+	.cards-scroll::-webkit-scrollbar-thumb {
+		background: #888;
+		border-radius: 10px;
+	}
+
+	.cards-scroll::-webkit-scrollbar-thumb:hover {
+		background: #555;
+	}
+</style>
