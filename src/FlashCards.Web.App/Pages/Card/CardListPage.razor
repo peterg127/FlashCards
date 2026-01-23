@@ -1,0 +1,107 @@
+@page "/cards"
+@using FlashCards.Common.Objects.Models.Card
+@using FlashCards.Common.Enums
+@inherits CardListPageBase
+
+<div class="container mt-4">
+    @if (IsLoading)
+    {
+        <div class="alert alert-info">
+            <span class="spinner-border spinner-border-sm me-2"></span>
+            Loading cards...
+        </div>
+    }
+    else if (ErrorMessage != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <strong>Error:</strong> @ErrorMessage
+            <button type="button" class="btn-close" @onclick="() => ErrorMessage = null"></button>
+        </div>
+    }
+    else
+    {
+        <div class="row mb-4">
+            <h2 class="text-grey fw-bold">Your Cards</h2>
+        </div>
+
+        <!-- Search filter -->
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-md-6">
+                <div class="d-flex mb-4 search-bar-custom">
+                    <input type="text"
+                           class="form-control me-2"
+                           placeholder="Search cards ..."
+                           @bind="SearchQuery" />
+
+                    <button class="btn btn-primary-custom" type="button" @onclick="SearchAsync">
+                        Search
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col d-flex justify-content-between align-items-center">
+                <h2 class="text-grey fw-bold">Cards</h2>
+            </div>
+        </div>
+        <hr class="section-divider" />
+
+        @if (Cards == null || Cards.Count == 0)
+        {
+            <h3 class="text-grey">No cards found.</h3>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var card in Cards)
+                {
+                    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                        <div class="card shadow-sm h-100 card-body-custom">
+                            <h5 class="card-title">
+                                @if (card.QuestionType == CardQuestionType.Text)
+                                {
+                                    @card.QuestionText
+                                }
+                                else if (card.QuestionType == CardQuestionType.Image)
+                                {
+                                    <span class="badge bg-info">Image Question</span>
+                                }
+                                else if (card.QuestionType == CardQuestionType.MultipleChoice)
+                                {
+                                    <span class="badge bg-warning">Multiple Choice</span>
+                                }
+                            </h5>
+
+                            <p class="text-white small">
+                                Type: @card.QuestionType
+                            </p>
+
+                            <div class="d-grid gap-2 mt-3">
+                                <!-- Delete button only -->
+                                <button class="btn btn-danger"
+                                        @onclick="@(() => DeleteCard(card.Id))"
+                                        disabled="@IsLoading">
+                                    Delete
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Pagination -->
+            <div class="row mt-4">
+                <div class="col d-flex justify-content-center gap-2">
+                    <button class="btn btn-outline-primary" @onclick="PreviousPageAsync" disabled="@(CurrentPage == 1)">
+                        Previous
+                    </button>
+                    <span class="align-self-center">Page @CurrentPage</span>
+                    <button class="btn btn-outline-primary" @onclick="NextPageAsync" disabled="@(Cards.Count < PageSize)">
+                        Next
+                    </button>
+                </div>
+            </div>
+        }
+    }
+</div>

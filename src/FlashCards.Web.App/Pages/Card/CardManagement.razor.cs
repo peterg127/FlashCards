@@ -22,6 +22,7 @@ namespace FlashCards.Web.App.Pages.Card
         [Inject] protected IJSRuntime JSRuntime { get; set; } = null!;
 
         protected CardCollectionDetailModel? Collection { get; set; }
+        protected ICollection<CardCollectionListModel> UserCollections { get; set; } = new List<CardCollectionListModel>();
         protected CardCreateModel NewCard { get; set; } = new()
         {
             QuestionType = CardQuestionType.Text,
@@ -40,6 +41,11 @@ namespace FlashCards.Web.App.Pages.Card
         protected bool IsUnauthorized { get; set; } = false;
         protected bool IsLoading { get; set; } = true;
         protected Guid CurrentUserId { get; set; } = Guid.Empty;
+
+        // For change collection modal
+        protected bool ShowChangeCollectionModal { get; set; } = false;
+        protected Guid SelectedCardForMove { get; set; } = Guid.Empty;
+        protected Guid SelectedTargetCollection { get; set; } = Guid.Empty;
 
         protected override async Task OnInitializedAsync()
         {
@@ -72,6 +78,9 @@ namespace FlashCards.Web.App.Pages.Card
                     return;
                 }
 
+                // Load user's collections for move card functionality
+                await LoadUserCollectionsAsync();
+
                 IsLoading = false;
             }
             catch (AccessTokenNotAvailableException ex)
@@ -82,6 +91,26 @@ namespace FlashCards.Web.App.Pages.Card
             {
                 ErrorMessage = $"Failed to load collection: {ex.Message}";
                 IsLoading = false;
+            }
+        }
+
+        protected async Task LoadUserCollectionsAsync()
+        {
+            try
+            {
+                // Get all collections and filter to user's own collections
+                var allCollections = await CardCollectionFacade.GetAllAsync(
+                    page: 1,
+                    pageSize: 100
+                );
+
+                UserCollections = allCollections
+                    .Where(c => c.CreatorId == CurrentUserId)
+                    .ToList();
+            }
+            catch (Exception ex)
+            {
+                ErrorMessage = $"Failed to load collections: {ex.Message}";
             }
         }
 
@@ -181,6 +210,62 @@ namespace FlashCards.Web.App.Pages.Card
             {
                 IsDeleting = false;
                 DeletingCardId = Guid.Empty;
+            }
+        }
+
+        protected void OpenChangeCollectionModal(Guid cardId)
+        {
+            SelectedCardForMove = cardId;
+            SelectedTargetCollection = Guid.Empty;
+            ShowChangeCollectionModal = true;
+        }
+
+        protected void CloseChangeCollectionModal()
+        {
+            ShowChangeCollectionModal = false;
+            SelectedCardForMove = Guid.Empty;
+            SelectedTargetCollection = Guid.Empty;
+        }
+
+        protected async Task MoveCardToCollection()
+        {
+            try
+            {
+                if (SelectedTargetCollection == Guid.Empty)
+                {
+                    ErrorMessage = "Please select a target collection.";
+                    return;
+                }
+
+                if (SelectedTargetCollection == CollectionId)
+                {
+                    ErrorMessage = "Card is already in this collection.";
+                    return;
+                }
+
+                IsSubmitting = true;
+                ErrorMessage = null;
+
+                // Move card via API
+                await CardCollectionFacade.AddCardToCollectionAsync(SelectedCardForMove, SelectedTargetCollection);
+
+                // Reload collection
+                Collection = await CardCollectionFacade.GetByIdAsync(CollectionId);
+
+                CloseChangeCollectionModal();
+                StateHasChanged();
+            }
+            catch (AccessTokenNotAvailableException ex)
+            {
+                ex.Redirect();
+            }
+            catch (Exception ex)
+            {
+                ErrorMessage = $"Failed to move card: {ex.Message}";
+            }
+            finally
+            {
+                IsSubmitting = false;
             }
         }
 
