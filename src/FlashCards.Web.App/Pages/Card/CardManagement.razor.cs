@@ -51,7 +51,7 @@ namespace FlashCards.Web.App.Pages.Card
         {
             try
             {
-                // Get current user ID and roles
+                // Get current user ID
                 var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
                 var userIdClaim = authState.User.FindFirst(ClaimTypes.NameIdentifier) 
                     ?? authState.User.FindFirst("sub");
@@ -66,15 +66,6 @@ namespace FlashCards.Web.App.Pages.Card
                 if (Collection is null)
                 {
                     NavigationManager.NavigateTo("/collections");
-                    return;
-                }
-
-                // Check if current user is the creator or admin
-                var isAdmin = authState.User.IsInRole("admin");
-                if (Collection.CreatorId != CurrentUserId && !isAdmin)
-                {
-                    IsUnauthorized = true;
-                    IsLoading = false;
                     return;
                 }
 

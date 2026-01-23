@@ -12,18 +12,6 @@
             {
                 <h3 class="text-grey">Loading card details...</h3>
             }
-            else if (IsUnauthorized)
-            {
-                <div class="col-12">
-                    <div class="alert alert-danger">
-                        <h4>Unauthorized</h4>
-                        <p>You don't have permission to manage cards in this collection. Only the creator or admin can manage cards.</p>
-                        <button class="btn btn-secondary mt-2" @onclick="GoBack">
-                            Back to Collections
-                        </button>
-                    </div>
-                </div>
-            }
             else if (Collection is not null)
             {
                 <div class="col-md-6">

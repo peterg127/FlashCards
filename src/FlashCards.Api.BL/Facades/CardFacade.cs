@@ -9,11 +9,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FlashCards.Api.BL.Facades;
 
-public class CardFacade(ICardRepository cardRepository) 
+public class CardFacade(ICardRepository cardRepository, ICardCollectionRepository cardCollectionRepository) 
     : FacadeBase<ICardRepository, CardEntity>(cardRepository),
     ICardFacade
 {
     private readonly ICardRepository _cardRepository = cardRepository;
+    private readonly ICardCollectionRepository _cardCollectionRepository = cardCollectionRepository;
 
     public Task<List<CardListModel>> GetAllAsync(CardFilter filter, bool tracking = false)
     {
@@ -35,8 +36,21 @@ public class CardFacade(ICardRepository cardRepository)
             .GetCardsFilteredQuery(filter, tracking)
             .CountAsync()
             .ConfigureAwait(false);
+    
     public async Task<CardDetailModel> CreateAsync(CardCreateModel model, Guid creatorId)
     {
+        // Verify the user is the creator of the collection
+        var collection = await _cardCollectionRepository.GetByIdAsync(model.CardCollectionId);
+        if (collection is null)
+        {
+            throw new ArgumentException($"Card collection with ID '{model.CardCollectionId}' not found.");
+        }
+
+        if (collection.CreatorId != creatorId)
+        {
+            throw new UnauthorizedAccessException("You can only create cards in collections you own.");
+        }
+
         var entity = model.MapToEntity(creatorId);
         var createdEntity = await _cardRepository.InsertAsync(entity);
         return createdEntity.MapToDetailModel();

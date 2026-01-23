@@ -51,7 +51,7 @@ public class CardEndpoints : EndpointsBase
 
         cardEndpoints.MapPost(
                 "/",
-                async Task<Results<Ok<CardDetailModel>, BadRequest<string>>>(
+                async Task<Results<Ok<CardDetailModel>, BadRequest<string>, ForbidHttpResult, ProblemHttpResult>>(
                     [FromServices] ICardFacade cardFacade,
                     [FromServices] IHttpContextAccessor httpContextAccessor,
                     CardCreateModel model) =>
@@ -71,6 +71,14 @@ public class CardEndpoints : EndpointsBase
                     catch (ArgumentException ex)
                     {
                         return TypedResults.BadRequest(ex.Message);
+                    }
+                    catch (UnauthorizedAccessException)
+                    {
+                        return TypedResults.Forbid();
+                    }
+                    catch (Exception)
+                    {
+                        return TypedResults.Problem("An unexpected error occurred while creating the card.");
                     }
                 })
             .RequireAuthorization()
