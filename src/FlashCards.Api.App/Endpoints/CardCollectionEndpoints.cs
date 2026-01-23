@@ -158,7 +158,7 @@ public class CardCollectionEndpoints : EndpointsBase
                 {
                     return TypedResults.BadRequest(ex.Message);
                 }
-                catch (UnauthorizedAccessException)
+                catch (UnauthorizedAccessException ex)
                 {
                     return TypedResults.Forbid();
                 }

@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
 using Microsoft.JSInterop;
 using System.Security.Claims;
+using FlashCards.Web.BL;
 
 namespace FlashCards.Web.App.Pages.Card
 {
@@ -160,13 +161,22 @@ namespace FlashCards.Web.App.Pages.Card
             {
                 ex.Redirect();
             }
+            catch (ApiException ex) when (ex.StatusCode == 403)
+            {
+                ErrorMessage = "Only the creator of the collection or admin can add cards.";
+                IsSubmitting = false;
+            }
             catch (Exception ex)
             {
                 ErrorMessage = $"Failed to add card: {ex.Message}";
+                IsSubmitting = false;
             }
             finally
             {
-                IsSubmitting = false;
+                if (IsSubmitting)
+                {
+                    IsSubmitting = false;
+                }
             }
         }
 
