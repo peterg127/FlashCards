@@ -132,9 +132,22 @@ public class HomeBase : ComponentBase
         NavigationManager.NavigateTo($"collections/{collectionId}/play");
     }
 
-    protected void ShowCards(Guid collectionId)
+    protected async Task ShowCards(Guid collectionId)
     {
-        NavigationManager.NavigateTo($"collections/{collectionId}");
+        if (!IsAuthenticated)
+        {
+            ErrorMessage = "You must be logged in to view collection details. Please sign in.";
+            return;
+        }
+
+        try
+        {
+            NavigationManager.NavigateTo($"collections/{collectionId}");
+        }
+        catch (AccessTokenNotAvailableException ex)
+        {
+            ex.Redirect();
+        }
     }
 
     protected void CreateCardCollection()

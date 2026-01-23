@@ -45,7 +45,7 @@ public class CardCollectionEndpoints : EndpointsBase
 
         cardCollectionEndpoints.MapGet(
             "/{id:guid}",
-            async Task<Results<Ok<CardCollectionDetailModel>, NotFound>>(
+            async Task<Results<Ok<CardCollectionDetailModel>, NotFound, UnauthorizedHttpResult>>(
                 [FromServices] ICardCollectionFacade facade,
                 Guid id) =>
             {
@@ -54,6 +54,7 @@ public class CardCollectionEndpoints : EndpointsBase
                     ? TypedResults.Ok(result)
                     : TypedResults.NotFound();
             })
+            .RequireAuthorization()
             .WithName("GetCardCollectionById")
             .WithOpenApi();
 
