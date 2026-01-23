@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.Extensions.Options;
 using System.Globalization;
+using FlashCards.Api.App.Middlewares;
 using FlashCards.Common;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 
@@ -48,6 +49,10 @@ UseRouting(app);
 UseAuthenticationAndAuthorization(app);
 UseEndpoints(app);
 UseOpenApi(app);
+
+app.UseMiddleware<UserSyncMiddleware>();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.Run();
 return;
