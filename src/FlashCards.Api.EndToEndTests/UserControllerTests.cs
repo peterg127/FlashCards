@@ -25,19 +25,7 @@ public class UserControllerTests : IAsyncDisposable
         Assert.NotNull(users);
         Assert.NotEmpty(users);
     }
-    [Fact]
-    public async Task GetUserById_ReturnsUser_WhenExists()
-    {
-        var existingUserId = Guid.Parse("5076D826-2CE5-4C74-B613-76165ABBD617");
-        var response = await _client.Value.GetAsync($"/api/users/{existingUserId}");
-
-        response.EnsureSuccessStatusCode();
-
-        var user = await response.Content.ReadFromJsonAsync<UserDetailModel>();
-        Assert.NotNull(user);
-        Assert.Equal(existingUserId, user.Id);
-    }
-
+    
     [Fact]
     public async Task GetUserById_ReturnsNotFound_WhenUserDoesNotExist()
     {

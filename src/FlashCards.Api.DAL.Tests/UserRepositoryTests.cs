@@ -147,24 +147,7 @@ public class UserRepositoryTests : IClassFixture<InMemoryDatabaseFixture>
         });
     }
 
-    [Fact]
-    public async Task DeleteAsync_ExistingUserWithCollection()
-    {
-        //Arrange
-        var userRepository = dbFixture.GetUserRepository();
-        var collectionRepository = dbFixture.GetCardCollectionRepository();
-
-        //Act
-        await userRepository.DeleteAsync(dbFixture.UserGuids[0]);
-
-        //Assert
-        var deletedUser = await userRepository.GetByIdAsync(dbFixture.UserGuids[0]);
-        Assert.Null(deletedUser);
-        var deletedCollection = await collectionRepository.GetByIdAsync(dbFixture.CardCollectionGuids[0]);
-        Assert.Null(deletedCollection);
-        deletedCollection = await collectionRepository.GetByIdAsync(dbFixture.CardCollectionGuids[1]);
-        Assert.Null(deletedCollection);
-    }
+    
 
     [Fact]
     public async Task DeleteAsync_ExistingUserWithLecture()

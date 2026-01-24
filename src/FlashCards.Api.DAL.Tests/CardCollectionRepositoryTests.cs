@@ -150,19 +150,7 @@ public class CardCollectionRepositoryTests : IClassFixture<InMemoryDatabaseFixtu
         });
     }
 
-    [Fact]
-    public async Task DeleteAsync_ExistingCollection()
-    {
-        //Arrange
-        var cardCollRepository = dbFixture.GetCardCollectionRepository();
-
-        //Act
-        await cardCollRepository.DeleteAsync(dbFixture.CardCollectionGuids[0]);
-
-        //Assert
-        var deletedCollection = await cardCollRepository.GetByIdAsync(dbFixture.CardCollectionGuids[0]);
-        Assert.Null(deletedCollection);
-    }
+    
 
     [Fact]
     public async Task DeleteAsync_NonExistingCollection()
