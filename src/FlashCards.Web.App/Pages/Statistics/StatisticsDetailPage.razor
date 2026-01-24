@@ -1,0 +1,159 @@
+﻿@page "/statistics/{LectureId:guid}"
+@using FlashCards.Common.Objects.Models
+@using FlashCards.Common.Objects.Models.Lecture
+@using FlashCards.Common.Enums
+@inherits StatisticsDetailPageBase
+
+<div class="row g-4 justify-content-center">
+    <div class="col-12 col-lg-10">
+        @if (IsLoading)
+        {
+            <div class="alert alert-info">
+                <span class="spinner-border spinner-border-sm me-2"></span>
+                <span class="text-white">Loading lecture details...</span>
+            </div>
+        }
+        else if (ErrorMessage != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <strong class="text-white">Error:</strong> <span class="text-white">@ErrorMessage</span>
+                <button type="button" class="btn-close" @onclick="() => ErrorMessage = null"></button>
+            </div>
+        }
+        else if (StatisticsDetail?.Lecture != null)
+        {
+            var lecture = StatisticsDetail.Lecture;
+            var score = CalculateScore(lecture);
+            var percentage = CalculatePercentage(lecture);
+            var collectionTitle = Collection?.Title ?? "Loading...";
+
+            <!-- Header Section -->
+            <div class="card shadow-sm card-body-custom p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <h2 class="text-white fw-bold mb-2">@collectionTitle</h2>
+                        <p class="text-white mb-0">Session: @lecture.StartedAt.ToString("yyyy-MM-dd HH:mm")</p>
+                    </div>
+                    <span class="badge bg-success text-dark">@(lecture.IsCompleted ? "Completed" : "In Progress")</span>
+                </div>
+
+                <hr class="my-3" />
+
+                <!-- Overall Stats -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <div>
+                            <small class="text-white d-block">Duration</small>
+                            <h5 class="text-white fw-bold">@GetFormattedDuration(lecture.DurationSeconds)</h5>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div>
+                            <small class="text-white d-block">Correct Answers</small>
+                            <h5 class="text-white fw-bold">@score / @(lecture.CardsPage?.Items.Count ?? 0)</h5>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div>
+                            <small class="text-white d-block">Accuracy</small>
+                            <h5 class="text-white fw-bold">@percentage%</h5>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="mb-3">
+                    <small class="text-white d-block mb-2">Overall Progress</small>
+                    <div class="progress" style="height: 12px;">
+                        <div class="progress-bar" 
+                             role="progressbar" 
+                             style="width: @percentage%;" 
+                             aria-valuenow="@percentage" 
+                             aria-valuemin="0" 
+                             aria-valuemax="100">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cards Details Section -->
+            <div class="card shadow-sm card-body-custom p-4">
+                <h3 class="text-white fw-bold mb-4">Cards Review (@(lecture.CardsPage?.Items.Count ?? 0))</h3>
+
+                @if (lecture.CardsPage?.Items == null || lecture.CardsPage.Items.Count == 0)
+                {
+                    <p class="text-white">No cards in this lecture.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="text-dark">Question</th>
+                                    <th class="text-dark">Answer Type</th>
+                                    <th class="text-dark">Result</th>
+                                    <th class="text-dark">Answered At</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var card in lecture.CardsPage.Items)
+                                {
+                                    var cardResult = card.CardResults?.FirstOrDefault();
+                                    var isCorrect = cardResult?.IsCorrect;
+
+                                    var (badgeClass, displayText) = isCorrect switch
+                                    {
+                                        true => ("bg-success", "✓ Correct"),
+                                        false => ("bg-danger", "✗ Incorrect"),
+                                        null => ("bg-secondary", "⊘ Unanswered")
+                                    };
+
+                                    <tr>
+                                        <td>
+                                            <small class="text-dark">
+                                                @if (card.QuestionType == CardQuestionType.Text)
+                                                {
+                                                    @card.QuestionText
+                                                }
+                                                else if (card.QuestionType == CardQuestionType.Image)
+                                                {
+                                                    <em>Image Question</em>
+                                                }
+                                            </small>
+                                        </td>
+                                        <td>
+                                            <small class="text-dark">@card.AnswerType</small>
+                                        </td>
+                                        <td>
+                                            <span class="badge @badgeClass">@displayText</span>
+                                        </td>
+                                        <td>
+                                            <small class="text-dark">
+                                                @if (cardResult != null)
+                                                {
+                                                    @cardResult.AnsweredAt.ToString("yyyy-MM-dd HH:mm:ss")
+                                                }
+                                                else
+                                                {
+                                                    <em>—</em>
+                                                }
+                                            </small>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+
+            <!-- Back Button -->
+            <div class="mt-4 mb-4">
+                <button class="btn btn-secondary" @onclick="GoBack">
+                    <i class="bi bi-arrow-left"></i> Back to Statistics
+                </button>
+            </div>
+        }
+    </div>
+</div>

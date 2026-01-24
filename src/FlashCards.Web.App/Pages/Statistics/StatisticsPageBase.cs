@@ -61,54 +61,16 @@ public class StatisticsPageBase : ComponentBase
             : "Loading...";
     }
 
-    protected int CalculateScore(LectureDetailModel lecture)
+    protected int CalculateScore(LectureListModel lecture)
     {
-        if (lecture.CardsPage?.Items == null || lecture.CardsPage.Items.Count == 0)
-            return 0;
-
-        // Only count cards that are answered as correct (IsCorrect == true)
-        return lecture.CardsPage.Items
-            .Count(card => card.CardResults?.Any(cr => cr.IsCorrect == true) ?? false);
+        // Cannot calculate score from list model (no cards)
+        return 0;
     }
 
-    protected int CalculatePercentage(LectureDetailModel lecture)
+    protected int CalculatePercentage(LectureListModel lecture)
     {
-        if (lecture.CardsPage?.Items == null || lecture.CardsPage.Items.Count == 0)
-            return 0;
-
-        int totalCards = lecture.CardsPage.Items.Count;
-        int correctAnswers = CalculateScore(lecture);
-
-        return totalCards > 0 ? (int)((correctAnswers * 100) / totalCards) : 0;
-    }
-
-    // New method to count unanswered cards
-    protected int CalculateUnansweredCount(LectureDetailModel lecture)
-    {
-        if (lecture.CardsPage?.Items == null)
-            return 0;
-
-        return lecture.CardsPage.Items
-            .Count(card => card.CardResults == null || 
-                          card.CardResults.Count == 0 || 
-                          card.CardResults.All(cr => cr.IsCorrect == null));
-    }
-
-    protected bool HasUnansweredCards(LectureDetailModel lecture)
-    {
-        return CalculateUnansweredCount(lecture) > 0;
-    }
-
-    protected void ContinuePlaying(Guid lectureId)
-    {
-        // Navigate to play page with resume mode
-        NavigationManager.NavigateTo($"/collections/{GetLectureCollectionId(lectureId)}/play?resumeLectureId={lectureId}");
-    }
-
-    private Guid GetLectureCollectionId(Guid lectureId)
-    {
-        var lecture = Statistics?.Lectures?.Items?.FirstOrDefault(l => l.Id == lectureId);
-        return lecture?.CardCollectionId ?? Guid.Empty;
+        // Cannot calculate percentage from list model (no cards)
+        return 0;
     }
 
     protected string GetFormattedDuration(double? seconds)
@@ -129,7 +91,6 @@ public class StatisticsPageBase : ComponentBase
 
     protected void ViewLectureDetails(Guid lectureId)
     {
-        // You can implement detailed view if needed
-        NavigationManager.NavigateTo($"/lecture/{lectureId}");
+        NavigationManager.NavigateTo($"/statistics/{lectureId}");
     }
 }

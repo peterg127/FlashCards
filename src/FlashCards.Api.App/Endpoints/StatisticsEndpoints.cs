@@ -38,6 +38,41 @@ public class StatisticsEndpoints : EndpointsBase
             .WithName("GetUserStatistics")
             .WithOpenApi();
 
+        statisticsEndpoints.MapGet(
+                "/{lectureId:guid}",
+                async Task<Results<Ok<StatisticsDetailModel>, BadRequest<string>, NotFound, ForbidHttpResult>> (
+                    [FromServices] IStatisticsFacade facade,
+                    [FromServices] IHttpContextAccessor httpContextAccessor,
+                    Guid lectureId) =>
+                {
+                    try
+                    {
+                        var userId = GetUserId(httpContextAccessor);
+                        if (userId is null)
+                        {
+                            return TypedResults.BadRequest("Invalid or missing user ID.");
+                        }
+
+                        var stats = await facade.GetLectureStatisticsDetailAsync(lectureId, userId.Value);
+                        return TypedResults.Ok(stats);
+                    }
+                    catch (ArgumentException ex)
+                    {
+                        return TypedResults.BadRequest(ex.Message);
+                    }
+                    catch (KeyNotFoundException)
+                    {
+                        return TypedResults.NotFound();
+                    }
+                    catch (UnauthorizedAccessException)
+                    {
+                        return TypedResults.Forbid();
+                    }
+                })
+            .RequireAuthorization()
+            .WithName("GetLectureStatisticsDetail")
+            .WithOpenApi();
+
         return endpointRouteBuilder;
     }
 }

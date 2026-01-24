@@ -10,5 +10,5 @@ public record StatisticsModel : IWithId
     public int TotalLecturesCount { get; set; }
     public int TotalCardsReviewedCount { get; set; }
     public double? AverageLectureDurationSeconds { get; set; }
-    public PagedResult<LectureDetailModel>? Lectures { get; set; }
+    public PagedResult<LectureListModel>? Lectures { get; set; }
 }
