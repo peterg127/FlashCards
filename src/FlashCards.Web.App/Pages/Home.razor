@@ -66,6 +66,15 @@
                 </select>
             </div>
 
+            <div class="col-auto">
+                <label class="form-label text-white">Page Size</label>
+                <select class="form-select" @bind="Filter.PageSize">
+                    <option value="5">5</option>
+                    <option value="10">10</option>
+                    <option value="20">20</option>
+                </select>
+            </div>
+
             <div class="col-auto align-self-end">
                 <button class="btn btn-primary-custom" @onclick="ApplyFiltersAsync">
                     Apply
@@ -98,6 +107,29 @@
         }
         else
         {
+            <!-- Pagination Info -->
+            <div class="row mb-3">
+                <div class="col-12">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-white">
+                            Page <strong>@Filter.Page</strong> | Showing <strong>@Collections.Count</strong> collections
+                        </small>
+                        <div>
+                            <button class="btn btn-sm btn-outline-light" 
+                                    @onclick="PreviousPage"
+                                    disabled="@(Filter.Page <= 1)">
+                                ← Previous
+                            </button>
+                            <button class="btn btn-sm btn-outline-light ms-2" 
+                                    @onclick="NextPage"
+                                    disabled="@(Collections.Count < Filter.PageSize)">
+                                Next →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div class="row g-4">
                 @foreach (var collection in Collections)
                 {
@@ -137,6 +169,29 @@
                         </div>
                     </div>
                 }
+            </div>
+
+            <!-- Bottom Pagination -->
+            <div class="row mt-3">
+                <div class="col-12">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-white">
+                            Page <strong>@Filter.Page</strong>
+                        </small>
+                        <div>
+                            <button class="btn btn-sm btn-outline-light" 
+                                    @onclick="PreviousPage"
+                                    disabled="@(Filter.Page <= 1)">
+                                ← Previous
+                            </button>
+                            <button class="btn btn-sm btn-outline-light ms-2" 
+                                    @onclick="NextPage"
+                                    disabled="@(Collections.Count < Filter.PageSize)">
+                                Next →
+                            </button>
+                        </div>
+                    </div>
+                </div>
             </div>
         }
     }

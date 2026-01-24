@@ -12,7 +12,7 @@ public class HomeBase : ComponentBase
     [Inject] protected AuthenticationStateProvider AuthenticationStateProvider { get; set; } = null!;
 
     protected ICollection<CardCollectionListModel> Collections { get; set; } = new List<CardCollectionListModel>();
-    protected CardCollectionFilter Filter { get; set; } = new CardCollectionFilter();
+    protected CardCollectionFilter Filter { get; set; } = new CardCollectionFilter { Page = 1, PageSize = 10 };
     protected string? SearchQuery { get; set; }
     protected string SelectedSortField { get; set; } = "";
     protected bool IsAuthenticated { get; set; }
@@ -78,6 +78,8 @@ public class HomeBase : ComponentBase
 
     protected async Task ApplyFiltersAsync()
     {
+        Filter.Page = 1; // Reset to first page when applying filters
+
         // Update sort fields based on selected field
         if (!string.IsNullOrEmpty(SelectedSortField))
         {
@@ -90,6 +92,21 @@ public class HomeBase : ComponentBase
 
         await LoadCollectionsAsync();
         StateHasChanged();
+    }
+
+    protected async Task NextPage()
+    {
+        Filter.Page++;
+        await LoadCollectionsAsync();
+    }
+
+    protected async Task PreviousPage()
+    {
+        if (Filter.Page > 1)
+        {
+            Filter.Page--;
+            await LoadCollectionsAsync();
+        }
     }
 
     protected async Task SearchAsync()
