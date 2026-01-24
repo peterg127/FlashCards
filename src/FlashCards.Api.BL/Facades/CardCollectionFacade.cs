@@ -99,16 +99,38 @@ public class CardCollectionFacade(ICardCollectionRepository cardCollectionReposi
 
     public async Task<CardCollectionDetailModel?> AddCardToCardCollection(Guid cardId, Guid cardCollectionId, Guid creatorId, IList<string> userRoles)
     {
-        await ThrowIfWrongOwnerAndNotAdmin(cardId, userRoles, creatorId);
-
-        if (!await _cardCollectionRepository.ExistsAsync(cardCollectionId)) return null;
-
+        // Get the card to verify it exists
         var cardEntity = await cardRepository.GetByIdAsync(cardId);
-        if (cardEntity is null) return null;
+        if (cardEntity is null)
+            throw new ArgumentException($"Card with ID '{cardId}' not found.");
 
+        // Get the current collection to check permissions
+        var currentCollection = await _cardCollectionRepository.GetByIdAsync(cardEntity.CardCollectionId);
+        if (currentCollection is null)
+            throw new ArgumentException($"Current card collection with ID '{cardEntity.CardCollectionId}' not found.");
+
+        // Check if user is authorized to remove card from current collection
+        if (currentCollection.CreatorId != creatorId && !userRoles.Contains("admin"))
+        {
+            throw new UnauthorizedAccessException("Only the creator of the current collection or admin can move cards out.");
+        }
+
+        // Get the target collection to verify it exists
+        var targetCollection = await _cardCollectionRepository.GetByIdAsync(cardCollectionId);
+        if (targetCollection is null)
+            throw new ArgumentException($"Target card collection with ID '{cardCollectionId}' not found.");
+
+        // Check if user is authorized to add card to target collection
+        if (targetCollection.CreatorId != creatorId && !userRoles.Contains("admin"))
+        {
+            throw new UnauthorizedAccessException("Only the creator of the target collection or admin can add cards.");
+        }
+
+        // If card is already in the target collection, just return it
         if (cardEntity.CardCollectionId == cardCollectionId)
             return await GetByIdAsync(cardCollectionId);
 
+        // Move the card to the target collection
         cardEntity.CardCollectionId = cardCollectionId;
         await cardRepository.UpdateAsync(cardEntity);
             

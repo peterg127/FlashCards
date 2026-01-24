@@ -263,13 +263,22 @@ namespace FlashCards.Web.App.Pages.Card
             {
                 ex.Redirect();
             }
+            catch (ApiException ex) when (ex.StatusCode == 403)
+            {
+                ErrorMessage = "Only the creator of both collections or admin can move cards.";
+                IsSubmitting = false;
+            }
             catch (Exception ex)
             {
                 ErrorMessage = $"Failed to move card: {ex.Message}";
+                IsSubmitting = false;
             }
             finally
             {
-                IsSubmitting = false;
+                if (IsSubmitting)
+                {
+                    IsSubmitting = false;
+                }
             }
         }
 
