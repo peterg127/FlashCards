@@ -47,13 +47,14 @@ public class DbSeeder(FlashCardsDbContext dbContext, IOptions<DALOptions> option
 
     public async Task SeedAsync(CancellationToken cancellationToken = default)
     {
-        if(!await dbContext.Database.CanConnectAsync(cancellationToken))
+        if (!await dbContext.Database.CanConnectAsync(cancellationToken))
         {
             await dbContext.Database.MigrateAsync(cancellationToken);
         }
 
         if (options.Value.SeedDemoData)
         {
+            // Seed Users
             if (!dbContext.Users.Any())
             {
                 dbContext.Users.AddRange(
@@ -73,8 +74,11 @@ public class DbSeeder(FlashCardsDbContext dbContext, IOptions<DALOptions> option
                         Role = "Student",
                         CreatorId = UserGuids[1]
                     });
+
+                await dbContext.SaveChangesAsync(cancellationToken);
             }
 
+            // Seed CardCollections
             if (!dbContext.CardCollection.Any())
             {
                 dbContext.CardCollection.AddRange(
@@ -96,8 +100,11 @@ public class DbSeeder(FlashCardsDbContext dbContext, IOptions<DALOptions> option
                         Description = "Basic science trivia",
                         CreatorId = UserGuids[0]
                     });
+
+                await dbContext.SaveChangesAsync(cancellationToken);
             }
 
+            // Seed Cards
             if (!dbContext.Cards.Any())
             {
                 dbContext.Cards.AddRange(
@@ -160,6 +167,7 @@ public class DbSeeder(FlashCardsDbContext dbContext, IOptions<DALOptions> option
                     {
                         Id = CardGuids[5],
                         QuestionType = CardQuestionType.Image,
+                        QuestionImageUrl = "https://via.placeholder.com/300?text=H2O",
                         QuestionText = "What is the chemical symbol for water?",
                         AnswerType = CardAnswerType.None,
                         CorrectAnswerText = "H2O",
@@ -178,8 +186,11 @@ public class DbSeeder(FlashCardsDbContext dbContext, IOptions<DALOptions> option
                         CardCollectionId = CardCollectionGuids[1],
                         CreatorId = UserGuids[0]
                     });
+
+                await dbContext.SaveChangesAsync(cancellationToken);
             }
 
+            // Seed Lectures
             if (!dbContext.Lectures.Any())
             {
                 dbContext.Lectures.AddRange(
@@ -191,8 +202,11 @@ public class DbSeeder(FlashCardsDbContext dbContext, IOptions<DALOptions> option
                         CreatorId = UserGuids[1],
                         StartedAt = DateTimeOffset.UtcNow,
                     });
+
+                await dbContext.SaveChangesAsync(cancellationToken);
             }
 
+            // Seed CardResults (last, after all dependencies exist)
             if (!dbContext.CardResults.Any())
             {
                 dbContext.CardResults.AddRange(
@@ -220,9 +234,9 @@ public class DbSeeder(FlashCardsDbContext dbContext, IOptions<DALOptions> option
                         AnsweredAt = DateTime.UtcNow.AddMinutes(65),
                         CreatorId = UserGuids[1]
                     });
+
+                await dbContext.SaveChangesAsync(cancellationToken);
             }
         }
-
-        await dbContext.SaveChangesAsync(cancellationToken);
     }
 }

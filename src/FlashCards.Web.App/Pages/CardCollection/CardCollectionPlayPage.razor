@@ -1,5 +1,6 @@
 ﻿@page "/collections/{Id:guid}/play"
 @using FlashCards.Common.Objects.Models.CardCollection
+@using FlashCards.Common.Enums
 @inherits CardCollectionPlayBase
 
 @if (IsLoading)
@@ -44,7 +45,21 @@ else if (Collection != null && CurrentCard != null)
 		<div class="flashcard-wrapper" @onclick="ToggleCard">
 			<div class="flashcard @(ShowAnswer ? "flipped" : "")">
 				<div class="flashcard-face">
-					<h3>@CurrentCard.QuestionText</h3>
+					@if (CurrentCard.QuestionType == CardQuestionType.Text)
+					{
+						<h3>@CurrentCard.QuestionText</h3>
+					}
+					else if (CurrentCard.QuestionType == CardQuestionType.Image)
+					{
+						@if (!string.IsNullOrWhiteSpace(CurrentCard.QuestionImageUrl))
+						{
+							<img src="@CurrentCard.QuestionImageUrl" alt="Question Image" class="img-fluid rounded" style="max-height: 400px; width: 100%; object-fit: contain;" />
+						}
+						else
+						{
+							<p class="text-muted"><em>No image available</em></p>
+						}
+					}
 				</div>
 				<div class="flashcard-face back">
 					<h3>@CurrentCard.CorrectAnswerText</h3>

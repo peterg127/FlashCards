@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace FlashCards.Api.DAL.Migrations
 {
     [DbContext(typeof(FlashCardsDbContext))]
-    [Migration("20260121181145_InitialCreate")]
+    [Migration("20260124194921_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
