@@ -2,9 +2,11 @@
 using FlashCards.Common.Enums;
 using FlashCards.Common.Objects.Models.Card;
 using FlashCards.Common.Objects.Models.CardCollection;
+using FlashCards.Web.BL;
 using FlashCards.Web.BL.Facades;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
+using Microsoft.JSInterop;
 
 public class CardCollectionDetailBase : ComponentBase
 {
@@ -12,9 +14,11 @@ public class CardCollectionDetailBase : ComponentBase
 
     [Inject] protected CardCollectionFacade CardCollectionFacade { get; set; } = null!;
     [Inject] protected NavigationManager NavigationManager { get; set; } = null!;
+    [Inject] protected IJSRuntime JSRuntime { get; set; } = null!;
 
     protected CardCollectionDetailModel? Collection { get; set; }
     protected string? SearchQuery { get; set; }
+    protected string? ErrorMessage { get; set; }
     protected bool IsDeleting { get; set; } = false;
 
     protected override async Task OnInitializedAsync()
@@ -72,12 +76,14 @@ public class CardCollectionDetailBase : ComponentBase
 
     protected async Task DeleteCard()
     {
-        //if (!await ConfirmDelete())
+        if (!await ConfirmDelete())
             return;
 
         try
         {
             IsDeleting = true;
+            ErrorMessage = null;
+            
             await CardCollectionFacade.DeleteAsync(Id);
             NavigationManager.NavigateTo("/collections");
         }
@@ -85,18 +91,20 @@ public class CardCollectionDetailBase : ComponentBase
         {
             ex.Redirect();
         }
+        catch (ApiException ex) when (ex.StatusCode == 403)
+        {
+            ErrorMessage = "Only the creator of this collection or admin can delete it.";
+            IsDeleting = false;
+        }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error deleting collection: {ex.Message}");
-        }
-        finally
-        {
+            ErrorMessage = $"Failed to delete collection: {ex.Message}";
             IsDeleting = false;
         }
     }
 
-    //private Task<bool> ConfirmDelete()
-    //{
-    //    return Task<true>;
-    //}
+    private async Task<bool> ConfirmDelete()
+    {
+        return await JSRuntime.InvokeAsync<bool>("confirm", "Are you sure you want to delete this collection?");
+    }
 }

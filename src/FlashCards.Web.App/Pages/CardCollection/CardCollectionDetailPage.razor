@@ -28,8 +28,17 @@ else
 					Edit
 				</button>
 				<button class="btn btn-danger" title="Delete collection"
-						@onclick="DeleteCard">
-					Delete
+						@onclick="DeleteCard"
+						disabled="@IsDeleting">
+					@if (IsDeleting)
+					{
+						<span class="spinner-border spinner-border-sm me-2"></span>
+						<span>Deleting...</span>
+					}
+					else
+					{
+						<span>Delete</span>
+					}
 				</button>
 			</div>
 		</div>
@@ -150,6 +159,14 @@ else
 			</div>
 		</div>
 	</div>
+
+	@if (!string.IsNullOrEmpty(ErrorMessage))
+	{
+		<div class="alert alert-danger alert-dismissible fade show" role="alert">
+			<strong>Error:</strong> @ErrorMessage
+			<button type="button" class="btn-close" @onclick="() => ErrorMessage = null"></button>
+		</div>
+	}
 }
 
 <style>

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
 using System.Security.Claims;
+using FlashCards.Web.BL;
 
 namespace FlashCards.Web.App.Pages.CardCollection
 {
@@ -98,13 +99,22 @@ namespace FlashCards.Web.App.Pages.CardCollection
             {
                 ex.Redirect();
             }
+            catch (ApiException ex) when (ex.StatusCode == 403)
+            {
+                ErrorMessage = "Only the creator of this collection or admin can edit it.";
+                IsSubmitting = false;
+            }
             catch (Exception ex)
             {
                 ErrorMessage = $"Failed to save collection: {ex.Message}";
+                IsSubmitting = false;
             }
             finally
             {
-                IsSubmitting = false;
+                if (IsSubmitting)
+                {
+                    IsSubmitting = false;
+                }
             }
         }
 

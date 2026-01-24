@@ -1,99 +1,81 @@
 ﻿@page "/collections/{CollectionId:guid}/edit"
 @using FlashCards.Common.Objects.Models.CardCollection
-@using Microsoft.AspNetCore.Components.Authorization
 @inherits CardCollectionEditPageBase
 
-<AuthorizeView Context="authContext">
-    <Authorized>
-        <div class="row g-4 justify-content-center">
-            <div class="col-12 col-sm-10 col-md-8 col-lg-6">
-                <div class="card shadow-sm card-body-custom">
-                    @if (IsLoading)
-                    {
-                        <div class="alert alert-info">
-                            <span class="spinner-border spinner-border-sm me-2"></span>
-                            <span>Loading collection...</span>
-                        </div>
-                    }
-                    else if (IsUnauthorized)
-                    {
-                        <div class="alert alert-danger">
-                            <h4>Unauthorized</h4>
-                            <p>You don't have permission to edit this collection. Only the creator or admin can edit it.</p>
-                            <button class="btn btn-secondary mt-2" @onclick="GoBack">
-                                Back to Collections
-                            </button>
-                        </div>
-                    }
-                    else if (Collection is not null)
-                    {
-                        <h3 class="mb-4 text-grey fw-bold">Edit Card Collection</h3>
-
-                        <EditForm Model="Collection" OnValidSubmit="HandleValidSubmit" Context="editContext">
-                            <DataAnnotationsValidator />
-                            <ValidationSummary />
-
-                            <!-- Title -->
-                            <div class="mb-3">
-                                <label class="form-label text-grey">Title</label>
-                                <input class="form-control" @bind="Collection.Title" placeholder="Enter collection title" />
-                            </div>
-
-                            <!-- Description -->
-                            <div class="mb-3">
-                                <label class="form-label text-grey">Description</label>
-                                <textarea class="form-control" @bind="Collection.Description" placeholder="Optional description"></textarea>
-                            </div>
-
-                            <!-- Start Date -->
-                            <div class="mb-3">
-                                <label class="form-label text-grey">Start Time</label>
-                                <input type="date" class="form-control" @bind="Collection.CardsStartTime" />
-                            </div>
-
-                            <!-- End Date -->
-                            <div class="mb-3">
-                                <label class="form-label text-grey">End Time</label>
-                                <input type="date" class="form-control" @bind="Collection.CardsEndTime" />
-                            </div>
-
-                            <!-- Error message -->
-                            @if (!string.IsNullOrEmpty(ErrorMessage))
-                            {
-                                <div class="alert alert-danger mt-3">@ErrorMessage</div>
-                            }
-
-                            <div class="d-grid gap-2 mt-4">
-                                <button type="submit" class="btn btn-primary-custom" disabled="@IsSubmitting">
-                                    @if (IsSubmitting)
-                                    {
-                                        <span class="spinner-border spinner-border-sm me-2"></span>
-                                        <span>Saving...</span>
-                                    }
-                                    else
-                                    {
-                                        <span>Update</span>
-                                    }
-                                </button>
-                                <button type="button" class="btn btn-secondary" @onclick="Cancel" disabled="@IsSubmitting">
-                                    Cancel
-                                </button>
-                            </div>
-                        </EditForm>
-                    }
+<div class="row g-4 justify-content-center">
+    <div class="col-12 col-sm-10 col-md-8 col-lg-6">
+        <div class="card shadow-sm card-body-custom">
+            @if (IsLoading)
+            {
+                <div class="alert alert-info">
+                    <span class="spinner-border spinner-border-sm me-2"></span>
+                    Loading collection...
                 </div>
-            </div>
-        </div>
-    </Authorized>
-    <NotAuthorized>
-        <div class="row g-4 justify-content-center">
-            <div class="col-12 col-sm-10 col-md-8 col-lg-6">
+            }
+            else if (IsUnauthorized)
+            {
                 <div class="alert alert-danger">
-                    <h4>Authentication Required</h4>
-                    <p>You must be logged in to edit collections.</p>
-                    <a href="authentication/login" class="btn btn-primary mt-2">Login</a>
+                    <h4>Access Denied</h4>
+                    <p>You don't have permission to edit this collection. Only the creator or an admin can edit it.</p>
+                    <button class="btn btn-secondary mt-2" @onclick="GoBack">Go Back</button>
                 </div>
-            </div>
+            }
+            else if (Collection is not null)
+            {
+                <h3 class="mb-4 text-grey fw-bold">Edit Card Collection</h3>
+
+                <EditForm Model="Collection" OnValidSubmit="HandleValidSubmit">
+                    <DataAnnotationsValidator />
+                    <ValidationSummary />
+
+                    <!-- Title -->
+                    <div class="mb-3">
+                        <label class="form-label text-grey">Title</label>
+                        <input class="form-control" @bind="Collection.Title" placeholder="Enter collection title" />
+                    </div>
+
+                    <!-- Description -->
+                    <div class="mb-3">
+                        <label class="form-label text-grey">Description</label>
+                        <textarea class="form-control" @bind="Collection.Description" placeholder="Optional description"></textarea>
+                    </div>
+
+                    <!-- Start Date -->
+                    <div class="mb-3">
+                        <label class="form-label text-grey">Start Date</label>
+                        <input type="date" class="form-control" @bind="Collection.CardsStartTime" />
+                    </div>
+
+                    <!-- End Date -->
+                    <div class="mb-3">
+                        <label class="form-label text-grey">End Date</label>
+                        <input type="date" class="form-control" @bind="Collection.CardsEndTime" />
+                    </div>
+
+                    <!-- Error message -->
+                    @if (!string.IsNullOrEmpty(ErrorMessage))
+                    {
+                        <div class="alert alert-danger mt-3">@ErrorMessage</div>
+                    }
+
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary-custom" disabled="@IsSubmitting">
+                            @if (IsSubmitting)
+                            {
+                                <span class="spinner-border spinner-border-sm me-2"></span>
+                                <span>Saving...</span>
+                            }
+                            else
+                            {
+                                <span>Save</span>
+                            }
+                        </button>
+                        <button type="button" class="btn btn-secondary" @onclick="Cancel" disabled="@IsSubmitting">
+                            Cancel
+                        </button>
+                    </div>
+                </EditForm>
+            }
         </div>
-    </NotAuthorized>
-</AuthorizeView>
+    </div>
+</div>
