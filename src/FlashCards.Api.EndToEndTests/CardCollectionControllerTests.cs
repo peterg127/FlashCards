@@ -48,8 +48,8 @@ public class CardCollectionControllerTests : IAsyncDisposable
     //    Assert.Equal(System.Net.HttpStatusCode.NotFound, response.StatusCode);
     //}
 
-    //public async ValueTask DisposeAsync()
-    //{
-    //    await _application.DisposeAsync();
-    //}
+    public async ValueTask DisposeAsync()
+    {
+        await _application.DisposeAsync();
+    }
 }
