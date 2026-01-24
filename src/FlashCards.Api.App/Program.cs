@@ -45,8 +45,6 @@ using (var scope = app.Services.CreateScope())
     
     try
     {
-        logger.LogInformation("Applying database migrations...");
-        await dbContext.Database.EnsureDeletedAsync();
         await dbContext.Database.MigrateAsync();
         logger.LogInformation("Database migrations applied successfully.");
 
