@@ -20,11 +20,10 @@ var builder = WebApplication.CreateBuilder(args);
 // Configure options
 ConfigureCors(builder.Services);
 ConfigureLocalization(builder.Services);
-// Configure validation
-
 ConfigureOpenApiDocuments(builder.Services);
 ConfigureDependencies(builder.Services, builder.Configuration);
 ConfigureAuthentication(builder.Services, builder.Configuration);
+
 // Register facades and other services
 builder.Services.AddScoped<ICardFacade, CardFacade>();
 builder.Services.AddScoped<IUserFacade, UserFacade>();
@@ -38,43 +37,42 @@ builder.Services.Configure<DALOptions>(builder.Configuration.GetSection("DALOpti
 // Build app
 var app = builder.Build();
 
-// Apply migrations automatically
+// Apply migrations and seed database BEFORE middleware setup
 using (var scope = app.Services.CreateScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<FlashCardsDbContext>();
+    var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+    
     try
     {
+        logger.LogInformation("Applying database migrations...");
         await dbContext.Database.MigrateAsync();
+        logger.LogInformation("Database migrations applied successfully.");
 
         // Seed the database if needed
         var seeder = scope.ServiceProvider.GetRequiredService<IDbSeeder>();
-        seeder.Seed();
+        logger.LogInformation("Seeding database...");
+        await seeder.SeedAsync();
+        logger.LogInformation("Database seeding completed.");
     }
     catch (Exception ex)
     {
-        var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
-        logger.LogError(ex, "An error occurred while migrating the database.");
+        logger.LogError(ex, "An error occurred while migrating/seeding the database.");
         throw;
     }
 }
 
-// Seed database
-using (var scope = app.Services.CreateScope())
-{
-    var seeder = scope.ServiceProvider.GetRequiredService<IDbSeeder>();
-    await seeder.SeedAsync();
-}
-
+// Setup middleware pipeline
 UseSecurityFeatures(app);
 UseLocalization(app);
 UseRouting(app);
 UseAuthenticationAndAuthorization(app);
+
+// Add middleware AFTER migrations complete
+app.UseMiddleware<UserSyncMiddleware>();
+
 UseEndpoints(app);
 UseOpenApi(app);
-
-app.UseMiddleware<UserSyncMiddleware>();
-app.UseAuthentication();
-app.UseAuthorization();
 
 app.Run();
 return;
@@ -90,7 +88,6 @@ static void ConfigureCors(IServiceCollection services)
     });
 }
 
-
 void ConfigureAuthentication(IServiceCollection services, IConfiguration config)
 {
     var authority = config["IdentityOptions:Authority"];
@@ -103,10 +100,8 @@ void ConfigureAuthentication(IServiceCollection services, IConfiguration config)
         });
 
     services.AddAuthorizationBuilder();
-
     services.AddHttpContextAccessor();
 }
-
 
 static void ConfigureLocalization(IServiceCollection serviceCollection)
 {
@@ -147,6 +142,7 @@ static void UseRouting(IApplicationBuilder application)
 {
     application.UseRouting();
 }
+
 static void UseAuthenticationAndAuthorization(IApplicationBuilder application)
 {
     application.UseAuthentication();
@@ -157,8 +153,6 @@ static void UseEndpoints(WebApplication application)
 {
     var endpointsBase = application.MapGroup("api")
         .WithOpenApi();
-
-    var identityOptions = application.Services.GetRequiredService<IOptions<IdentityOptions>>();
 
     endpointsBase.UseCardEndpoints();
     endpointsBase.UseCardCollectionEndpoints();
