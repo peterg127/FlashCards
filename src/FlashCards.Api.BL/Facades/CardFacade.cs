@@ -37,7 +37,7 @@ public class CardFacade(ICardRepository cardRepository, ICardCollectionRepositor
             .CountAsync()
             .ConfigureAwait(false);
     
-    public async Task<CardDetailModel> CreateAsync(CardCreateModel model, Guid creatorId)
+    public async Task<CardDetailModel> CreateAsync(CardCreateModel model, Guid creatorId, IList<string> userRoles)
     {
         // Verify the user is the creator of the collection
         var collection = await _cardCollectionRepository.GetByIdAsync(model.CardCollectionId);
@@ -46,9 +46,9 @@ public class CardFacade(ICardRepository cardRepository, ICardCollectionRepositor
             throw new ArgumentException($"Card collection with ID '{model.CardCollectionId}' not found.");
         }
 
-        if (collection.CreatorId != creatorId)
+        if (collection.CreatorId != creatorId && !userRoles.Contains("admin"))
         {
-            throw new UnauthorizedAccessException("You can only create cards in collections you own.");
+            throw new UnauthorizedAccessException("Only the creator of the collection or admin can add cards.");
         }
 
         var entity = model.MapToEntity(creatorId);
@@ -58,14 +58,26 @@ public class CardFacade(ICardRepository cardRepository, ICardCollectionRepositor
 
     public async Task<CardDetailModel?> UpdateAsync(CardUpdateModel model, Guid creatorId, IList<string> userRoles)
     {
-        await ThrowIfWrongOwnerAndNotAdmin(model.Id, userRoles, creatorId);
+        // Get the card to check its collection
+        var card = await _cardRepository.GetByIdAsync(model.Id);
+        if (card is null)
+            return null;
 
-        var entity = await _cardRepository.GetByIdAsync(model.Id);
-        if (entity is null) return null;
+        // Get the collection to check permissions
+        var collection = await _cardCollectionRepository.GetByIdAsync(card.CardCollectionId);
+        if (collection is null)
+        {
+            throw new ArgumentException($"Card collection with ID '{card.CardCollectionId}' not found.");
+        }
 
-        model.MapToEntity(entity);
+        if (collection.CreatorId != creatorId && !userRoles.Contains("admin"))
+        {
+            throw new UnauthorizedAccessException("Only the creator of the collection or admin can edit cards.");
+        }
 
-        var updatedEntity = await _cardRepository.UpdateAsync(entity);
+        model.MapToEntity(card);
+
+        var updatedEntity = await _cardRepository.UpdateAsync(card);
 
         return updatedEntity.MapToDetailModel();
     }
@@ -73,7 +85,6 @@ public class CardFacade(ICardRepository cardRepository, ICardCollectionRepositor
     public async Task<bool> DeleteAsync(Guid id, Guid creatorId, IList<string> userRoles)
     {
         await ThrowIfWrongOwnerAndNotAdmin(id, userRoles, creatorId);
-
 
         var exists = await _cardRepository.ExistsAsync(id);
         if (!exists) 

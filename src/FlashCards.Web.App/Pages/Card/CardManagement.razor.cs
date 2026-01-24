@@ -203,12 +203,15 @@ namespace FlashCards.Web.App.Pages.Card
             {
                 ex.Redirect();
             }
+            catch (ApiException ex) when (ex.StatusCode == 403)
+            {
+                ErrorMessage = "Only the creator of the collection or admin can delete cards.";
+                IsDeleting = false;
+                DeletingCardId = Guid.Empty;
+            }
             catch (Exception ex)
             {
                 ErrorMessage = $"Failed to delete card: {ex.Message}";
-            }
-            finally
-            {
                 IsDeleting = false;
                 DeletingCardId = Guid.Empty;
             }

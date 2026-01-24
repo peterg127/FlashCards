@@ -59,13 +59,14 @@ public class CardEndpoints : EndpointsBase
                     try
                     {
                         var userId = GetUserId(httpContextAccessor);
+                        var userRoles = GetUserRoles(httpContextAccessor);
 
                         if (userId is null)
                         {
                             return TypedResults.BadRequest("Invalid or missing user ID.");
                         }
 
-                        var result = await cardFacade.CreateAsync(model, userId.Value);
+                        var result = await cardFacade.CreateAsync(model, userId.Value, userRoles);
                         return TypedResults.Ok(result);
                     }
                     catch (ArgumentException ex)

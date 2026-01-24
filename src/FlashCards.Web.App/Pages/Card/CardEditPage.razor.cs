@@ -1,5 +1,6 @@
 ﻿using FlashCards.Common.Enums;
 using FlashCards.Common.Objects.Models.Card;
+using FlashCards.Web.BL;
 using FlashCards.Web.BL.Facades;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
@@ -91,13 +92,22 @@ namespace FlashCards.Web.App.Pages.Card
             {
                 ex.Redirect();
             }
+            catch (ApiException ex) when (ex.StatusCode == 403)
+            {
+                ErrorMessage = "Only the creator of the collection or admin can edit cards.";
+                IsSubmitting = false;
+            }
             catch (Exception ex)
             {
                 ErrorMessage = $"Failed to save card: {ex.Message}";
+                IsSubmitting = false;
             }
             finally
             {
-                IsSubmitting = false;
+                if (IsSubmitting)
+                {
+                    IsSubmitting = false;
+                }
             }
         }
 
