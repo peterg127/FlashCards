@@ -3445,11 +3445,11 @@ namespace FlashCards.Web.BL
     public partial interface IStatisticsApiClient : IApiClient
     {
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<StatisticsModel> StatisticsGetAsync();
+        System.Threading.Tasks.Task<StatisticsModel> StatisticsGetAsync(int? page, int? pageSize, bool? ascending, System.Collections.Generic.IEnumerable<string> sortFields, bool? isCompleted, System.DateTimeOffset? startedAtFrom, System.DateTimeOffset? startedAtTo, string cardCollectionTitle);
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<StatisticsModel> StatisticsGetAsync(System.Threading.CancellationToken cancellationToken);
+        System.Threading.Tasks.Task<StatisticsModel> StatisticsGetAsync(int? page, int? pageSize, bool? ascending, System.Collections.Generic.IEnumerable<string> sortFields, bool? isCompleted, System.DateTimeOffset? startedAtFrom, System.DateTimeOffset? startedAtTo, string cardCollectionTitle, System.Threading.CancellationToken cancellationToken);
 
         /// <exception cref="ApiException">A server side error occurred.</exception>
         System.Threading.Tasks.Task<StatisticsDetailModel> StatisticsGetAsync(System.Guid lectureId);
@@ -3509,14 +3509,14 @@ namespace FlashCards.Web.BL
         partial void ProcessResponse(System.Net.Http.HttpClient client, System.Net.Http.HttpResponseMessage response);
 
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual System.Threading.Tasks.Task<StatisticsModel> StatisticsGetAsync()
+        public virtual System.Threading.Tasks.Task<StatisticsModel> StatisticsGetAsync(int? page, int? pageSize, bool? ascending, System.Collections.Generic.IEnumerable<string> sortFields, bool? isCompleted, System.DateTimeOffset? startedAtFrom, System.DateTimeOffset? startedAtTo, string cardCollectionTitle)
         {
-            return StatisticsGetAsync(System.Threading.CancellationToken.None);
+            return StatisticsGetAsync(page, pageSize, ascending, sortFields, isCompleted, startedAtFrom, startedAtTo, cardCollectionTitle, System.Threading.CancellationToken.None);
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<StatisticsModel> StatisticsGetAsync(System.Threading.CancellationToken cancellationToken)
+        public virtual async System.Threading.Tasks.Task<StatisticsModel> StatisticsGetAsync(int? page, int? pageSize, bool? ascending, System.Collections.Generic.IEnumerable<string> sortFields, bool? isCompleted, System.DateTimeOffset? startedAtFrom, System.DateTimeOffset? startedAtTo, string cardCollectionTitle, System.Threading.CancellationToken cancellationToken)
         {
             var client_ = _httpClient;
             var disposeClient_ = false;
@@ -3531,6 +3531,40 @@ namespace FlashCards.Web.BL
                     if (!string.IsNullOrEmpty(_baseUrl)) urlBuilder_.Append(_baseUrl);
                     // Operation Path: "api/statistics"
                     urlBuilder_.Append("api/statistics");
+                    urlBuilder_.Append('?');
+                    if (page != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("page")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(page, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (pageSize != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("pageSize")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(pageSize, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (ascending != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("ascending")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(ascending, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (sortFields != null)
+                    {
+                        foreach (var item_ in sortFields) { urlBuilder_.Append(System.Uri.EscapeDataString("sortFields")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(item_, System.Globalization.CultureInfo.InvariantCulture))).Append('&'); }
+                    }
+                    if (isCompleted != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("isCompleted")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(isCompleted, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (startedAtFrom != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("startedAtFrom")).Append('=').Append(System.Uri.EscapeDataString(startedAtFrom.Value.ToString("s", System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (startedAtTo != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("startedAtTo")).Append('=').Append(System.Uri.EscapeDataString(startedAtTo.Value.ToString("s", System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    if (cardCollectionTitle != null)
+                    {
+                        urlBuilder_.Append(System.Uri.EscapeDataString("cardCollectionTitle")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(cardCollectionTitle, System.Globalization.CultureInfo.InvariantCulture))).Append('&');
+                    }
+                    urlBuilder_.Length--;
 
                     PrepareRequest(client_, request_, urlBuilder_);
 

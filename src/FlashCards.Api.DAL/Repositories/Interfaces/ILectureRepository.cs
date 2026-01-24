@@ -5,5 +5,5 @@ namespace FlashCards.Api.DAL.Repositories.Interfaces;
 
 public interface ILectureRepository : IRepository<LectureEntity>
 {
-    public IQueryable<LectureEntity> GetLecturesFilteredQuery(LectureFilter filter, bool tracking = false);
+    IQueryable<LectureEntity> GetLecturesFilteredQuery(LectureFilter filter, bool tracking = false);
 }

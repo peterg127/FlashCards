@@ -19,13 +19,52 @@ public class StatisticsPageBase : ComponentBase
     protected string? ErrorMessage { get; set; }
     protected Guid? DeletingLectureId { get; set; }
 
+    // Filter properties
+    protected int Page { get; set; } = 1;
+    protected int PageSize { get; set; } = 10;
+    protected bool Ascending { get; set; } = true;
+    protected string SelectedSortField { get; set; } = "";
+    protected bool? IsCompletedFilter { get; set; }
+    protected DateTimeOffset? SessionDateFilter { get; set; }
+    protected string? CollectionTitleFilter { get; set; }
+
     private Dictionary<Guid, CardCollectionDetailModel> collectionCache = new();
 
     protected override async Task OnInitializedAsync()
     {
+        await LoadStatisticsAsync();
+    }
+
+    protected async Task LoadStatisticsAsync()
+    {
         try
         {
-            Statistics = await StatisticsFacade.GetUserStatisticsAsync();
+            IsLoading = true;
+            ErrorMessage = null;
+
+            var sortFields = string.IsNullOrEmpty(SelectedSortField) 
+                ? null 
+                : new[] { SelectedSortField };
+
+            // Convert single date to a date range (entire day)
+            DateTimeOffset? startedAtFrom = null;
+            DateTimeOffset? startedAtTo = null;
+
+            if (SessionDateFilter.HasValue)
+            {
+                startedAtFrom = SessionDateFilter.Value.Date;
+                startedAtTo = SessionDateFilter.Value.Date.AddDays(1).AddTicks(-1);
+            }
+
+            Statistics = await StatisticsFacade.GetUserStatisticsAsync(
+                page: Page,
+                pageSize: PageSize,
+                ascending: Ascending,
+                sortFields: sortFields,
+                isCompleted: IsCompletedFilter,
+                startedAtFrom: startedAtFrom,
+                startedAtTo: startedAtTo,
+                cardCollectionTitle: CollectionTitleFilter);
 
             if (Statistics?.Lectures?.Items != null)
             {
@@ -109,6 +148,46 @@ public class StatisticsPageBase : ComponentBase
         {
             ErrorMessage = $"Error deleting lecture: {ex.Message}";
             DeletingLectureId = null;
+        }
+    }
+
+    protected async Task ApplyFiltersAsync()
+    {
+        Page = 1; // Reset to first page when applying filters
+        await LoadStatisticsAsync();
+    }
+
+    protected async Task NextPage()
+    {
+        Page++;
+        await LoadStatisticsAsync();
+    }
+
+    protected async Task PreviousPage()
+    {
+        if (Page > 1)
+        {
+            Page--;
+            await LoadStatisticsAsync();
+        }
+    }
+
+    protected void OnSortOrderChanged(ChangeEventArgs e)
+    {
+        if (bool.TryParse(e.Value?.ToString(), out var isAscending))
+        {
+            Ascending = isAscending;
+        }
+    }
+
+    protected void OnCompletedFilterChanged(ChangeEventArgs e)
+    {
+        if (e.Value is string strValue)
+        {
+            if (strValue == "")
+                IsCompletedFilter = null;
+            else if (bool.TryParse(strValue, out var boolValue))
+                IsCompletedFilter = boolValue;
         }
     }
 }

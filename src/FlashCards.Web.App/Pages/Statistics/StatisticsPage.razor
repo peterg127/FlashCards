@@ -3,119 +3,225 @@
 @using FlashCards.Common.Objects.Models.Lecture
 @inherits StatisticsPageBase
 
-@if (IsLoading)
-{
-    <div class="alert alert-info">
-        <span class="spinner-border spinner-border-sm me-2"></span>
-        <span class="text-white">Loading statistics...</span>
-    </div>
-}
-else if (ErrorMessage != null)
-{
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        <strong class="text-white">Error:</strong> <span class="text-white">@ErrorMessage</span>
-        <button type="button" class="btn-close" @onclick="() => ErrorMessage = null"></button>
-    </div>
-}
-else if (Statistics != null)
-{
-    <!-- Summary Section -->
-    <div class="row mb-5">
-        <h2 class="text-white fw-bold mb-4">Your Statistics</h2>
-        
-        <div class="col-md-4">
-            <div class="card shadow-sm card-body-custom h-100">
-                <h5 class="text-white">Total Lectures</h5>
-                <h2 class="text-white fw-bold">@Statistics.TotalLecturesCount</h2>
+<div class="container-fluid mt-4">
+    @if (IsLoading)
+    {
+        <div class="alert alert-info">
+            <span class="spinner-border spinner-border-sm me-2"></span>
+            <span class="text-white">Loading statistics...</span>
+        </div>
+    }
+    else if (ErrorMessage != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <strong class="text-white">Error:</strong> <span class="text-white">@ErrorMessage</span>
+            <button type="button" class="btn-close" @onclick="() => ErrorMessage = null"></button>
+        </div>
+    }
+    else if (Statistics != null)
+    {
+        <!-- Summary Section -->
+        <div class="row mb-5">
+            <h2 class="text-white fw-bold mb-4">Your Statistics</h2>
+            
+            <div class="col-md-4">
+                <div class="card shadow-sm card-body-custom h-100">
+                    <h5 class="text-white">Total Lectures</h5>
+                    <h2 class="text-white fw-bold">@Statistics.TotalLecturesCount</h2>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm card-body-custom h-100">
+                    <h5 class="text-white">Cards Reviewed</h5>
+                    <h2 class="text-white fw-bold">@Statistics.TotalCardsReviewedCount</h2>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm card-body-custom h-100">
+                    <h5 class="text-white">Avg Duration</h5>
+                    <h2 class="text-white fw-bold">@GetFormattedDuration(Statistics.AverageLectureDurationSeconds)</h2>
+                </div>
             </div>
         </div>
 
-        <div class="col-md-4">
-            <div class="card shadow-sm card-body-custom h-100">
-                <h5 class="text-white">Cards Reviewed</h5>
-                <h2 class="text-white fw-bold">@Statistics.TotalCardsReviewedCount</h2>
+        <hr class="section-divider" />
+
+        <!-- Filters Section -->
+        <div class="row g-3 mb-4 mt-4">
+            <div class="col-auto">
+                <label class="form-label text-white">Status</label>
+                <select class="form-select" @onchange="OnCompletedFilterChanged">
+                    <option value="">-- All --</option>
+                    <option value="true">Completed</option>
+                    <option value="false">In Progress</option>
+                </select>
+            </div>
+
+            <div class="col-auto">
+                <label class="form-label text-white">Session Date</label>
+                <input type="date" @bind="SessionDateFilter" class="form-control" />
+            </div>
+
+            <div class="col-auto">
+                <label class="form-label text-white">Collection Title</label>
+                <input type="text" @bind="CollectionTitleFilter" placeholder="Search..." class="form-control" />
+            </div>
+
+            <div class="col-auto">
+                <label class="form-label text-white">Sort By</label>
+                <select class="form-select" @bind="SelectedSortField">
+                    <option value="">-- None --</option>
+                    <option value="startedAt">Session Date</option>
+                    <option value="isCompleted">Status</option>
+                    <option value="durationSeconds">Duration</option>
+                </select>
+            </div>
+
+            <div class="col-auto">
+                <label class="form-label text-white">Order</label>
+                <select class="form-select" @onchange="OnSortOrderChanged">
+                    <option value="true" selected="@Ascending">Ascending</option>
+                    <option value="false" selected="@(!Ascending)">Descending</option>
+                </select>
+            </div>
+
+            <div class="col-auto">
+                <label class="form-label text-white">Page Size</label>
+                <select class="form-select" @bind="PageSize">
+                    <option value="5">5</option>
+                    <option value="10">10</option>
+                    <option value="20">20</option>
+                </select>
+            </div>
+
+            <div class="col-auto align-self-end">
+                <button class="btn btn-primary-custom" @onclick="ApplyFiltersAsync">
+                    Apply
+                </button>
             </div>
         </div>
 
-        <div class="col-md-4">
-            <div class="card shadow-sm card-body-custom h-100">
-                <h5 class="text-white">Avg Duration</h5>
-                <h2 class="text-white fw-bold">@GetFormattedDuration(Statistics.AverageLectureDurationSeconds)</h2>
-            </div>
-        </div>
-    </div>
+        <hr class="section-divider" />
 
-    <hr class="section-divider" />
+        <!-- Lectures/Collections Summary List -->
+        <div class="row mt-5">
+            <h3 class="text-white fw-bold mb-4">Lecture Sessions</h3>
 
-    <!-- Lectures/Collections Summary List -->
-    <div class="row mt-5">
-        <h3 class="text-white fw-bold mb-4">Lecture Sessions</h3>
-
-        @if (Statistics.Lectures?.Items == null || Statistics.Lectures.Items.Count == 0)
-        {
-            <div class="col-12">
-                <p class="text-white">No lecture sessions yet.</p>
-            </div>
-        }
-        else
-        {
-            @foreach (var lecture in Statistics.Lectures.Items)
+            @if (Statistics.Lectures?.Items == null || Statistics.Lectures.Items.Count == 0)
             {
-                var collectionName = GetCollectionName(lecture.CardCollectionId);
-
-                <div class="col-12 col-md-6 col-lg-4 mb-4">
-                    <div class="card shadow-sm h-100 card-body-custom lecture-card">
-                        <!-- Header -->
-                        <div class="d-flex justify-content-between align-items-start mb-3">
-                            <div>
-                                <h5 class="card-title text-white fw-bold">@collectionName</h5>
-                                <small class="text-white">@lecture.StartedAt.ToString("yyyy-MM-dd HH:mm")</small>
-                            </div>
-                            <span class="badge bg-success text-dark">@(lecture.IsCompleted ? "Completed" : "In Progress")</span>
-                        </div>
-
-                        <hr class="my-3" />
-
-                        <!-- Stats -->
-                        <div class="row g-2 mb-3">
-                            <div class="col-6">
-                                <small class="text-white d-block">Duration</small>
-                                <h6 class="text-white">@GetFormattedDuration(lecture.DurationSeconds)</h6>
-                            </div>
-                            <div class="col-6">
-                                <small class="text-white d-block">Session Date</small>
-                                <h6 class="text-white">@lecture.StartedAt.ToString("dd/MM")</h6>
-                            </div>
-                        </div>
-
-                        <hr class="my-3" />
-
-                        <!-- Action Buttons -->
-                        <div class="d-grid gap-2">
-                            <button class="btn btn-primary-custom w-100" 
-                                    @onclick="() => ViewLectureDetails(lecture.Id)"
-                                    disabled="@(DeletingLectureId == lecture.Id)"
-                                    title="View detailed statistics for this lecture">
-                                View Details
+                <div class="col-12">
+                    <p class="text-white">No lecture sessions found. Adjust filters and try again.</p>
+                </div>
+            }
+            else
+            {
+                <!-- Pagination Info -->
+                <div class="col-12 mb-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-white">
+                            Page <strong>@Statistics.Lectures.Page</strong> of <strong>@Math.Ceiling((double)Statistics.Lectures.TotalCount / Statistics.Lectures.PageSize)</strong> | 
+                            Showing <strong>@Statistics.Lectures.Items.Count</strong> of <strong>@Statistics.Lectures.TotalCount</strong> lectures
+                        </small>
+                        <div>
+                            <button class="btn btn-sm btn-outline-light" 
+                                    @onclick="PreviousPage"
+                                    disabled="@(Page <= 1)">
+                                ← Previous
                             </button>
-                            <button class="btn btn-danger w-100" 
-                                    @onclick="() => DeleteLecture(lecture.Id)"
-                                    disabled="@(DeletingLectureId.HasValue)"
-                                    title="Delete this lecture session">
-                                @if (DeletingLectureId == lecture.Id)
-                                {
-                                    <span class="spinner-border spinner-border-sm me-2"></span>
-                                    <span>Deleting...</span>
-                                }
-                                else
-                                {
-                                    <span>Delete</span>
-                                }
+                            <button class="btn btn-sm btn-outline-light ms-2" 
+                                    @onclick="NextPage"
+                                    disabled="@(Statistics.Lectures.Items.Count < PageSize)">
+                                Next →
                             </button>
                         </div>
                     </div>
                 </div>
+
+                <div class="row g-4">
+                    @foreach (var lecture in Statistics.Lectures.Items)
+                    {
+                        var collectionName = GetCollectionName(lecture.CardCollectionId);
+
+                        <div class="col-12 col-md-6 col-lg-4 mb-4">
+                            <div class="card shadow-sm h-100 card-body-custom lecture-card">
+                                <!-- Header -->
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <div>
+                                        <h5 class="card-title text-white fw-bold">@collectionName</h5>
+                                        <small class="text-white">@lecture.StartedAt.ToString("yyyy-MM-dd HH:mm")</small>
+                                    </div>
+                                    <span class="badge bg-success text-dark">@(lecture.IsCompleted ? "Completed" : "In Progress")</span>
+                                </div>
+
+                                <hr class="my-3" />
+
+                                <!-- Stats -->
+                                <div class="row g-2 mb-3">
+                                    <div class="col-6">
+                                        <small class="text-white d-block">Duration</small>
+                                        <h6 class="text-white">@GetFormattedDuration(lecture.DurationSeconds)</h6>
+                                    </div>
+                                    <div class="col-6">
+                                        <small class="text-white d-block">Session Date</small>
+                                        <h6 class="text-white">@lecture.StartedAt.ToString("dd/MM")</h6>
+                                    </div>
+                                </div>
+
+                                <hr class="my-3" />
+
+                                <!-- Action Buttons -->
+                                <div class="d-grid gap-2">
+                                    <button class="btn btn-primary-custom w-100" 
+                                            @onclick="() => ViewLectureDetails(lecture.Id)"
+                                            disabled="@(DeletingLectureId == lecture.Id)"
+                                            title="View detailed statistics for this lecture">
+                                        View Details
+                                    </button>
+                                    <button class="btn btn-danger w-100" 
+                                            @onclick="() => DeleteLecture(lecture.Id)"
+                                            disabled="@(DeletingLectureId.HasValue)"
+                                            title="Delete this lecture session">
+                                        @if (DeletingLectureId == lecture.Id)
+                                        {
+                                            <span class="spinner-border spinner-border-sm me-2"></span>
+                                            <span>Deleting...</span>
+                                        }
+                                        else
+                                        {
+                                            <span>Delete</span>
+                                        }
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <!-- Bottom Pagination -->
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-white">
+                                Page <strong>@Statistics.Lectures.Page</strong> of <strong>@Math.Ceiling((double)Statistics.Lectures.TotalCount / Statistics.Lectures.PageSize)</strong>
+                            </small>
+                            <div>
+                                <button class="btn btn-sm btn-outline-light" 
+                                        @onclick="PreviousPage"
+                                        disabled="@(Page <= 1)">
+                                    ← Previous
+                                </button>
+                                <button class="btn btn-sm btn-outline-light ms-2" 
+                                        @onclick="NextPage"
+                                        disabled="@(Statistics.Lectures.Items.Count < PageSize)">
+                                    Next →
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             }
-        }
-    </div>
-}
+        </div>
+    }
+</div>

@@ -15,25 +15,37 @@ namespace FlashCards.Api.BL.Facades;
 public class StatisticsFacade(ILectureRepository lectureRepository, ICardRepository cardRepository, ICardResultRepository cardResultRepository) 
     : IStatisticsFacade
 {
-    public async Task<StatisticsModel> GetUserStatisticsAsync(Guid userId)
+    public async Task<StatisticsModel> GetUserStatisticsAsync(Guid userId, LectureFilter? filter = null)
     {
-        // Get all lectures for the user
-        var lectureFilter = new LectureFilter();
-        var lectures = await lectureRepository.GetLecturesFilteredQuery(lectureFilter, tracking: false)
+        filter ??= new LectureFilter();
+
+        // Get all lectures for the user for aggregate calculations
+        var allLecturesFilter = new LectureFilter();
+        var allLectures = await lectureRepository.GetLecturesFilteredQuery(allLecturesFilter, tracking: false)
             .Where(l => l.CreatorId == userId)
             .ToListAsync();
 
-        var lectureIds = lectures.Select(l => l.Id).ToList();
+        var lectureIds = allLectures.Select(l => l.Id).ToList();
 
-        // Get all card results for those lectures
+        // Get all card results for aggregates
         var cardResultFilter = new CardResultFilter();
-        var cardResults = lectureIds.Any()
+        var allCardResults = lectureIds.Any()
             ? await cardResultRepository.GetCardResultsFilteredQuery(cardResultFilter, tracking: false)
                 .Where(c => lectureIds.Contains(c.LectureId))
                 .ToListAsync()
             : [];
 
-        // Build lecture list models without cards
+        // Get filtered and paginated lectures
+        var filteredQuery = lectureRepository.GetLecturesFilteredQuery(filter, tracking: false)
+            .Where(l => l.CreatorId == userId);
+
+        var totalCount = await filteredQuery.CountAsync();
+
+        var lectures = await filteredQuery
+            .ApplyPagination(filter)
+            .ToListAsync();
+
+        // Build lecture list models
         var lectureListModels = lectures
             .Select(l => new LectureListModel
             {
@@ -50,18 +62,18 @@ public class StatisticsFacade(ILectureRepository lectureRepository, ICardReposit
         var lecturesPagedResult = new PagedResult<LectureListModel>
         {
             Items = lectureListModels,
-            TotalCount = lectureListModels.Count,
-            Page = 1,
-            PageSize = lectureListModels.Count
+            TotalCount = totalCount,
+            Page = filter.Page,
+            PageSize = filter.PageSize
         };
 
         return new StatisticsModel
         {
             Id = Guid.NewGuid(),
             UserId = userId,
-            TotalLecturesCount = lectures.Count,
-            TotalCardsReviewedCount = cardResults.Count,
-            AverageLectureDurationSeconds = lectures
+            TotalLecturesCount = allLectures.Count,
+            TotalCardsReviewedCount = allCardResults.Count,
+            AverageLectureDurationSeconds = allLectures
                 .Where(l => l.DurationSeconds.HasValue)
                 .Average(l => l.DurationSeconds),
             Lectures = lecturesPagedResult
