@@ -1,4 +1,5 @@
-﻿using FlashCards.Api.BL.Facades.Interfaces;
+﻿using FlashCards.Api.App.Filters;
+using FlashCards.Api.BL.Facades.Interfaces;
 using FlashCards.Common.Objects.Models.Lecture;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -9,13 +10,13 @@ public class LectureEndpoints : EndpointsBase
 {
     public override IEndpointRouteBuilder MapEndpoints(IEndpointRouteBuilder endpointRouteBuilder)
     {
-        var lectureEndpoints = endpointRouteBuilder.MapGroup("/Lectures")
+        var lectureEndpoints = endpointRouteBuilder.MapGroup("/lectures")
             .WithTags("Lecture");
 
         lectureEndpoints.MapPost(
                 "/start/{cardCollectionId:guid}",
                 async Task<Results<Ok<LectureDetailModel>, BadRequest<string>>> (
-                    [FromServices] ILectureFacade facade,
+                    [FromServices] ILectureFacade lectureFacade,
                     [FromServices] IHttpContextAccessor httpContextAccessor,
                     Guid cardCollectionId) =>
                 {
@@ -27,7 +28,7 @@ public class LectureEndpoints : EndpointsBase
                             return TypedResults.BadRequest("Invalid or missing user ID.");
                         }
 
-                        var result = await facade.StartLecture(cardCollectionId, userId.Value);
+                        var result = await lectureFacade.StartLecture(cardCollectionId, userId.Value);
                         return TypedResults.Ok(result);
                     }
                     catch (ArgumentException ex)
@@ -39,46 +40,10 @@ public class LectureEndpoints : EndpointsBase
             .WithName("StartLecture")
             .WithOpenApi();
 
-        lectureEndpoints.MapGet(
-                "/{lectureId:guid}",
-                async Task<Results<Ok<LectureDetailModel>, BadRequest<string>, NotFound<string>, ForbidHttpResult, ProblemHttpResult>> (
-                    [FromServices] ILectureFacade facade,
-                    [FromServices] IHttpContextAccessor httpContextAccessor,
-                    Guid lectureId) =>
-                {
-                    try
-                    {
-                        var userId = GetUserId(httpContextAccessor);
-                        if (userId is null)
-                        {
-                            return TypedResults.BadRequest("Invalid or missing user ID.");
-                        }
-
-                        var result = await facade.GetLectureById(lectureId);
-
-                        return TypedResults.Ok(result);
-                    }
-                    catch (KeyNotFoundException ex)
-                    {
-                        return TypedResults.NotFound(ex.Message);
-                    }
-                    catch (UnauthorizedAccessException)
-                    {
-                        return TypedResults.Forbid();
-                    }
-                    catch (Exception)
-                    {
-                        return TypedResults.Problem("An unexpected error occurred while retrieving the lecture.");
-                    }
-                })
-            .RequireAuthorization()
-            .WithName("GetLecture")
-            .WithOpenApi();
-
-        lectureEndpoints.MapPut(
-                "/end/{lectureId:guid}",
-                async Task<Results<Ok<LectureDetailModel>, BadRequest<string>, NotFound<string>, ForbidHttpResult, ProblemHttpResult>> (
-                    [FromServices] ILectureFacade facade,
+        lectureEndpoints.MapPost(
+                "/{lectureId:guid}/end",
+                async Task<Results<Ok<LectureDetailModel>, BadRequest<string>, NotFound, ForbidHttpResult>> (
+                    [FromServices] ILectureFacade lectureFacade,
                     [FromServices] IHttpContextAccessor httpContextAccessor,
                     Guid lectureId) =>
                 {
@@ -92,29 +57,83 @@ public class LectureEndpoints : EndpointsBase
                             return TypedResults.BadRequest("Invalid or missing user ID.");
                         }
 
-                        var result = await facade.EndLecture(lectureId, userId.Value, userRoles);
-
+                        var result = await lectureFacade.EndLecture(lectureId, userId.Value, userRoles);
                         return TypedResults.Ok(result);
                     }
                     catch (ArgumentException ex)
                     {
                         return TypedResults.BadRequest(ex.Message);
                     }
-                    catch (KeyNotFoundException ex)
+                    catch (KeyNotFoundException)
                     {
-                        return TypedResults.NotFound(ex.Message);
+                        return TypedResults.NotFound();
                     }
                     catch (UnauthorizedAccessException)
                     {
                         return TypedResults.Forbid();
                     }
-                    catch (Exception)
-                    {
-                        return TypedResults.Problem("An unexpected error occurred while ending the lecture.");
-                    }
                 })
             .RequireAuthorization()
             .WithName("EndLecture")
+            .WithOpenApi();
+
+        lectureEndpoints.MapGet(
+                "/{lectureId:guid}",
+                async Task<Results<Ok<LectureDetailModel>, BadRequest<string>, NotFound>> (
+                    [FromServices] ILectureFacade lectureFacade,
+                    Guid lectureId) =>
+                {
+                    try
+                    {
+                        var result = await lectureFacade.GetLectureById(lectureId);
+                        return TypedResults.Ok(result);
+                    }
+                    catch (ArgumentException ex)
+                    {
+                        return TypedResults.BadRequest(ex.Message);
+                    }
+                    catch (KeyNotFoundException)
+                    {
+                        return TypedResults.NotFound();
+                    }
+                })
+            .WithName("GetLectureById")
+            .WithOpenApi();
+
+        lectureEndpoints.MapDelete(
+                "/{lectureId:guid}",
+                async Task<Results<NoContent, BadRequest<string>, NotFound, ForbidHttpResult>> (
+                    [FromServices] ILectureFacade lectureFacade,
+                    [FromServices] IHttpContextAccessor httpContextAccessor,
+                    Guid lectureId) =>
+                {
+                    try
+                    {
+                        var userId = GetUserId(httpContextAccessor);
+                        var userRoles = GetUserRoles(httpContextAccessor);
+
+                        if (userId is null)
+                        {
+                            return TypedResults.BadRequest("Invalid or missing user ID.");
+                        }
+
+                        var success = await lectureFacade.DeleteLectureAsync(lectureId, userId.Value, userRoles);
+
+                        return success
+                            ? TypedResults.NoContent()
+                            : TypedResults.NotFound();
+                    }
+                    catch (ArgumentException ex)
+                    {
+                        return TypedResults.BadRequest(ex.Message);
+                    }
+                    catch (UnauthorizedAccessException)
+                    {
+                        return TypedResults.Forbid();
+                    }
+                })
+            .RequireAuthorization()
+            .WithName("DeleteLecture")
             .WithOpenApi();
 
         return endpointRouteBuilder;

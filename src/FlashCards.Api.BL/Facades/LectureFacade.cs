@@ -36,7 +36,6 @@ public class LectureFacade(ILectureRepository lectureRepository, ICardRepository
         if (lectureId == Guid.Empty)
             throw new ArgumentException("Lecture ID cannot be empty.", nameof(lectureId));
 
-
         var lecture = await _lectureRepository.GetByIdAsync(lectureId);
         if (lecture is null)
             throw new KeyNotFoundException("Lecture not found.");
@@ -68,6 +67,21 @@ public class LectureFacade(ILectureRepository lectureRepository, ICardRepository
         lectureDetailModel.CardsPage = cardsPage;
 
         return lectureDetailModel;
+    }
+
+    public async Task<bool> DeleteLectureAsync(Guid lectureId, Guid userId, IList<string> userRoles)
+    {
+        await ThrowIfWrongOwnerAndNotAdmin(lectureId, userRoles, userId);
+
+        if (lectureId == Guid.Empty)
+            throw new ArgumentException("Lecture ID cannot be empty.", nameof(lectureId));
+
+        var lecture = await _lectureRepository.GetByIdAsync(lectureId);
+        if (lecture is null)
+            return false;
+
+        await _lectureRepository.DeleteAsync(lectureId);
+        return true;
     }
 
     private async Task<PagedResult<CardDetailModel>> GetLectureCardsPageAsync(Guid lectureId, CardFilter cardFilter, bool tracking = false)

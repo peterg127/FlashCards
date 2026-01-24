@@ -10,12 +10,14 @@ namespace FlashCards.Web.App.Pages.Statistics;
 public class StatisticsPageBase : ComponentBase
 {
     [Inject] protected StatisticsFacade StatisticsFacade { get; set; } = null!;
+    [Inject] protected LectureFacade LectureFacade { get; set; } = null!;
     [Inject] protected CardCollectionFacade CardCollectionFacade { get; set; } = null!;
     [Inject] protected NavigationManager NavigationManager { get; set; } = null!;
 
     protected StatisticsModel? Statistics { get; set; }
     protected bool IsLoading { get; set; } = true;
     protected string? ErrorMessage { get; set; }
+    protected Guid? DeletingLectureId { get; set; }
 
     private Dictionary<Guid, CardCollectionDetailModel> collectionCache = new();
 
@@ -61,18 +63,6 @@ public class StatisticsPageBase : ComponentBase
             : "Loading...";
     }
 
-    protected int CalculateScore(LectureListModel lecture)
-    {
-        // Cannot calculate score from list model (no cards)
-        return 0;
-    }
-
-    protected int CalculatePercentage(LectureListModel lecture)
-    {
-        // Cannot calculate percentage from list model (no cards)
-        return 0;
-    }
-
     protected string GetFormattedDuration(double? seconds)
     {
         if (seconds == null || seconds == 0)
@@ -92,5 +82,33 @@ public class StatisticsPageBase : ComponentBase
     protected void ViewLectureDetails(Guid lectureId)
     {
         NavigationManager.NavigateTo($"/statistics/{lectureId}");
+    }
+
+    protected async Task DeleteLecture(Guid lectureId)
+    {
+        try
+        {
+            DeletingLectureId = lectureId;
+            await LectureFacade.DeleteLectureAsync(lectureId);
+
+            // Remove the deleted lecture from the list
+            if (Statistics?.Lectures?.Items != null)
+            {
+                var lectureToRemove = Statistics.Lectures.Items.FirstOrDefault(l => l.Id == lectureId);
+                if (lectureToRemove != null)
+                {
+                    Statistics.Lectures.Items.Remove(lectureToRemove);
+                    Statistics.TotalLecturesCount--;
+                }
+            }
+
+            ErrorMessage = null;
+            DeletingLectureId = null;
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Error deleting lecture: {ex.Message}";
+            DeletingLectureId = null;
+        }
     }
 }

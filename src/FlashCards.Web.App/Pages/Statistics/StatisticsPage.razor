@@ -90,12 +90,27 @@ else if (Statistics != null)
 
                         <hr class="my-3" />
 
-                        <!-- Action Button -->
+                        <!-- Action Buttons -->
                         <div class="d-grid gap-2">
                             <button class="btn btn-primary-custom w-100" 
                                     @onclick="() => ViewLectureDetails(lecture.Id)"
+                                    disabled="@(DeletingLectureId == lecture.Id)"
                                     title="View detailed statistics for this lecture">
                                 View Details
+                            </button>
+                            <button class="btn btn-danger w-100" 
+                                    @onclick="() => DeleteLecture(lecture.Id)"
+                                    disabled="@(DeletingLectureId.HasValue)"
+                                    title="Delete this lecture session">
+                                @if (DeletingLectureId == lecture.Id)
+                                {
+                                    <span class="spinner-border spinner-border-sm me-2"></span>
+                                    <span>Deleting...</span>
+                                }
+                                else
+                                {
+                                    <span>Delete</span>
+                                }
                             </button>
                         </div>
                     </div>

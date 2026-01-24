@@ -16,7 +16,13 @@ namespace FlashCards.Web.BL.Facades
 
         public async Task<LectureDetailModel> GetLectureByIdAsync(Guid lectureId)
         {
-            return await apiClient.LecturesAsync(lectureId);
+            return await apiClient.LecturesGetAsync(lectureId);
+        }
+
+        public async Task<bool> DeleteLectureAsync(Guid lectureId)
+        {
+            await apiClient.LecturesDeleteAsync(lectureId);
+            return true;
         }
     }
 }
