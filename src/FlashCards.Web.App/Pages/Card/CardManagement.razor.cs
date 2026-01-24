@@ -197,6 +197,10 @@ namespace FlashCards.Web.App.Pages.Card
                 // Reload collection
                 Collection = await CardCollectionFacade.GetByIdAsync(CollectionId);
 
+                // Reset deletion state
+                IsDeleting = false;
+                DeletingCardId = Guid.Empty;
+
                 StateHasChanged();
             }
             catch (AccessTokenNotAvailableException ex)
@@ -208,12 +212,14 @@ namespace FlashCards.Web.App.Pages.Card
                 ErrorMessage = "Only the creator of the collection or admin can delete cards.";
                 IsDeleting = false;
                 DeletingCardId = Guid.Empty;
+                StateHasChanged();
             }
             catch (Exception ex)
             {
                 ErrorMessage = $"Failed to delete card: {ex.Message}";
                 IsDeleting = false;
                 DeletingCardId = Guid.Empty;
+                StateHasChanged();
             }
         }
 

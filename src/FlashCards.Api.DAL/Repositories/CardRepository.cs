@@ -97,6 +97,16 @@ public class CardRepository(FlashCardsDbContext dbContext, IEntityMapper<CardEnt
             throw new KeyNotFoundException($"Card with id '{id}' was not found.");
         }
 
+        // Delete all associated CardResults first
+        var cardResults = await dbContext.CardResults
+            .Where(cr => cr.CardId == id)
+            .ToListAsync();
+
+        if (cardResults.Any())
+        {
+            dbContext.CardResults.RemoveRange(cardResults);
+        }
+
         dbContext.Cards.Remove(card);
 
         await dbContext.SaveChangesAsync();
