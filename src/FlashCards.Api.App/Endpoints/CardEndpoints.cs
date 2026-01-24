@@ -16,20 +16,29 @@ public class CardEndpoints : EndpointsBase
 
         cardEndpoints.MapGet(
                 "/",
-                async Task<Ok<List<CardListModel>>> (
-                    [FromServices] ICardFacade cardFacade,
+                async Task<Ok<List<CardListModel>>>(
+                    [FromServices] ICardFacade facade,
                     [FromQuery] int page = 1,
-                    [FromQuery] int pageSize = 10) =>
+                    [FromQuery] int pageSize = 10,
+                    [FromQuery] bool ascending = true,
+                    [FromQuery] string[]? sortFields = null,
+                    [FromQuery] string? questionTitle = null,
+                    [FromQuery] string? description = null,
+                    [FromQuery] Guid? cardCollectionId = null) =>
                 {
                     var filter = new CardFilter
                     {
-                        WithCardCollections = false,
-                        WithCardResult = false,
                         Page = page,
-                        PageSize = pageSize
+                        PageSize = pageSize,
+                        Ascending = ascending,
+                        SortFields = sortFields?.ToList(),
+                        QuestionTitle = questionTitle,
+                        Description = description,
+                        CardCollectionId = cardCollectionId,
+                        WithCardCollections = true
                     };
 
-                    var items = await cardFacade.GetAllAsync(filter);
+                    var items = await facade.GetAllAsync(filter);
                     return TypedResults.Ok(items);
                 })
             .WithName("GetAllCards")
@@ -37,12 +46,12 @@ public class CardEndpoints : EndpointsBase
 
         cardEndpoints.MapGet(
                 "/{id:guid}",
-                async Task<Results<Ok<CardDetailModel>, NotFound>> (
-                    [FromServices] ICardFacade cardFacade,
+                async Task<Results<Ok<CardDetailModel>, NotFound>>(
+                    [FromServices] ICardFacade facade,
                     Guid id) =>
                 {
-                    var result = await cardFacade.GetByIdAsync(id);
-                    return result is not null
+                    var result = await facade.GetByIdAsync(id);
+                    return result != null
                         ? TypedResults.Ok(result)
                         : TypedResults.NotFound();
                 })
@@ -51,35 +60,26 @@ public class CardEndpoints : EndpointsBase
 
         cardEndpoints.MapPost(
                 "/",
-                async Task<Results<Ok<CardDetailModel>, BadRequest<string>, ForbidHttpResult, ProblemHttpResult>>(
-                    [FromServices] ICardFacade cardFacade,
+                async Task<Results<Ok<CardDetailModel>, BadRequest<string>>>(
+                    [FromServices] ICardFacade facade,
                     [FromServices] IHttpContextAccessor httpContextAccessor,
                     CardCreateModel model) =>
                 {
                     try
                     {
                         var userId = GetUserId(httpContextAccessor);
-                        var userRoles = GetUserRoles(httpContextAccessor);
-
                         if (userId is null)
                         {
                             return TypedResults.BadRequest("Invalid or missing user ID.");
                         }
 
-                        var result = await cardFacade.CreateAsync(model, userId.Value, userRoles);
+                        var userRoles = GetUserRoles(httpContextAccessor);
+                        var result = await facade.CreateAsync(model, userId.Value, userRoles);
                         return TypedResults.Ok(result);
                     }
                     catch (ArgumentException ex)
                     {
                         return TypedResults.BadRequest(ex.Message);
-                    }
-                    catch (UnauthorizedAccessException)
-                    {
-                        return TypedResults.Forbid();
-                    }
-                    catch (Exception)
-                    {
-                        return TypedResults.Problem("An unexpected error occurred while creating the card.");
                     }
                 })
             .RequireAuthorization()
@@ -88,20 +88,14 @@ public class CardEndpoints : EndpointsBase
             .WithOpenApi();
 
         cardEndpoints.MapPut(
-                "/{id:guid}",
-                async Task<Results<Ok<CardDetailModel>, NotFound, BadRequest<string>, ForbidHttpResult, ProblemHttpResult>>(
-                    [FromServices] ICardFacade cardFacade,
+                "/",
+                async Task<Results<Ok<CardDetailModel>, NotFound, BadRequest<string>, ForbidHttpResult>>(
+                    [FromServices] ICardFacade facade,
                     [FromServices] IHttpContextAccessor httpContextAccessor,
-                    Guid id,
                     CardUpdateModel model) =>
                 {
                     try
                     {
-                        if (id != model.Id)
-                        {
-                            return TypedResults.BadRequest("ID in URL does not match model ID.");
-                        }
-
                         var userId = GetUserId(httpContextAccessor);
                         var userRoles = GetUserRoles(httpContextAccessor);
 
@@ -110,7 +104,7 @@ public class CardEndpoints : EndpointsBase
                             return TypedResults.BadRequest("Invalid or missing user ID.");
                         }
 
-                        var result = await cardFacade.UpdateAsync(model, userId.Value, userRoles);
+                        var result = await facade.UpdateAsync(model, userId.Value, userRoles);
 
                         if (result is null)
                         {
@@ -127,10 +121,6 @@ public class CardEndpoints : EndpointsBase
                     {
                         return TypedResults.Forbid();
                     }
-                    catch (Exception)
-                    {
-                        return TypedResults.Problem("An unexpected error occurred while updating the card.");
-                    }
                 })
             .RequireAuthorization()
             .AddEndpointFilter<ValidationFilter<CardUpdateModel>>()
@@ -139,10 +129,10 @@ public class CardEndpoints : EndpointsBase
 
         cardEndpoints.MapDelete(
                 "/{id:guid}",
-                async Task<Results<NoContent, NotFound, BadRequest<string>, ForbidHttpResult, ProblemHttpResult>>(
-                    [FromServices] ICardFacade cardFacade,
-                    [FromServices] IHttpContextAccessor httpContextAccessor,
-                    Guid id) =>
+                async Task<Results<NoContent, NotFound, BadRequest<string>, ForbidHttpResult>>(
+                    Guid id,
+                    [FromServices] ICardFacade facade,
+                    [FromServices] IHttpContextAccessor httpContextAccessor) =>
                 {
                     try
                     {
@@ -154,7 +144,7 @@ public class CardEndpoints : EndpointsBase
                             return TypedResults.BadRequest("Invalid or missing user ID.");
                         }
 
-                        var success = await cardFacade.DeleteAsync(id, userId.Value, userRoles);
+                        var success = await facade.DeleteAsync(id, userId.Value, userRoles);
 
                         return success
                             ? TypedResults.NoContent()
@@ -167,10 +157,6 @@ public class CardEndpoints : EndpointsBase
                     catch (UnauthorizedAccessException)
                     {
                         return TypedResults.Forbid();
-                    }
-                    catch (Exception)
-                    {
-                        return TypedResults.Problem("An unexpected error occurred while deleting the card.");
                     }
                 })
             .RequireAuthorization()

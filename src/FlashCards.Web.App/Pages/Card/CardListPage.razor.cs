@@ -1,31 +1,37 @@
-using Microsoft.AspNetCore.Components;
+using FlashCards.Common.Objects.FilterObjects;
 using FlashCards.Common.Objects.Models.Card;
 using FlashCards.Web.BL.Facades;
+using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
 
 namespace FlashCards.Web.App.Pages.Card;
 
 public class CardListPageBase : ComponentBase
 {
-    [Inject] protected NavigationManager NavigationManager { get; set; } = null!;
+    [Parameter] public Guid CollectionId { get; set; }
+
     [Inject] protected CardFacade CardFacade { get; set; } = null!;
+    [Inject] protected NavigationManager NavigationManager { get; set; } = null!;
 
     protected ICollection<CardListModel> Cards { get; set; } = new List<CardListModel>();
+    protected CardFilter Filter { get; set; } = new CardFilter { Page = 1, PageSize = 10 };
     protected string? SearchQuery { get; set; }
+    protected string? DescriptionQuery { get; set; }
+    protected string SelectedSortField { get; set; } = "";
     protected bool IsLoading { get; set; }
     protected string? ErrorMessage { get; set; }
-    protected int CurrentPage { get; set; } = 1;
-    protected int PageSize { get; set; } = 12;
+    protected Guid? DeletingCardId { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
         try
         {
+            Filter.CardCollectionId = CollectionId;
             await LoadCardsAsync();
         }
         catch (Exception ex)
         {
-            ErrorMessage = $"Failed to load cards: {ex.Message}";
+            ErrorMessage = ex.Message;
         }
     }
 
@@ -36,7 +42,14 @@ public class CardListPageBase : ComponentBase
             IsLoading = true;
             ErrorMessage = null;
 
-            Cards = await CardFacade.GetAllAsync(page: CurrentPage, pageSize: PageSize);
+            Cards = await CardFacade.GetAllAsync(
+                page: Filter.Page,
+                pageSize: Filter.PageSize,
+                ascending: Filter.Ascending,
+                sortFields: Filter.SortFields,
+                questionTitle: SearchQuery,
+                description: DescriptionQuery,
+                cardCollectionId: CollectionId);
         }
         catch (AccessTokenNotAvailableException ex)
         {
@@ -52,65 +65,88 @@ public class CardListPageBase : ComponentBase
         }
     }
 
-    protected async Task SearchAsync()
+    protected async Task ApplyFiltersAsync()
     {
-        try
+        Filter.Page = 1; // Reset to first page when applying filters
+
+        // Update sort fields based on selected field
+        if (!string.IsNullOrEmpty(SelectedSortField))
         {
-            CurrentPage = 1;
-            await LoadCardsAsync();
+            Filter.SortFields = new List<string> { SelectedSortField };
         }
-        catch (Exception ex)
+        else
         {
-            ErrorMessage = $"Search failed: {ex.Message}";
+            Filter.SortFields = null;
+        }
+
+        await LoadCardsAsync();
+        StateHasChanged();
+    }
+
+    protected async Task NextPage()
+    {
+        Filter.Page++;
+        await LoadCardsAsync();
+    }
+
+    protected async Task PreviousPage()
+    {
+        if (Filter.Page > 1)
+        {
+            Filter.Page--;
+            await LoadCardsAsync();
         }
     }
 
-    protected void ViewCard(Guid cardId)
+    protected void OnSortOrderChanged(ChangeEventArgs e)
     {
-        NavigationManager.NavigateTo($"/cards/{cardId}");
+        if (bool.TryParse(e.Value?.ToString(), out var isAscending))
+        {
+            Filter.Ascending = isAscending;
+        }
     }
 
     protected void EditCard(Guid cardId)
     {
-        NavigationManager.NavigateTo($"/cards/{cardId}/edit");
+        NavigationManager.NavigateTo($"/collections/{CollectionId}/cards/{cardId}/edit");
+    }
+
+    protected void ViewCard(Guid cardId)
+    {
+        NavigationManager.NavigateTo($"/collections/{CollectionId}/cards/{cardId}");
     }
 
     protected async Task DeleteCard(Guid cardId)
     {
         try
         {
-            IsLoading = true;
-            ErrorMessage = null;
-
+            DeletingCardId = cardId;
             await CardFacade.DeleteAsync(cardId);
-            await LoadCardsAsync();
-        }
-        catch (AccessTokenNotAvailableException ex)
-        {
-            ex.Redirect();
+
+            // Remove from list
+            var cardToRemove = Cards.FirstOrDefault(c => c.Id == cardId);
+            if (cardToRemove != null)
+            {
+                Cards.Remove(cardToRemove);
+            }
+
+            ErrorMessage = null;
+            DeletingCardId = null;
         }
         catch (Exception ex)
         {
-            ErrorMessage = $"Failed to delete card: {ex.Message}";
-        }
-        finally
-        {
-            IsLoading = false;
+            ErrorMessage = $"Error deleting card: {ex.Message}";
+            DeletingCardId = null;
         }
     }
 
-    protected async Task NextPageAsync()
+    protected void CreateCard()
     {
-        CurrentPage++;
-        await LoadCardsAsync();
+        NavigationManager.NavigateTo($"/collections/{CollectionId}/cards/create");
     }
 
-    protected async Task PreviousPageAsync()
+    protected void GoBack()
     {
-        if (CurrentPage > 1)
-        {
-            CurrentPage--;
-            await LoadCardsAsync();
-        }
+        NavigationManager.NavigateTo($"/collections/{CollectionId}");
     }
 }
