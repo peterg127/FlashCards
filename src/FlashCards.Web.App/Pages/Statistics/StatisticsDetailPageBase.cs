@@ -92,4 +92,12 @@ public class StatisticsDetailPageBase : ComponentBase
     {
         NavigationManager.NavigateTo("/statistics");
     }
+
+    protected void PlayAgain()
+    {
+        if (StatisticsDetail?.Lecture != null)
+        {
+            NavigationManager.NavigateTo($"/collections/{StatisticsDetail.Lecture.CardCollectionId}/play?resumeLectureId={LectureId}");
+        }
+    }
 }

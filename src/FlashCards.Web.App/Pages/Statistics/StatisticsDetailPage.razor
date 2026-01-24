@@ -74,6 +74,24 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Action Buttons -->
+                <div class="row g-2">
+                    <div class="col-sm-6">
+                        <button class="btn btn-play w-100" 
+                                @onclick="PlayAgain"
+                                title="Resume this lecture and review answers">
+                            <i class="bi bi-play-circle"></i> Play Again
+                        </button>
+                    </div>
+                    <div class="col-sm-6">
+                        <button class="btn btn-secondary w-100" 
+                                @onclick="GoBack"
+                                title="Back to statistics">
+                            Back
+                        </button>
+                    </div>
+                </div>
             </div>
 
             <!-- Cards Details Section -->
@@ -146,13 +164,6 @@
                         </table>
                     </div>
                 }
-            </div>
-
-            <!-- Back Button -->
-            <div class="mt-4 mb-4">
-                <button class="btn btn-secondary" @onclick="GoBack">
-                    <i class="bi bi-arrow-left"></i> Back to Statistics
-                </button>
             </div>
         }
     </div>
