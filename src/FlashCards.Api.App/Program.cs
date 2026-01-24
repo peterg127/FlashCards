@@ -10,8 +10,10 @@ using Microsoft.AspNetCore.Localization;
 using Microsoft.Extensions.Options;
 using System.Globalization;
 using FlashCards.Api.App.Middlewares;
+using FlashCards.Api.DAL;
 using FlashCards.Common;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -35,6 +37,26 @@ builder.Services.Configure<DALOptions>(builder.Configuration.GetSection("DALOpti
 
 // Build app
 var app = builder.Build();
+
+// Apply migrations automatically
+using (var scope = app.Services.CreateScope())
+{
+    var dbContext = scope.ServiceProvider.GetRequiredService<FlashCardsDbContext>();
+    try
+    {
+        await dbContext.Database.MigrateAsync();
+
+        // Seed the database if needed
+        var seeder = scope.ServiceProvider.GetRequiredService<IDbSeeder>();
+        seeder.Seed();
+    }
+    catch (Exception ex)
+    {
+        var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+        logger.LogError(ex, "An error occurred while migrating the database.");
+        throw;
+    }
+}
 
 // Seed database
 using (var scope = app.Services.CreateScope())
