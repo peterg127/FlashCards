@@ -21,12 +21,14 @@ namespace FlashCards.Web.BL.Installers
             AddApiClient<ILectureApiClient, LectureApiClient>(services, identityOptions, apiBaseUrl);
             AddApiClient<ICardResultApiClient, CardResultApiClient>(services, identityOptions, apiBaseUrl);
             AddApiClient<IStatisticsApiClient, StatisticsApiClient>(services, identityOptions, apiBaseUrl);
+            AddApiClient<IUserApiClient, UserApiClient>(services, identityOptions, apiBaseUrl);
 
             services.AddTransient<CardFacade>();
             services.AddTransient<CardCollectionFacade>();
             services.AddTransient<LectureFacade>();
             services.AddTransient<CardResultFacade>();
             services.AddTransient<StatisticsFacade>();
+            services.AddTransient<UserFacade>();
         }
 
         private void AddApiClient<TInterface, TImplementation>(
