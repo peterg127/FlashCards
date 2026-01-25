@@ -38,7 +38,7 @@ namespace FlashCards.IdentityProvider.App
             {
                 new ApiScope("flashcardsapi", "FlashCards API")
                 {
-                    UserClaims = { JwtClaimTypes.Role }
+                    UserClaims = { JwtClaimTypes.Role, "username" }
                 }
             };
 
