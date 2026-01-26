@@ -1,7 +1,9 @@
 ﻿@using Microsoft.AspNetCore.Components
 @using Microsoft.AspNetCore.Components.WebAssembly.Authentication
+@using Microsoft.AspNetCore.Components.Authorization
 @inject NavigationManager Navigation
 @inject SignOutSessionStateManager SignOutManager
+@inject AuthenticationStateProvider AuthStateProvider
 
 <div class="navbar navbar-dark top-row ps-3">
     <div class="container-fluid">
@@ -10,7 +12,7 @@
 </div>
 
 <div class="nav-scrollable navbar-bg">
-    <nav class="nav flex-column">
+    <nav class="nav flex-column h-100">
         <div class="nav-item px-3">
             <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
                 <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
@@ -31,16 +33,44 @@
                 <span class="bi bi-people-nav-menu" aria-hidden="true"></span> Users
             </NavLink>
         </div>
-        <div class="nav-item px-3">
-            <button class="btn btn-link nav-link text-start px-0" @onclick="Logout">
-                <span class="bi bi-box-arrow-right" aria-hidden="true"></span> Logout
-            </button>
-        </div>
+
+        <div class="mt-auto"/>
+
+        <AuthorizeView>
+            <Authorized>
+                <hr class="section-divider" />
+
+                <div class="nav-item px-3">
+                    <span class="d-flex align-items-center text-white fs-5">
+                        <span class="bi bi-person-circle" aria-hidden="true"></span>
+                        @UserName
+                    </span>
+                </div>
+                <div class="nav-item px-3">
+                    <button class="btn btn-primary-custom" @onclick="Logout">
+                        <span class="bi bi-box-arrow-right" aria-hidden="true"></span> Logout
+                    </button>
+                </div>
+            </Authorized>
+        </AuthorizeView>
     </nav>
 </div>
 
 @code
 {
+    private string? UserName;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        if (user.Identity?.IsAuthenticated == true)
+        {
+            UserName = user.FindFirst("username")?.Value;
+        }
+    }
+
     private async Task Logout()
     {
         await SignOutManager.SetSignOutState();
