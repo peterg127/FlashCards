@@ -106,12 +106,51 @@ public class UserListBase : ComponentBase
 
     protected async Task SearchAsync()
     {
+        if(string.IsNullOrEmpty(SearchQuery))
+        {
+            await LoadUsersAsync();
+        }
+        else
+        {
+            try
+            {
+                IsLoading = true;
+                ErrorMessage = null;
 
+                Users = await UserFacade.SearchAsync(SearchQuery);
+            }
+            catch (AccessTokenNotAvailableException ex)
+            {
+                if (IsAuthenticated)
+                {
+                    ex.Redirect();
+                }
+                else
+                {
+                    ErrorMessage = "Unable to search at this time.";
+                }
+            }
+            catch (Exception ex)
+            {
+                ErrorMessage = $"Search failed: {ex.Message}";
+            }
+            finally
+            {
+                IsLoading = false;
+            }
+        }   
     }
 
     protected void ShowDetail(Guid userId)
     {
-
+        try
+        {
+            NavigationManager.NavigateTo($"users/{userId}");
+        }
+        catch (AccessTokenNotAvailableException ex)
+        {
+            ex.Redirect();
+        }
     }
 
     protected void CreateUser()
