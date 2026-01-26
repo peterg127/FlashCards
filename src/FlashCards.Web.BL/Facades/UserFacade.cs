@@ -22,6 +22,12 @@ public class UserFacade(IUserApiClient apiClient)
             roleEquals,
             sortFields);
 
+    public Task<UserDetailModel?> GetByIdAsync(Guid id)
+        => apiClient.UsersGetAsync(id);
+
+    public Task DeleteAsync(Guid id)
+        => apiClient.UsersDeleteAsync(id);
+
     public Task SearchAsync(
         string? namePart)
         => apiClient.SearchAsync(namePart ?? string.Empty);

@@ -44,10 +44,29 @@
 		<div class="row g-3 mb-4">
 
 			<div class="col-auto">
+				<label class="form-label text-white">Sort By</label>
+				<select class="form-select" @bind="SelectedSortField">
+					<option value="">-- None --</option>
+					<option value="givenName">Name</option>
+					<option value="surname">Surname</option>
+					<option value="role">Role</option>
+				</select>
+			</div>
+
+			<div class="col-auto">
 				<label class="form-label text-white">Order</label>
 				<select class="form-select" @onchange="OnSortOrderChanged">
 					<option value="true" selected="@Filter.Ascending">Ascending</option>
 					<option value="false" selected="@(!Filter.Ascending)">Descending</option>
+				</select>
+			</div>
+
+			<div class="col-auto">
+				<label class="form-label text-white">Page Size</label>
+				<select class="form-select" @bind="Filter.PageSize">
+					<option value="5">5</option>
+					<option value="10">10</option>
+					<option value="20">20</option>
 				</select>
 			</div>
 
@@ -58,12 +77,44 @@
 			</div>
 		</div>
 
+		<div class="row mb-4">
+			<div class="col d-flex justify-content-end align-items-end">
+				<button class="btn btn-primary-custom" @onclick="CreateUser">
+					Create
+				</button>
+			</div>
+		</div>
+		<hr class="section-divider" />
+
 		@if (Users == null || Users.Count == 0)
 		{
 			<h3 class="text-grey"> No users found. Adjust filters anmd click Apply</h3>
 		}
 		else
 		{
+			<!-- Pagination Info -->
+			<div class="row mb-3">
+				<div class="col-12">
+					<div class="d-flex justify-content-between align-items-center">
+						<small class="text-white">
+							Page <strong>@Filter.Page</strong> | Showing <strong>@Users.Count</strong> users
+						</small>
+						<div>
+							<button class="btn btn-sm btn-outline-light"
+									@onclick="PreviousPage"
+									disabled="@(Filter.Page <= 1)">
+								← Previous
+							</button>
+							<button class="btn btn-sm btn-outline-light ms-2"
+									@onclick="NextPage"
+									disabled="@(Users.Count < Filter.PageSize)">
+								Next →
+							</button>
+						</div>
+					</div>
+				</div>
+			</div>
+
 			<div class="row g-4">
 				@foreach (var user in Users)
 				{
@@ -74,12 +125,35 @@
 							<div class="d-grid gap-2 mt-3">
 								<button class="btn btn-primary-custom"
 										@onclick="@(() => ShowDetail(user.Id))">
-									Detial
-									</button>
+									Detail
+								</button>
 							</div>
 						</div>
 					</div>
 				}
+			</div>
+
+			<!-- Bottom Pagination -->
+			<div class="row mt-3">
+				<div class="col-12">
+					<div class="d-flex justify-content-between align-items-center">
+						<small class="text-white">
+							Page <strong>@Filter.Page</strong>
+						</small>
+						<div>
+							<button class="btn btn-sm btn-outline-light"
+									@onclick="PreviousPage"
+									disabled="@(Filter.Page <= 1)">
+								← Previous
+							</button>
+							<button class="btn btn-sm btn-outline-light ms-2"
+									@onclick="NextPage"
+									disabled="@(Users.Count < Filter.PageSize)">
+								Next →
+							</button>
+						</div>
+					</div>
+				</div>
 			</div>
 		}
 	}
