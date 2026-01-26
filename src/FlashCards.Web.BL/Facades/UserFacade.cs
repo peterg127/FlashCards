@@ -28,7 +28,7 @@ public class UserFacade(IUserApiClient apiClient)
     public Task DeleteAsync(Guid id)
         => apiClient.UsersDeleteAsync(id);
 
-    public Task SearchAsync(
+    public Task<ICollection<UserListModel>> SearchAsync(
         string? namePart)
         => apiClient.SearchAsync(namePart ?? string.Empty);
 }

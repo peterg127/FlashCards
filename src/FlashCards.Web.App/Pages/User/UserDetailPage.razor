@@ -1,0 +1,81 @@
+﻿@page "/users/{Id:guid}"
+@inherits UserDetailBase
+
+@if(User == null)
+{
+	<div class="text-center py-5">
+		<div class="spinner-border text-primary" role="status">
+			<span class="visually-hidden">Loading...</span>
+		</div>
+		<p class="text-white mt-3">Loading user...</p>
+	</div>
+}
+else
+{
+	<div class="mb-4">
+		<div class="d-flex justify-content-between align-items-center">
+			<div>
+				<h1 class="text-white fw-bold mb-0">@User.GivenName @User.Surname</h1>
+				<h3 class="text-white mt-1">@User.Role</h3>
+				@if (!string.IsNullOrEmpty(User.PhotoUrl))
+				{
+					<img src="@User.PhotoUrl"
+						 alt="User photo"
+						 class="mt-2 rounded"
+						 style="max-width: 120px; height: auto;"/>
+				}
+			</div>
+			<button class="btn btn-danger" title="Delete collection"
+					@onclick="DeleteUser"
+					disabled="@IsDeleting">
+				@if (IsDeleting)
+				{
+					<span class="spinner-border spinner-border-sm me-2"></span>
+					<span>Deleting...</span>
+				}
+				else
+				{
+					<span>Delete</span>
+				}
+			</button>
+		</div>
+	</div>
+
+    <hr class="section-divider" />
+
+	<p class="text-white">
+		CreatedCollections count: @User?.CreatedCollections?.Count
+	</p>
+
+
+    @if (User.CreatedCollections == null || !User.CreatedCollections.Any())
+    {
+        <h3 class="text-white">There are no collection created by this user.</h3>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var collection in User.CreatedCollections)
+            {
+                <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                    <div class="card shadow-sm h-100 card-body-custom">
+                        <h5 class="card-title text-white">@collection.Title</h5>
+						<div class="mb-3">
+							<small class="text-white d-block mb-1">Available From</small>
+							<p class="text-white mb-0">
+								@collection.CardsStartTime.ToString("dddd, MMMM dd, yyyy")
+							</p>
+						</div>
+
+						<div>
+							<small class="text-white d-block mb-1">Available Until</small>
+							<p class="text-white mb-0">
+								@collection.CardsEndTime.ToString("dddd, MMMM dd, yyyy")
+							</p>
+						</div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+}
