@@ -23,7 +23,11 @@ public class UserFacade(IUserRepository userRepository) : IUserFacade
 
     public async Task<UserDetailModel?> GetByIdAsync(Guid id, Guid userId)
     {
-        var entity = await userRepository.GetByIdAsync(id);
+        // Create a filter that includes created collections
+        var filter = new UserFilter { WithCreatedCollections = true };
+        var query = userRepository.GetUsersFilteredQuery(filter, tracking: false);
+        var entity = await query.FirstOrDefaultAsync(u => u.Id == id);
+        
         return entity?.MapToDetailModel(userId);
     }
 
@@ -71,7 +75,7 @@ public class UserFacade(IUserRepository userRepository) : IUserFacade
             EF.Functions.Like(u.Surname, "%" + namePart + "%")
         );
 
-private async Task<List<UserListModel>> SearchInternalAsync(Expression<Func<UserEntity, bool>> predicate)
+    private async Task<List<UserListModel>> SearchInternalAsync(Expression<Func<UserEntity, bool>> predicate)
     {
         var query = userRepository.SearchQuery(predicate);
         return await query.ProjectToListModel().ToListAsync();
