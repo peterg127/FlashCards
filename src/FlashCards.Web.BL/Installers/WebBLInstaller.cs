@@ -5,13 +5,14 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using System;
 using System.Net.Http;
+using FlashCards.Web.BL.Clients;
 using FlashCards.Web.BL.MessageHandlers;
 
 namespace FlashCards.Web.BL.Installers
 {
     public class WebBLInstaller
     {
-        public void Install(IServiceCollection services,IdentityOptions identityOptions, string apiBaseUrl)
+        public void Install(IServiceCollection services, IdentityOptions identityOptions, string apiBaseUrl)
         {
             // Register the CustomAuthorizationMessageHandler
             services.AddScoped<CustomAuthorizationMessageHandler>();
@@ -22,6 +23,18 @@ namespace FlashCards.Web.BL.Installers
             AddApiClient<ICardResultApiClient, CardResultApiClient>(services, identityOptions, apiBaseUrl);
             AddApiClient<IStatisticsApiClient, StatisticsApiClient>(services, identityOptions, apiBaseUrl);
             AddApiClient<IUserApiClient, UserApiClient>(services, identityOptions, apiBaseUrl);
+
+            // Register identity user client
+            services.AddHttpClient<IIdentityUserClient, IdentityUserClient>(client =>
+            {
+                var identityUrl = identityOptions.Authority?.TrimEnd('/') ?? throw new ArgumentException("Authority is missing from IdentityOptions");
+                client.BaseAddress = new Uri($"{identityUrl}/api/");
+            })
+            .AddHttpMessageHandler(serviceProvider
+                => serviceProvider.GetRequiredService<CustomAuthorizationMessageHandler>()
+                    .ConfigureHandler(
+                        authorizedUrls: [identityOptions.Authority?.TrimEnd('/') ?? string.Empty],
+                        scopes: identityOptions.DefaultScopes));
 
             services.AddTransient<CardFacade>();
             services.AddTransient<CardCollectionFacade>();

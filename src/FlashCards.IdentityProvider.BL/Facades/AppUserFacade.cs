@@ -132,7 +132,6 @@ public class AppUserFacade(
         }
         else
         {
-
             return await userManager.IsEmailConfirmedAsync(user);
         }
     }
@@ -141,5 +140,17 @@ public class AppUserFacade(
     {
         var users = await appUserRepository.SearchAsync(searchString);
         return appUserMapper.ToListModels(users);
+    }
+
+    public async Task<bool> DeleteAsync(Guid id)
+    {
+        var user = await userManager.FindByIdAsync(id.ToString());
+        if (user is null)
+        {
+            return false;
+        }
+
+        var result = await userManager.DeleteAsync(user);
+        return result.Succeeded;
     }
 }

@@ -4,6 +4,7 @@ using FlashCards.Web.BL.Facades;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
+using System.Security.Claims;
 
 public class HomeBase : ComponentBase
 {
@@ -18,14 +19,26 @@ public class HomeBase : ComponentBase
     protected bool IsAuthenticated { get; set; }
     protected bool IsLoading { get; set; }
     protected string? ErrorMessage { get; set; }
+    protected Guid CurrentUserId { get; set; } = Guid.Empty;
 
     protected override async Task OnInitializedAsync()
     {
         try
         {
-            // Check authentication state
+            // Check authentication state and get current user ID
             var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
             IsAuthenticated = authState.User.Identity?.IsAuthenticated ?? false;
+            
+            if (IsAuthenticated)
+            {
+                var userIdClaim = authState.User.FindFirst(ClaimTypes.NameIdentifier) 
+                    ?? authState.User.FindFirst("sub");
+                
+                if (userIdClaim?.Value != null && Guid.TryParse(userIdClaim.Value, out var userId))
+                {
+                    CurrentUserId = userId;
+                }
+            }
 
             // Load collections for everyone (authenticated or not)
             await LoadCollectionsAsync();
@@ -183,5 +196,10 @@ public class HomeBase : ComponentBase
         {
             Filter.Ascending = isAscending;
         }
+    }
+
+    protected bool IsUserCollection(CardCollectionListModel collection)
+    {
+        return IsAuthenticated && CurrentUserId != Guid.Empty && collection.CreatorId == CurrentUserId;
     }
 }

@@ -40,6 +40,26 @@ public static class UserEndpoints
                 }
             });
 
+        userEndpoints.MapDelete(
+                "/{id:guid}",
+                async Task<Results<NoContent, NotFound, BadRequest<string>>> (
+                    IAppUserFacade appUserFacade,
+                    Guid id) =>
+                {
+                    try
+                    {
+                        var success = await appUserFacade.DeleteAsync(id);
+                        return success
+                            ? TypedResults.NoContent()
+                            : TypedResults.NotFound();
+                    }
+                    catch (ArgumentException ex)
+                    {
+                        return TypedResults.BadRequest(ex.Message);
+                    }
+                })
+            .WithName("DeleteAppUser");
+
         return endpointRouteBuilder;
     }
 }
