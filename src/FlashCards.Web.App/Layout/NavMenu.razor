@@ -40,12 +40,13 @@
             <Authorized>
                 <hr class="section-divider" />
 
-                <div class="nav-item px-3">
-                    <span class="d-flex align-items-center text-white fs-5">
-                        <span class="bi bi-person-circle" aria-hidden="true"></span>
+                <NavLink class="nav-link d-flex align-items-center text-white profile-link"
+                         href="@($"/users/{auth.User.FindFirst("sub")?.Value}/edit")">
+                    <span class="bi bi-person-circle" aria-hidden="true"></span>
+                    <span class="fw-semibold fs-5">
                         @auth.User.FindFirst("username")?.Value
                     </span>
-                </div>
+                </NavLink>
                 <div class="nav-item px-3">
                     <button class="btn btn-primary-custom" @onclick="Logout">
                         <span class="bi bi-box-arrow-right" aria-hidden="true"></span> Logout

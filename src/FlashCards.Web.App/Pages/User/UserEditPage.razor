@@ -1,0 +1,73 @@
+﻿@page "/users/{UserId:guid}/edit"
+@inherits UserEditPageBase
+
+<div class="row g-4 justify-content-center">
+	<div class="col-12 col-sm-10 col-md-8 col-lg-6">
+		<div class="card shadow-sm card-body-custom">
+			@if (IsLoading)
+			{
+				<div class="alert alert-info">
+					<span class="spinner-border spinner-border-sm me-2"/>
+					Loading user profile...
+				</div>
+			}
+			else if (IsUnauthorized)
+			{
+				<div class="alert alert-danger">
+					<h4>Access Denied</h4>
+					<p>You don't have the permission to edit this user profile. Only the user can edit their profile.</p>
+					<button class="btn btn-secondary mt-2" @onclick="Cancel">Go Back</button>
+				</div>
+			}
+			else if (User is not null)
+			{
+				<h3 class="mb-4 text-grey fw-bold">Edit User Profile</h3>
+
+				<EditForm Model="User" OnValidSubmit="HandleValidSubmit">
+					<DataAnnotationsValidator/>
+					<ValidationSummary/>
+
+					<!-- Name -->
+					<div class="mb-3">
+						<label class="form-label text-grey">Name</label>
+						<input class="form-control" @bind="User.GivenName" placeholder="Enter your name" />
+					</div>
+
+					<!-- Surname -->
+					<div class="mb-3">
+						<label class="form-label text-grey">Surname</label>
+						<input class="form-control" @bind="User.Surname" placeholder="Enter your surname" />
+					</div>
+
+					<!-- Photo -->
+					<div class="mb-3">
+						<label class="form-label text-grey">Photo URL</label>
+						<input class="form-control" @bind="User.PhotoUrl" placeholder="Enter url of your photo" />
+					</div>
+
+					@if (!string.IsNullOrEmpty(ErrorMessage))
+					{
+						<div class="alert alert-danger mt-3">@ErrorMessage</div>
+					}
+
+					<div class="d-grid gap-2 mt-4">
+						<button type="submit" class="btn btn-primary-custom" disabled="@IsSubmitting">
+							@if (IsSubmitting)
+							{
+								<span class="spinner-border spinner-border-sm me-2"/>
+								<span>Saving...</span>
+							}
+							else
+							{
+								<span>Save</span>
+							}
+						</button>
+						<button type="button" class="btn btn-secondary" @onclick="Cancel" disabled="@IsSubmitting">
+							Cancel
+						</button>
+					</div>
+				</EditForm>
+			}
+		</div>
+	</div>
+</div>

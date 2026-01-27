@@ -25,6 +25,9 @@ public class UserFacade(IUserApiClient apiClient)
     public Task<UserDetailModel?> GetByIdAsync(Guid id)
         => apiClient.UsersGetAsync(id);
 
+    public Task<UserDetailModel> UpdateAsync(UserUpdateModel model)
+        => apiClient.UsersPutAsync(model.Id, model);
+
     public Task DeleteAsync(Guid id)
         => apiClient.UsersDeleteAsync(id);
 
