@@ -36,14 +36,14 @@
 
         <div class="mt-auto"/>
 
-        <AuthorizeView>
+        <AuthorizeView Context="auth">
             <Authorized>
                 <hr class="section-divider" />
 
                 <div class="nav-item px-3">
                     <span class="d-flex align-items-center text-white fs-5">
                         <span class="bi bi-person-circle" aria-hidden="true"></span>
-                        @UserName
+                        @auth.User.FindFirst("username")?.Value
                     </span>
                 </div>
                 <div class="nav-item px-3">
@@ -58,19 +58,6 @@
 
 @code
 {
-    private string? UserName;
-
-    protected override async Task OnInitializedAsync()
-    {
-        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
-        var user = authState.User;
-
-        if (user.Identity?.IsAuthenticated == true)
-        {
-            UserName = user.FindFirst("username")?.Value;
-        }
-    }
-
     private async Task Logout()
     {
         await SignOutManager.SetSignOutState();
