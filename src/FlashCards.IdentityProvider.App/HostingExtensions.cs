@@ -53,7 +53,7 @@ namespace FlashCards.IdentityProvider.App
                     policy
                         .WithOrigins(
                             //"https://localhost:7048"  // Development Blazor WebAssembly app
-                            "https://app-iw5-2025-team-247112-web-g4era9cebhcqadad.swedencentral-01.azurewebsites.net/"  // Production frontend
+                            "https://app-iw5-2025-team-247112-web-g4era9cebhcqadad.swedencentral-01.azurewebsites.net"  // Production frontend
                         )
                         .AllowAnyHeader()
                         .AllowAnyMethod()
