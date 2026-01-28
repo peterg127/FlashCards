@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace FlashCards.IdentityProvider.DAL.Migrations
 {
     [DbContext(typeof(IdentityProviderDbContext))]
-    [Migration("20251210155155_InitialIdentityServerMigration")]
-    partial class InitialIdentityServerMigration
+    [Migration("20260128171907_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

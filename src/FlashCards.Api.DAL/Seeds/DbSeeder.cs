@@ -18,13 +18,17 @@ public class DbSeeder(FlashCardsDbContext dbContext, IOptions<DALOptions> option
         new("04c2cac7-3b78-48e4-8c3c-a0287477d64f"),
         new("4a551f5a-1662-4703-a122-fc857bbb4cb1"),
         new("c8979236-d6c5-493e-bdf2-05211050ac5d"),
-        new("82d3b058-3edd-4e8e-a6f7-7fb141f4160b")
+        new("82d3b058-3edd-4e8e-a6f7-7fb141f4160b"),
+        new("1f4e5d6a-3c2b-4f9e-dac2-0a1b2c3d4e5f"),
+        new("5b6c7d8e-9f0a-4b1c-dac2-1a2b3c4d5e6f"),
+        new("0f1e2d3c-4b5a-6c7d-dac2-2b3c4d5e6f7a")
     };
 
     public IList<Guid> CardCollectionGuids { get; } = new List<Guid>
     {
         new("a04e7df3-dac2-48a7-ad99-654281449d65"),
-        new("75459f75-0703-4ef5-a5a0-3483454a9bd8")
+        new("75459f75-0703-4ef5-dac2-3483454a9bd8"), 
+        new("f3e2b1e1-5f4c-4c3a-dac2-08d9c5e5f6a7")
     };
 
     public IList<Guid> CardResultGuids { get; } = new List<Guid>
@@ -41,8 +45,9 @@ public class DbSeeder(FlashCardsDbContext dbContext, IOptions<DALOptions> option
 
     public IList<Guid> UserGuids { get; } = new List<Guid>
     {
-        new("312D1944-2125-4274-17C0-08DE41AE7C9F"),
-        new("a417a088-e211-4c16-a08d-cd254a6faa27")
+        new("CA6E83A9-50F5-45AC-A941-08DE5E96E601"),
+        new("BD2B874C-D0BB-4AFF-A942-08DE5E96E601"),
+        new("7A0F45DE-42DF-4AF0-9FC1-BFF9CA0D2235")
     };
 
     public async Task SeedAsync(CancellationToken cancellationToken = default)
@@ -63,17 +68,26 @@ public class DbSeeder(FlashCardsDbContext dbContext, IOptions<DALOptions> option
                         Id = UserGuids[0],
                         GivenName = "Jack",
                         Surname = "Black",
-                        Role = "Teacher",
-                        CreatorId = UserGuids[0]
+                        Role = "user",
+                        CreatorId = UserGuids[2]
                     },
                     new UserEntity
                     {
                         Id = UserGuids[1],
                         GivenName = "Adam",
                         Surname = "White",
-                        Role = "Student",
-                        CreatorId = UserGuids[1]
-                    });
+                        Role = "user",
+                        CreatorId = UserGuids[2]
+                    },
+                    new UserEntity
+                    {
+                        Id = UserGuids[2],
+                        GivenName = "Peter",
+                        Surname = "Green",
+                        Role = "admin",
+                        CreatorId = UserGuids[2]
+                    }
+                        );
 
                 await dbContext.SaveChangesAsync(cancellationToken);
             }
@@ -99,6 +113,15 @@ public class DbSeeder(FlashCardsDbContext dbContext, IOptions<DALOptions> option
                         CardsEndTime = DateTime.UtcNow.AddDays(4),
                         Description = "Basic science trivia",
                         CreatorId = UserGuids[0]
+                    },
+                    new CardCollectionEntity
+                    {
+                        Id = CardCollectionGuids[2],
+                        Title = "History 101",
+                        CardsStartTime = DateTime.UtcNow.AddDays(10),
+                        CardsEndTime = DateTime.UtcNow.AddDays(20),
+                        Description = "Fundamental historical events",
+                        CreatorId = UserGuids[1]
                     });
 
                 await dbContext.SaveChangesAsync(cancellationToken);
@@ -185,7 +208,42 @@ public class DbSeeder(FlashCardsDbContext dbContext, IOptions<DALOptions> option
                         Description = "Astronomy trivia",
                         CardCollectionId = CardCollectionGuids[1],
                         CreatorId = UserGuids[0]
-                    });
+                    },
+                    new CardEntity
+                    {
+                        Id = CardGuids[7],
+                        QuestionType = CardQuestionType.Text,
+                        QuestionText = "Who was the first President of the United States?",
+                        AnswerType = CardAnswerType.Text,
+                        CorrectAnswerText = "George Washington",
+                        Description = "American history",
+                        CardCollectionId = CardCollectionGuids[2],
+                        CreatorId = UserGuids[1]
+                    },
+                    new CardEntity
+                    {
+                        Id = CardGuids[8],
+                        QuestionType = CardQuestionType.Text,
+                        QuestionText = "In which year did World War II end?",
+                        AnswerType = CardAnswerType.Text,
+                        CorrectAnswerText = "1945",
+                        Description = "20th century history",
+                        CardCollectionId = CardCollectionGuids[2],
+                        CreatorId = UserGuids[1]
+                    },
+                    new CardEntity
+                    {
+                        Id = CardGuids[9],
+                        QuestionType = CardQuestionType.Text,
+                        QuestionText = "What ancient civilization built the pyramids?",
+                        AnswerType = CardAnswerType.Text,
+                        CorrectAnswerText = "The Egyptians",
+                        Description = "Ancient history",
+                        CardCollectionId = CardCollectionGuids[2],
+                        CreatorId = UserGuids[1]
+                    }
+                    );
+
 
                 await dbContext.SaveChangesAsync(cancellationToken);
             }

@@ -43,7 +43,7 @@ public class IdentityDbSeeder
                     UserName = testUser.UserName,
                     Email = testUser.Email,
                     EmailConfirmed = true,
-                    Active = true,
+                    Active = false,
                     Subject = testUser.Subject
                 };
 

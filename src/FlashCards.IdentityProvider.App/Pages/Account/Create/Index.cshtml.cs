@@ -10,7 +10,6 @@ using FlashCards.IdentityProvider.BL.Models;
 namespace FlashCards.IdentityProvider.App.Pages.Create;
 
 [SecurityHeaders]
-[Authorize(Roles = "admin")]
 public class Index : PageModel
 {
     private readonly IAppUserFacade _appUserFacade;
