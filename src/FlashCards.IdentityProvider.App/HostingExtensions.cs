@@ -52,12 +52,13 @@ namespace FlashCards.IdentityProvider.App
                 {
                     policy
                         .WithOrigins(
-                            //"https://localhost:7048"  // Development Blazor WebAssembly app
+                            "https://localhost:7048",  // Development Blazor WebAssembly app
                             "https://app-iw5-2025-team-247112-web-g4era9cebhcqadad.swedencentral-01.azurewebsites.net"  // Production frontend
                         )
                         .AllowAnyHeader()
                         .AllowAnyMethod()
-                        .AllowCredentials();
+                        .AllowCredentials()
+                        .SetIsOriginAllowedToAllowWildcardSubdomains();
                 });
             });
 
@@ -85,6 +86,12 @@ namespace FlashCards.IdentityProvider.App
             {
                 app.UseDeveloperExceptionPage();
             }
+
+            app.Use(async (context, next) =>
+            {
+                context.Response.Headers.Append("Access-Control-Allow-Private-Network", "true");
+                await next();
+            });
 
             // ✅ USE CORS MIDDLEWARE BEFORE ROUTING
             app.UseCors("BrowserClients");
