@@ -81,21 +81,19 @@ namespace FlashCards.IdentityProvider.App
         public static WebApplication ConfigurePipeline(this WebApplication app)
         {
             app.UseSerilogRequestLogging();
+            app.UseCors(policy =>
+            {
+                policy.AllowAnyHeader();
+                policy.AllowAnyMethod();
+                policy.AllowAnyOrigin();
+            });
 
             if (app.Environment.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
             }
 
-            app.Use(async (context, next) =>
-            {
-                context.Response.Headers.Append("Access-Control-Allow-Private-Network", "true");
-                await next();
-            });
-
-            // ✅ USE CORS MIDDLEWARE BEFORE ROUTING
-            app.UseCors("BrowserClients");
-
+            
             // uncomment if you want to add a UI
             app.UseStaticFiles();
             app.UseRouting();

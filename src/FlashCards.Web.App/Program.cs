@@ -13,13 +13,11 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 
 builder.Configuration.AddJsonFile("appsettings.json");
 var apiBaseUrl = builder.Configuration.GetValue<string>("ApiBaseUrl");
-
 var identityOptions = builder.Configuration.GetSection(nameof(IdentityOptions)).Get<IdentityOptions>();
 if (identityOptions is null)
 {
     throw new ArgumentNullException("Failed to load IdentityOptions from configuration.");
 }
-
 builder.Services.Configure<IdentityOptions>(builder.Configuration.GetSection(nameof(IdentityOptions)));
 
 builder.Services.AddOidcAuthentication(options =>
@@ -33,21 +31,7 @@ builder.Services.AddOidcAuthentication(options =>
 // Add cascading authentication state for AuthorizeView components
 builder.Services.AddCascadingAuthenticationState();
 
-builder.Services.AddScoped(sp =>
-{
-    var handler = sp.GetRequiredService<BaseAddressAuthorizationMessageHandler>();
-    handler.ConfigureHandler(
-        authorizedUrls: new[] { apiBaseUrl.TrimEnd('/') },
-        scopes: identityOptions.DefaultScopes);
-    return handler;
-});
-
-// named client that automatically attaches access token
-builder.Services.AddHttpClient("API", client => client.BaseAddress = new Uri(apiBaseUrl))
-    .AddHttpMessageHandler<BaseAddressAuthorizationMessageHandler>();
-
-// default HttpClient uses authorized API client
-builder.Services.AddScoped(sp => sp.GetRequiredService<IHttpClientFactory>().CreateClient("API"));
+// Your WebBLInstaller registers typed API clients with CustomAuthorizationMessageHandler.
 
 // register BL services (installer will resolve IHttpClientFactory)
 builder.Services.AddInstaller<WebBLInstaller>(identityOptions, apiBaseUrl);
