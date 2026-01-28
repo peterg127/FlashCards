@@ -1,15 +1,18 @@
 ﻿using FlashCards.Common.Objects.FilterObjects;
 using FlashCards.Common.Objects.Models.User;
+using FlashCards.Common.Options;
 using FlashCards.Web.BL.Facades;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
+using Microsoft.Extensions.Options;
 
 public class UserListBase : ComponentBase
 {
     [Inject] protected UserFacade UserFacade { get; set; } = null!;
     [Inject] protected NavigationManager NavigationManager { get; set; } = null!;
     [Inject] protected AuthenticationStateProvider AuthenticationStateProvider { get; set; } = null!;
+    [Inject] protected IOptions<IdentityOptions> IdentityOptions { get; set; } = null!;
 
     protected ICollection<UserListModel> Users { get; set; } = new List<UserListModel>();
     protected UserFilter Filter { get; set; } = new UserFilter { Page = 1, PageSize = 10};
@@ -59,7 +62,7 @@ public class UserListBase : ComponentBase
             }
             else
             {
-                ErrorMessage = "Unavle to load users at this time.";
+                ErrorMessage = "Unable to load users at this time.";
             }
         }
         catch (Exception ex)
@@ -155,7 +158,8 @@ public class UserListBase : ComponentBase
 
     protected void CreateUser()
     {
-
+        var authority = IdentityOptions.Value.Authority;
+        NavigationManager.NavigateTo($"{authority}/Account/Create");
     }
 
     protected void OnSortOrderChanged(ChangeEventArgs e)

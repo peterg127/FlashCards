@@ -33,8 +33,8 @@ public class UserSyncMiddleware
                 var newUser = new UserEntity
                 {
                     Id = userId,
-                    GivenName = "Jozo",
-                    Surname = "Mrkvicka",
+                    GivenName = "",
+                    Surname = "",
                     Role = role,
                     CreatorId = userId
                 };
