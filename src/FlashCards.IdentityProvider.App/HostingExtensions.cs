@@ -46,7 +46,6 @@ namespace FlashCards.IdentityProvider.App
 
         public static WebApplication ConfigureServices(this WebApplicationBuilder builder)
         {
-            // ✅ ADD CORS SUPPORT FOR BROWSER-BASED CLIENTS
             builder.Services.AddCors(options =>
             {
                 options.AddPolicy("BrowserClients", policy =>

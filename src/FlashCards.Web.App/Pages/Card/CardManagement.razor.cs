@@ -42,6 +42,7 @@ namespace FlashCards.Web.App.Pages.Card
         protected bool IsUnauthorized { get; set; } = false;
         protected bool IsLoading { get; set; } = true;
         protected Guid CurrentUserId { get; set; } = Guid.Empty;
+        protected bool IsAdmin { get; set; } = false;
 
         // For change collection modal
         protected bool ShowChangeCollectionModal { get; set; } = false;
@@ -52,7 +53,7 @@ namespace FlashCards.Web.App.Pages.Card
         {
             try
             {
-                // Get current user ID
+                // Get current user ID and role
                 var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
                 var userIdClaim = authState.User.FindFirst(ClaimTypes.NameIdentifier) 
                     ?? authState.User.FindFirst("sub");
@@ -62,11 +63,21 @@ namespace FlashCards.Web.App.Pages.Card
                     CurrentUserId = userId;
                 }
 
+                IsAdmin = authState.User.IsInRole("admin");
+
                 Collection = await CardCollectionFacade.GetByIdAsync(CollectionId);
 
                 if (Collection is null)
                 {
                     NavigationManager.NavigateTo("/collections");
+                    return;
+                }
+
+                // Check authorization - only creator or admin can manage cards
+                if (Collection.CreatorId != CurrentUserId && !IsAdmin)
+                {
+                    IsUnauthorized = true;
+                    IsLoading = false;
                     return;
                 }
 

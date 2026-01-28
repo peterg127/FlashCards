@@ -105,6 +105,8 @@ public class CardCollectionRepository(
     {
         var cardCollection = await dbContext.CardCollection
             .Include(cc => cc.Cards)
+                .ThenInclude(c => c.CardResults)
+            .Include(cc => cc.Lectures)
             .SingleOrDefaultAsync(cc => cc.Id == id);
 
         if (cardCollection is null)
@@ -112,12 +114,29 @@ public class CardCollectionRepository(
             throw new KeyNotFoundException($"Card collection with id '{id}' was not found.");
         }
 
-        // Delete all cards in this collection
+        // Delete all CardResults for cards in this collection first
         if (cardCollection.Cards.Count > 0)
         {
+            var cardResults = cardCollection.Cards
+                .SelectMany(c => c.CardResults)
+                .ToList();
+            
+            if (cardResults.Count > 0)
+            {
+                dbContext.CardResults.RemoveRange(cardResults);
+            }
+
+            // Then delete all cards in this collection
             dbContext.Cards.RemoveRange(cardCollection.Cards);
         }
 
+        // Delete lectures associated with this collection
+        if (cardCollection.Lectures.Count > 0)
+        {
+            dbContext.Lectures.RemoveRange(cardCollection.Lectures);
+        }
+
+        // Finally delete the collection itself
         dbContext.CardCollection.Remove(cardCollection);
 
         await dbContext.SaveChangesAsync();

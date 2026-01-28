@@ -5,7 +5,7 @@ using FlashCards.Web.BL.Installers;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
-
+using System.Security.Claims;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
@@ -23,8 +23,9 @@ builder.Services.Configure<IdentityOptions>(builder.Configuration.GetSection(nam
 builder.Services.AddOidcAuthentication(options =>
 {
     builder.Configuration.Bind(nameof(IdentityOptions), options.ProviderOptions);
-    // ensure API scope present
-    //options.ProviderOptions.DefaultScopes.Add("flashcardsapi");
+    
+    // Map the 'role' claim from JWT to ClaimTypes.Role for authorization
+    options.UserOptions.RoleClaim = "role";
 });
 
 // Add cascading authentication state for AuthorizeView components

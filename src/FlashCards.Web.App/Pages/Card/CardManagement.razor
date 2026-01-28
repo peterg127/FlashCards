@@ -7,200 +7,217 @@
 
 <AuthorizeView>
     <Authorized>
-        <div class="row g-4 mt-4 mb-4">
-            @if (IsLoading)
-            {
-                <h3 class="text-grey">Loading card details...</h3>
-            }
-            else if (Collection is not null)
-            {
-                <div class="col-md-6">
-
-                    <!-- Collection Info -->
-                    <div class="card shadow-sm card-body-custom mb-4">
-                        <h3 class="mb-2 text-grey fw-bold">@Collection.Title</h3>
-
-                        @if (!string.IsNullOrWhiteSpace(Collection.Description))
-                        {
-                            <p class="text-grey">@Collection.Description</p>
-                        }
-
-                        <button class="btn btn-secondary" @onclick="GoBack">Back to Collections</button>
-                    </div>
-
-                    <!-- Create Card Form -->
-                    <div class="card shadow-sm card-body-custom mb-4">
-                        <h4 class="mb-3 text-grey fw-bold">Add New Card</h4>
-
-                        <!-- Question Type Selector -->
-                        <div class="mb-3">
-                            <label class="form-label text-grey">Question Type</label>
-                            <select class="form-select" @bind="NewCard.QuestionType">
-                                @foreach (CardQuestionType type in Enum.GetValues(typeof(CardQuestionType)))
-                                {
-                                    <option value="@type">@type</option>
-                                }
-                            </select>
-                        </div>
-
-                        <!-- Conditional Question Inputs -->
-                        @if (NewCard.QuestionType == CardQuestionType.Text)
-                        {
-                            <div class="mb-3">
-                                <label class="form-label text-grey">Question Text</label>
-                                <input class="form-control" @bind="NewCard.QuestionText" placeholder="Enter question" />
-                            </div>
-                        }
-                        else if (NewCard.QuestionType == CardQuestionType.Image)
-                        {
-                            <div class="mb-3">
-                                <label class="form-label text-grey">Image URL</label>
-                                <input class="form-control" @bind="NewCard.QuestionImageUrl" placeholder="Enter image URL" />
-                            </div>
-                        }
-
-                        <!-- Answer -->
-                        <div class="mb-3">
-                            <label class="form-label text-grey">Correct Answer</label>
-                            <input class="form-control" @bind="NewCard.CorrectAnswerText" placeholder="Enter correct answer" />
-                        </div>
-
-                        <!-- Description -->
-                        <div class="mb-3">
-                            <label class="form-label text-grey">Description (optional)</label>
-                            <input class="form-control" @bind="NewCard.Description" placeholder="Optional description" />
-                        </div>
-
-                        <!-- Error Message -->
-                        @if (!string.IsNullOrEmpty(ErrorMessage))
-                        {
-                            <div class="alert alert-danger" role="alert">@ErrorMessage</div>
-                        }
-
-                        <button class="btn btn-primary-custom mt-2" @onclick="AddCard" disabled="@IsSubmitting">
-                            @if (IsSubmitting)
-                            {
-                                <span class="spinner-border spinner-border-sm me-2"></span>
-                                <span>Adding...</span>
-                            }
-                            else
-                            {
-                                <span>Add Card</span>
-                            }
-                        </button>
-                    </div>
-                </div>
-
-                <div class="col-md-6">
-                    <!-- Cards Grid -->
-                    @if (Collection.Cards.Count == 0)
-                    {
-                        <h3 class="text-grey">No cards added yet. Add one above.</h3>
-                    }
-                    else
-                    {
-                        <div class="cards-scroll">
-                            @foreach (var card in Collection.Cards)
-                            {
-                                <div class="card shadow-sm card-body-custom mb-2">
-                                    <div class="d-flex justify-content-between align-items-start">
-                                        <div class="flex-grow-1">
-                                            @if (card.QuestionType == CardQuestionType.Text)
-                                            {
-                                                <h5 class="card-title text-grey">@card.QuestionText</h5>
-                                            }
-                                            else if (card.QuestionType == CardQuestionType.Image)
-                                            {
-                                                <p class="text-grey"><em>Image Question</em></p>
-                                            }
-                                        </div>
-
-                                        <div class="d-flex gap-2 ms-3">
-                                            <button class="btn btn-sm btn-info" title="View"
-                                                    @onclick="() => ViewCard(card.Id)"
-                                                    disabled="@IsDeleting">
-                                                <i class="bi bi-eye"></i>
-                                            </button>
-                                            <button class="btn btn-sm btn-primary-custom" title="Edit"
-                                                    @onclick="() => EditCard(card.Id)"
-                                                    disabled="@IsDeleting">
-                                                <i class="bi bi-pencil"></i>
-                                            </button>
-                                            <button class="btn btn-sm btn-warning" title="Move to another collection"
-                                                    @onclick="() => OpenChangeCollectionModal(card.Id)"
-                                                    disabled="@IsDeleting">
-                                                <i class="bi bi-arrow-left-right"></i>
-                                            </button>
-                                            <button class="btn btn-sm btn-wrong" title="Delete"
-                                                    @onclick="() => DeleteCard(card.Id)"
-                                                    disabled="@IsDeleting">
-                                                @if (IsDeleting && DeletingCardId == card.Id)
-                                                {
-                                                    <span class="spinner-border spinner-border-sm"></span>
-                                                }
-                                                else
-                                                {
-                                                    <i class="bi bi-trash"></i>
-                                                }
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            }
-                        </div>
-                    }
-                </div>
-            }
-        </div>
-
-        <!-- Change Collection Modal -->
-        @if (ShowChangeCollectionModal)
+        @if (IsLoading)
         {
-            <div class="modal d-block" style="background-color: rgba(0, 0, 0, 0.5);">
-                <div class="modal-dialog">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title">Move Card to Another Collection</h5>
-                            <button type="button" class="btn-close" @onclick="CloseChangeCollectionModal"></button>
-                        </div>
-                        <div class="modal-body">
-                            @if (UserCollections.Count == 0)
-                            {
-                                <p>You don't have any other collections.</p>
-                            }
-                            else
-                            {
-                                <label class="form-label text-grey">Select Target Collection</label>
-                                <select class="form-select" @bind="SelectedTargetCollection">
-                                    <option value="@Guid.Empty">-- Select a collection --</option>
-                                    @foreach (var collection in UserCollections.Where(c => c.Id != CollectionId))
-                                    {
-                                        <option value="@collection.Id">@collection.Title</option>
-                                    }
-                                </select>
-                            }
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" @onclick="CloseChangeCollectionModal">
-                                Cancel
-                            </button>
-                            <button type="button" class="btn btn-primary-custom" 
-                                    @onclick="MoveCardToCollection" 
-                                    disabled="@(IsSubmitting || UserCollections.Count == 0)">
-                                @if (IsSubmitting)
-                                {
-                                    <span class="spinner-border spinner-border-sm me-2"></span>
-                                    <span>Moving...</span>
-                                }
-                                else
-                                {
-                                    <span>Move Card</span>
-                                }
-                            </button>
-                        </div>
+            <div class="row g-4 mt-4 mb-4">
+                <h3 class="text-grey">Loading card details...</h3>
+            </div>
+        }
+        else if (IsUnauthorized)
+        {
+            <div class="row g-4 justify-content-center mt-4">
+                <div class="col-12 col-sm-10 col-md-8 col-lg-6">
+                    <div class="alert alert-danger">
+                        <h4>Access Denied</h4>
+                        <p>Only the creator of this collection or an admin can manage cards.</p>
+                        <button class="btn btn-secondary mt-2" @onclick="GoBack">Go Back</button>
                     </div>
                 </div>
             </div>
+        }
+        else
+        {
+            <div class="row g-4 mt-4 mb-4">
+                @if (Collection is not null)
+                {
+                    <div class="col-md-6">
+
+                        <!-- Collection Info -->
+                        <div class="card shadow-sm card-body-custom mb-4">
+                            <h3 class="mb-2 text-grey fw-bold">@Collection.Title</h3>
+
+                            @if (!string.IsNullOrWhiteSpace(Collection.Description))
+                            {
+                                <p class="text-grey">@Collection.Description</p>
+                            }
+
+                            <button class="btn btn-secondary" @onclick="GoBack">Back to Collections</button>
+                        </div>
+
+                        <!-- Create Card Form -->
+                        <div class="card shadow-sm card-body-custom mb-4">
+                            <h4 class="mb-3 text-grey fw-bold">Add New Card</h4>
+
+                            <!-- Question Type Selector -->
+                            <div class="mb-3">
+                                <label class="form-label text-grey">Question Type</label>
+                                <select class="form-select" @bind="NewCard.QuestionType">
+                                    @foreach (CardQuestionType type in Enum.GetValues(typeof(CardQuestionType)))
+                                    {
+                                        <option value="@type">@type</option>
+                                    }
+                                </select>
+                            </div>
+
+                            <!-- Conditional Question Inputs -->
+                            @if (NewCard.QuestionType == CardQuestionType.Text)
+                            {
+                                <div class="mb-3">
+                                    <label class="form-label text-grey">Question Text</label>
+                                    <input class="form-control" @bind="NewCard.QuestionText" placeholder="Enter question" />
+                                </div>
+                            }
+                            else if (NewCard.QuestionType == CardQuestionType.Image)
+                            {
+                                <div class="mb-3">
+                                    <label class="form-label text-grey">Image URL</label>
+                                    <input class="form-control" @bind="NewCard.QuestionImageUrl" placeholder="Enter image URL" />
+                                </div>
+                            }
+
+                            <!-- Answer -->
+                            <div class="mb-3">
+                                <label class="form-label text-grey">Correct Answer</label>
+                                <input class="form-control" @bind="NewCard.CorrectAnswerText" placeholder="Enter correct answer" />
+                            </div>
+
+                            <!-- Description -->
+                            <div class="mb-3">
+                                <label class="form-label text-grey">Description (optional)</label>
+                                <input class="form-control" @bind="NewCard.Description" placeholder="Optional description" />
+                            </div>
+
+                            <!-- Error Message -->
+                            @if (!string.IsNullOrEmpty(ErrorMessage))
+                            {
+                                <div class="alert alert-danger" role="alert">@ErrorMessage</div>
+                            }
+
+                            <button class="btn btn-primary-custom mt-2" @onclick="AddCard" disabled="@IsSubmitting">
+                                @if (IsSubmitting)
+                                {
+                                    <span class="spinner-border spinner-border-sm me-2"></span>
+                                    <span>Adding...</span>
+                                }
+                                else
+                                {
+                                    <span>Add Card</span>
+                                }
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <!-- Cards Grid -->
+                        @if (Collection.Cards.Count == 0)
+                        {
+                            <h3 class="text-grey">No cards added yet. Add one above.</h3>
+                        }
+                        else
+                        {
+                            <div class="cards-scroll">
+                                @foreach (var card in Collection.Cards)
+                                {
+                                    <div class="card shadow-sm card-body-custom mb-2">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div class="flex-grow-1">
+                                                @if (card.QuestionType == CardQuestionType.Text)
+                                                {
+                                                    <h5 class="card-title text-grey">@card.QuestionText</h5>
+                                                }
+                                                else if (card.QuestionType == CardQuestionType.Image)
+                                                {
+                                                    <p class="text-grey"><em>Image Question</em></p>
+                                                }
+                                            </div>
+
+                                            <div class="d-flex gap-2 ms-3">
+                                                <button class="btn btn-sm btn-info" title="View"
+                                                        @onclick="() => ViewCard(card.Id)"
+                                                        disabled="@IsDeleting">
+                                                    <i class="bi bi-eye"></i>
+                                                </button>
+                                                <button class="btn btn-sm btn-primary-custom" title="Edit"
+                                                        @onclick="() => EditCard(card.Id)"
+                                                        disabled="@IsDeleting">
+                                                    <i class="bi bi-pencil"></i>
+                                                </button>
+                                                <button class="btn btn-sm btn-warning" title="Move to another collection"
+                                                        @onclick="() => OpenChangeCollectionModal(card.Id)"
+                                                        disabled="@IsDeleting">
+                                                    <i class="bi bi-arrow-left-right"></i>
+                                                </button>
+                                                <button class="btn btn-sm btn-wrong" title="Delete"
+                                                        @onclick="() => DeleteCard(card.Id)"
+                                                        disabled="@IsDeleting">
+                                                    @if (IsDeleting && DeletingCardId == card.Id)
+                                                    {
+                                                        <span class="spinner-border spinner-border-sm"></span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <i class="bi bi-trash"></i>
+                                                    }
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+
+            <!-- Change Collection Modal -->
+            @if (ShowChangeCollectionModal)
+            {
+                <div class="modal d-block" style="background-color: rgba(0, 0, 0, 0.5);">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Move Card to Another Collection</h5>
+                                <button type="button" class="btn-close" @onclick="CloseChangeCollectionModal"></button>
+                            </div>
+                            <div class="modal-body">
+                                @if (UserCollections.Count == 0)
+                                {
+                                    <p>You don't have any other collections.</p>
+                                }
+                                else
+                                {
+                                    <label class="form-label text-grey">Select Target Collection</label>
+                                    <select class="form-select" @bind="SelectedTargetCollection">
+                                        <option value="@Guid.Empty">-- Select a collection --</option>
+                                        @foreach (var collection in UserCollections.Where(c => c.Id != CollectionId))
+                                        {
+                                            <option value="@collection.Id">@collection.Title</option>
+                                        }
+                                    </select>
+                                }
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" @onclick="CloseChangeCollectionModal">
+                                    Cancel
+                                </button>
+                                <button type="button" class="btn btn-primary-custom" 
+                                        @onclick="MoveCardToCollection" 
+                                        disabled="@(IsSubmitting || UserCollections.Count == 0)">
+                                    @if (IsSubmitting)
+                                    {
+                                        <span class="spinner-border spinner-border-sm me-2"></span>
+                                        <span>Moving...</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Move Card</span>
+                                    }
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
         }
     </Authorized>
     <NotAuthorized>

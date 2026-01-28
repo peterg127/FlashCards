@@ -1,8 +1,9 @@
 using FlashCards.Common.Objects.Models;
 using FlashCards.Common.Objects.Models.CardCollection;
-using FlashCards.Common.Objects.Models.Lecture;
+using FlashCards.Web.BL;
 using FlashCards.Web.BL.Facades;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.WebAssembly.Authentication;
 
 namespace FlashCards.Web.App.Pages.Statistics;
@@ -13,11 +14,13 @@ public class StatisticsPageBase : ComponentBase
     [Inject] protected LectureFacade LectureFacade { get; set; } = null!;
     [Inject] protected CardCollectionFacade CardCollectionFacade { get; set; } = null!;
     [Inject] protected NavigationManager NavigationManager { get; set; } = null!;
+    [Inject] protected AuthenticationStateProvider AuthenticationStateProvider { get; set; } = null!;
 
     protected StatisticsModel? Statistics { get; set; }
     protected bool IsLoading { get; set; } = true;
     protected string? ErrorMessage { get; set; }
     protected Guid? DeletingLectureId { get; set; }
+    protected bool IsAuthenticated { get; set; }
 
     // Filter properties
     protected int Page { get; set; } = 1;
@@ -32,7 +35,18 @@ public class StatisticsPageBase : ComponentBase
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadStatisticsAsync();
+        try
+        {
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            IsAuthenticated = authState.User.Identity?.IsAuthenticated ?? false;
+
+            await LoadStatisticsAsync();
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+            IsLoading = false;
+        }
     }
 
     protected async Task LoadStatisticsAsync()
@@ -86,7 +100,20 @@ public class StatisticsPageBase : ComponentBase
         }
         catch (AccessTokenNotAvailableException ex)
         {
-            ex.Redirect();
+            if (IsAuthenticated)
+            {
+                ex.Redirect();
+            }
+            else
+            {
+                ErrorMessage = "You need to be logged in to view statistics. Please log in and try again.";
+                IsLoading = false;
+            }
+        }
+        catch (ApiException ex) when (ex.StatusCode == 401)
+        {
+            ErrorMessage = "You need to be logged in to view statistics. Please log in and try again.";
+            IsLoading = false;
         }
         catch (Exception ex)
         {
@@ -142,6 +169,23 @@ public class StatisticsPageBase : ComponentBase
             }
 
             ErrorMessage = null;
+            DeletingLectureId = null;
+        }
+        catch (AccessTokenNotAvailableException ex)
+        {
+            if (IsAuthenticated)
+            {
+                ex.Redirect();
+            }
+            else
+            {
+                ErrorMessage = "You need to be logged in to delete lectures. Please log in and try again.";
+                DeletingLectureId = null;
+            }
+        }
+        catch (ApiException ex) when (ex.StatusCode == 401)
+        {
+            ErrorMessage = "You need to be logged in to delete lectures. Please log in and try again.";
             DeletingLectureId = null;
         }
         catch (Exception ex)

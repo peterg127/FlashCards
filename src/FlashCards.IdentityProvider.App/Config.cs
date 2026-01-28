@@ -13,6 +13,7 @@ namespace FlashCards.IdentityProvider.App
             {
                 var profileIdentityResources = new IdentityResources.Profile();
                 profileIdentityResources.UserClaims.Add("username");
+                profileIdentityResources.UserClaims.Add("role");
 
                 return new IdentityResource[]
                 {

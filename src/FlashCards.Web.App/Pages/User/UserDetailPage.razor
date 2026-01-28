@@ -1,80 +1,106 @@
 ﻿@page "/users/{Id:guid}"
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
 @inherits UserDetailBase
 
-@if(User == null)
-{
-	<div class="text-center py-5">
-		<div class="spinner-border text-primary" role="status">
-			<span class="visually-hidden">Loading...</span>
-		</div>
-		<p class="text-white mt-3">Loading user...</p>
-	</div>
-}
-else
-{
-	<div class="mb-4 position-relative">
+<AuthorizeView Roles="admin">
+	<Authorized>
+		@if(User == null)
+		{
+			<div class="text-center py-5">
+				<div class="spinner-border text-primary" role="status">
+					<span class="visually-hidden">Loading...</span>
+				</div>
+				<p class="text-white mt-3">Loading user...</p>
+			</div>
+		}
+		else
+		{
+			<div class="mb-4 position-relative">
 
-		<button class="btn btn-danger position-absolute top-0 end-0"
-				title="Delete user"
-				@onclick="DeleteUser"
-				disabled="@IsDeleting">
-			@if (IsDeleting)
+				<button class="btn btn-danger position-absolute top-0 end-0"
+						title="Delete user"
+						@onclick="DeleteUser"
+						disabled="@IsDeleting">
+					@if (IsDeleting)
+					{
+						<span class="spinner-border spinner-border-sm me-2"></span>
+						<span>Deleting...</span>
+					}
+					else
+					{
+						<span>Delete</span>
+					}
+				</button>
+
+				
+				<div>
+					<h1 class="text-white fw-bold mb-0">@User.GivenName @User.Surname</h1>
+					<h3 class="text-white mt-1">@User.Role</h3>
+					@if (!string.IsNullOrEmpty(User.PhotoUrl))
+					{
+						<img src="@User.PhotoUrl"
+								alt="User photo"
+								class="mt-2 rounded"
+								style="width: auto; height: 200px;"/>
+					}
+				</div>
+			</div>
+
+			<hr class="section-divider" />
+
+			@if (!string.IsNullOrEmpty(ErrorMessage))
 			{
-				<span class="spinner-border spinner-border-sm me-2"></span>
-				<span>Deleting...</span>
+				<div class="alert alert-danger alert-dismissible fade show" role="alert">
+					<strong>Error:</strong> @ErrorMessage
+					<button type="button" class="btn-close" @onclick="() => ErrorMessage = null"></button>
+				</div>
+			}
+
+			@if (User.CreatedCollections == null || !User.CreatedCollections.Any())
+			{
+				<h3 class="text-white">There are no collection created by this user.</h3>
 			}
 			else
 			{
-				<span>Delete</span>
-			}
-		</button>
+				<h3 class="text-white">Created Collections: @User.CreatedCollections.Count</h3>
 
-		
-		<div>
-			<h1 class="text-white fw-bold mb-0">@User.GivenName @User.Surname</h1>
-			<h3 class="text-white mt-1">@User.Role</h3>
-			@if (!string.IsNullOrEmpty(User.PhotoUrl))
-			{
-				<img src="@User.PhotoUrl"
-						alt="User photo"
-						class="mt-2 rounded"
-						style="width: auto; height: 200px;"/>
+				<div class="row g-4">
+					@foreach (var collection in User.CreatedCollections)
+					{
+						<div class="col-12 col-sm-6 col-md-4 col-lg-3">
+							<div class="card shadow-sm h-100 card-body-custom">
+								<h5 class="card-title text-white">@collection.Title</h5>
+								<div class="mb-3">
+									<small class="text-white d-block mb-1">Available From</small>
+									<p class="text-white mb-0">
+										@collection.CardsStartTime.ToString("dddd, MMMM dd, yyyy")
+									</p>
+								</div>
+
+								<div>
+									<small class="text-white d-block mb-1">Available Until</small>
+									<p class="text-white mb-0">
+										@collection.CardsEndTime.ToString("dddd, MMMM dd, yyyy")
+									</p>
+								</div>
+							</div>
+						</div>
+					}
+				</div>
 			}
+		}
+	</Authorized>
+	<NotAuthorized>
+		<div class="container mt-4">
+			<div class="alert alert-warning" role="alert">
+				<h4 class="alert-heading">Access Denied</h4>
+				<p>You don't have permission to view user details. Only administrators can view user information.</p>
+				<hr />
+				<p class="mb-0">
+					<a href="/collections" class="btn btn-primary">Go to Collections</a>
+				</p>
+			</div>
 		</div>
-	</div>
-
-    <hr class="section-divider" />
-
-    @if (User.CreatedCollections == null || !User.CreatedCollections.Any())
-    {
-        <h3 class="text-white">There are no collection created by this user.</h3>
-    }
-    else
-    {
-		<h3 class="text-white">Created Collections: @User.CreatedCollections.Count</h3>
-
-        <div class="row g-4">
-            @foreach (var collection in User.CreatedCollections)
-            {
-                <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-                    <div class="card shadow-sm h-100 card-body-custom">
-                        <h5 class="card-title text-white">@collection.Title</h5>
-						<div class="mb-3">
-							<small class="text-white d-block mb-1">Available From</small>
-							<p class="text-white mb-0">
-								@collection.CardsStartTime.ToString("dddd, MMMM dd, yyyy")
-							</p>
-						</div>
-
-						<div>
-							<small class="text-white d-block mb-1">Available Until</small>
-							<p class="text-white mb-0">
-								@collection.CardsEndTime.ToString("dddd, MMMM dd, yyyy")
-							</p>
-						</div>
-                    </div>
-                </div>
-            }
-        </div>
-    }
-}
+	</NotAuthorized>
+</AuthorizeView>
