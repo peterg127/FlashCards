@@ -15,6 +15,7 @@ public class IdentityDbSeeder
         {
             new
             {
+                Id = Guid.Parse("7A0F45DE-42DF-4AF0-9FC1-BFF9CA0D2235"),
                 UserName = "admin",
                 Email = "admin@local",
                 Password = "admin",
@@ -23,9 +24,19 @@ public class IdentityDbSeeder
             },
             new
             {
-                UserName = "user",
+                Id = Guid.Parse("BD2B874C-D0BB-4AFF-A942-08DE5E96E601"),
+                UserName = "adam_white",
                 Email = "user@local",
-                Password = "user",
+                Password = "User123",
+                Role = "user",
+                Subject = Guid.NewGuid().ToString()
+            },
+            new
+            {
+                Id = Guid.Parse("CA6E83A9-50F5-45AC-A941-08DE5E96E601"),
+                UserName = "jack_black",
+                Email = "user@local",
+                Password = "User123",
                 Role = "user",
                 Subject = Guid.NewGuid().ToString()
             }
@@ -39,7 +50,7 @@ public class IdentityDbSeeder
             {
                 var appUser = new AppUserEntity
                 {
-                    Id = Guid.NewGuid(),
+                    Id = testUser.Id,
                     UserName = testUser.UserName,
                     Email = testUser.Email,
                     EmailConfirmed = true,
