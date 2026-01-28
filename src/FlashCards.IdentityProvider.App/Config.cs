@@ -89,7 +89,7 @@ namespace FlashCards.IdentityProvider.App
                     AllowedCorsOrigins =
                     {
                         //"https://localhost:7048",
-                        "https://app-iw5-2025-team-247112-web-g4era9cebhcqadad.swedencentral-01.azurewebsites.net/"
+                        "https://app-iw5-2025-team-247112-web-g4era9cebhcqadad.swedencentral-01.azurewebsites.net"
                     },
                     AllowedScopes =
                     {
