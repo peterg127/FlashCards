@@ -91,7 +91,7 @@ namespace FlashCards.IdentityProvider.App
             // uncomment if you want to add a UI
             app.UseAuthorization();
             app.MapRazorPages().RequireAuthorization();
-            app.UseUserEndpoints();
+            //app.UseUserEndpoints();
 
             return app;
         }
