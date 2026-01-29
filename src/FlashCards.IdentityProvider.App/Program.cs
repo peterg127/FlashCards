@@ -1,10 +1,12 @@
 using FlashCards.IdentityProvider.App;
 using FlashCards.IdentityProvider.App.Installers;
 using FlashCards.IdentityProvider.BL.Installers;
+using FlashCards.IdentityProvider.DAL;
 using FlashCards.IdentityProvider.DAL.Installers;
 using FlashCards.Common.Extensions;
 using FlashCards.IdentityProvider.App.Endpoints;
 using FlashCards.IdentityProvider.App.Seeds;
+using Microsoft.EntityFrameworkCore;
 using Serilog;
 
 Log.Logger = new LoggerConfiguration()
@@ -17,7 +19,14 @@ try
 {
     var builder = WebApplication.CreateBuilder(args);
 
-    builder.Services.AddInstaller<IdentityProviderDALInstaller>();
+    var cs = builder.Configuration.GetConnectionString("DefaultConnection")
+             ?? throw new ArgumentException("Missing ConnectionStrings:DefaultConnection");
+
+    // DAL (register DbContext using normal configuration)
+    builder.Services.AddDbContext<IdentityProviderDbContext>(options =>
+        options.UseSqlServer(cs));
+
+    // Keep the rest
     builder.Services.AddInstaller<IdentityProviderBLInstaller>();
     builder.Services.AddInstaller<IdentityProviderAppInstaller>();
 
