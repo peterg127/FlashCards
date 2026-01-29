@@ -76,18 +76,20 @@ namespace FlashCards.IdentityProvider.App
                     RequirePkce = true,
                     RequireClientSecret = false,
                     AllowAccessTokensViaBrowser = true,
+
                     RedirectUris =
                     {
-                        "https://localhost:7048/authentication/login-callback"
+                        "https://app-iw5-2025-team-247112-web-g4era9cebhcqadad.swedencentral-01.azurewebsites.net/authentication/login-callback"
                     },
                     PostLogoutRedirectUris =
                     {
-                        "https://localhost:7048/authentication/logout-callback"
+                        "https://app-iw5-2025-team-247112-web-g4era9cebhcqadad.swedencentral-01.azurewebsites.net/authentication/logout-callback"
                     },
                     AllowedCorsOrigins =
                     {
-                        "https://localhost:7048"
+                        "https://app-iw5-2025-team-247112-web-g4era9cebhcqadad.swedencentral-01.azurewebsites.net"
                     },
+
                     AllowedScopes =
                     {
                         IdentityServerConstants.StandardScopes.OpenId,

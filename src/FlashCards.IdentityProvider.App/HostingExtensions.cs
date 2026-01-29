@@ -52,22 +52,18 @@ namespace FlashCards.IdentityProvider.App
                 {
                     policy
                         .WithOrigins(
-                            "https://localhost:7048",  // Blazor WebAssembly app
-                            "https://localhost:7175"   // Any other frontend
-                        )
+                            "https://app-iw5-2025-team-247112-web-g4era9cebhcqadad.swedencentral-01.azurewebsites.net")
                         .AllowAnyHeader()
                         .AllowAnyMethod()
                         .AllowCredentials();
                 });
             });
 
-
-            // uncomment if you want to add a UI
             builder.Services.AddRazorPages();
 
             builder.Services.AddIdentityServer()
                 .AddInMemoryIdentityResources(Config.IdentityResources)
-                .AddInMemoryApiResources(Config.ApiResources)  // ✅ ADD THIS LINE
+                .AddInMemoryApiResources(Config.ApiResources)
                 .AddInMemoryApiScopes(Config.ApiScopes)
                 .AddInMemoryClients(Config.Clients)
                 .AddResourceOwnerValidator<ResourceOwnerPasswordValidator>()
@@ -86,16 +82,13 @@ namespace FlashCards.IdentityProvider.App
                 app.UseDeveloperExceptionPage();
             }
 
-            // ✅ USE CORS MIDDLEWARE BEFORE ROUTING
             app.UseCors("BrowserClients");
 
-            // uncomment if you want to add a UI
             app.UseStaticFiles();
             app.UseRouting();
 
             app.UseIdentityServer();
 
-            // uncomment if you want to add a UI
             app.UseAuthorization();
             app.MapRazorPages().RequireAuthorization();
 
@@ -108,7 +101,6 @@ namespace FlashCards.IdentityProvider.App
             {
                 var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<AppRoleEntity>>();
 
-                // Create default roles if they don't exist
                 string[] roleNames = { "admin", "user" };
                 foreach (var roleName in roleNames)
                 {

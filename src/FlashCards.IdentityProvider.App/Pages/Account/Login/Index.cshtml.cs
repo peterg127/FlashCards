@@ -118,7 +118,7 @@ public class Index : PageModel
                     }
 
                     // Redirect to Blazor home page after successful login
-                    return Redirect("https://localhost:7048");
+                    return Redirect("https://app-iw5-2025-team-247112-web-g4era9cebhcqadad.swedencentral-01.azurewebsites.net/");
                 }
             }
 
