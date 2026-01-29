@@ -19,14 +19,7 @@ try
 {
     var builder = WebApplication.CreateBuilder(args);
 
-    var cs = builder.Configuration.GetConnectionString("DefaultConnection")
-             ?? throw new ArgumentException("Missing ConnectionStrings:DefaultConnection");
-
-    // DAL (register DbContext using normal configuration)
-    builder.Services.AddDbContext<IdentityProviderDbContext>(options =>
-        options.UseSqlServer(cs));
-
-    // Keep the rest
+    builder.Services.AddInstaller<IdentityProviderDALInstaller>();
     builder.Services.AddInstaller<IdentityProviderBLInstaller>();
     builder.Services.AddInstaller<IdentityProviderAppInstaller>();
 
@@ -38,6 +31,13 @@ try
     var app = builder.ConfigureServices();
 
     app.ConfigurePipeline();
+
+    // Apply IdentityProvider DB migrations BEFORE any RoleManager/UserManager usage
+    using (var scope = app.Services.CreateScope())
+    {
+        var dbContext = scope.ServiceProvider.GetRequiredService<IdentityProviderDbContext>();
+        await dbContext.Database.MigrateAsync();
+    }
 
     await app.InitializeRolesAsync();
 
