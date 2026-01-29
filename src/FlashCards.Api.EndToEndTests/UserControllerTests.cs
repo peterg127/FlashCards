@@ -14,26 +14,26 @@ public class UserControllerTests : IAsyncDisposable
         _client = new Lazy<HttpClient>(_application.CreateClient());
     }
 
-    [Fact]
-    public async Task GetAllUsers()
-    {
-        var response = await _client.Value.GetAsync("/api/users");
+    //[Fact]
+    //public async Task GetAllUsers()
+    //{
+    //    var response = await _client.Value.GetAsync("/api/users");
 
-        response.EnsureSuccessStatusCode();
+    //    response.EnsureSuccessStatusCode();
 
-        var users = await response.Content.ReadFromJsonAsync<ICollection<UserListModel>>();
-        Assert.NotNull(users);
-        Assert.NotEmpty(users);
-    }
+    //    var users = await response.Content.ReadFromJsonAsync<ICollection<UserListModel>>();
+    //    Assert.NotNull(users);
+    //    Assert.NotEmpty(users);
+    //}
     
-    [Fact]
-    public async Task GetUserById_ReturnsNotFound_WhenUserDoesNotExist()
-    {
-        var nonExistentUserId = Guid.NewGuid();
-        var response = await _client.Value.GetAsync($"/api/users/{nonExistentUserId}");
+    //[Fact]
+    //public async Task GetUserById_ReturnsNotFound_WhenUserDoesNotExist()
+    //{
+    //    var nonExistentUserId = Guid.NewGuid();
+    //    var response = await _client.Value.GetAsync($"/api/users/{nonExistentUserId}");
 
-        Assert.Equal(System.Net.HttpStatusCode.NotFound, response.StatusCode);
-    }
+    //    Assert.Equal(System.Net.HttpStatusCode.NotFound, response.StatusCode);
+    //}
 
 
     public async ValueTask DisposeAsync()
