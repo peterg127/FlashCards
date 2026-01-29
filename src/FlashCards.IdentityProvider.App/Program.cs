@@ -2,6 +2,7 @@ using FlashCards.IdentityProvider.App;
 using FlashCards.IdentityProvider.App.Installers;
 using FlashCards.IdentityProvider.BL.Installers;
 using FlashCards.IdentityProvider.DAL;
+using FlashCards.IdentityProvider.DAL.Extensions;
 using FlashCards.IdentityProvider.DAL.Installers;
 using FlashCards.Common.Extensions;
 using FlashCards.IdentityProvider.App.Endpoints;
@@ -19,7 +20,10 @@ try
 {
     var builder = WebApplication.CreateBuilder(args);
 
-    builder.Services.AddInstaller<IdentityProviderDALInstaller>();
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+        ?? throw new ArgumentException("Missing ConnectionStrings:DefaultConnection");
+
+    builder.Services.AddInstaller<IdentityProviderDALInstaller>(connectionString);
     builder.Services.AddInstaller<IdentityProviderBLInstaller>();
     builder.Services.AddInstaller<IdentityProviderAppInstaller>();
 
@@ -32,11 +36,22 @@ try
 
     app.ConfigurePipeline();
 
-    // Apply IdentityProvider DB migrations BEFORE any RoleManager/UserManager usage
+    // Apply IdentityProvider DB migrations BEFORE role/user initialization
     using (var scope = app.Services.CreateScope())
     {
         var dbContext = scope.ServiceProvider.GetRequiredService<IdentityProviderDbContext>();
-        await dbContext.Database.MigrateAsync();
+        var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+
+        try
+        {
+            await dbContext.Database.MigrateAsync();
+            logger.LogInformation("IdentityProvider database migrations applied successfully.");
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "An error occurred while migrating the IdentityProvider database.");
+            throw;
+        }
     }
 
     await app.InitializeRolesAsync();
