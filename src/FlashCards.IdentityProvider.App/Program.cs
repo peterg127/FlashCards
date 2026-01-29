@@ -4,7 +4,6 @@ using FlashCards.IdentityProvider.BL.Installers;
 using FlashCards.IdentityProvider.DAL;
 using FlashCards.IdentityProvider.DAL.Extensions;
 using FlashCards.IdentityProvider.DAL.Installers;
-using FlashCards.Common.Extensions;
 using FlashCards.IdentityProvider.App.Endpoints;
 using FlashCards.IdentityProvider.App.Seeds;
 using Microsoft.EntityFrameworkCore;
@@ -23,9 +22,12 @@ try
     var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
         ?? throw new ArgumentException("Missing ConnectionStrings:DefaultConnection");
 
+    // DAL (like API: uses special AddInstaller overload with connectionString)
     builder.Services.AddInstaller<IdentityProviderDALInstaller>(connectionString);
-    builder.Services.AddInstaller<IdentityProviderBLInstaller>();
-    builder.Services.AddInstaller<IdentityProviderAppInstaller>();
+
+    // BL + App (simple installers with parameterless constructors)
+    new IdentityProviderBLInstaller().Install(builder.Services);
+    new IdentityProviderAppInstaller().Install(builder.Services);
 
     builder.Host.UseSerilog((ctx, lc) => lc
         .WriteTo.Console(outputTemplate: "[{Timestamp:HH:mm:ss} {Level}] {SourceContext}{NewLine}{Message:lj}{NewLine}{Exception}{NewLine}")
@@ -56,7 +58,7 @@ try
 
     await app.InitializeRolesAsync();
 
-    // Seed test users to the database
+    // Seed test users to the database (Azure runs in Production, so this won't run there)
     if (app.Environment.IsDevelopment())
     {
         await IdentityDbSeeder.SeedAsync(app.Services);

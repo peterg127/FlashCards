@@ -1,4 +1,5 @@
-﻿using Flashcards.IdentityProvider.App.Services;
+﻿using Duende.IdentityServer.Services;
+using Flashcards.IdentityProvider.App.Services;
 using FlashCards.IdentityProvider.App.Endpoints;
 using FlashCards.IdentityProvider.App.Services;
 using FlashCards.IdentityProvider.DAL.Entities;
@@ -13,8 +14,6 @@ namespace FlashCards.IdentityProvider.App
     {
         public static WebApplicationBuilder ConfigureLogging(this WebApplicationBuilder builder)
         {
-            // Set up logging to write regular entries to console, and diagnostics data to a file.
-            // See https://docs.duendesoftware.com/identityserver/diagnostics/data
             builder.Host.UseSerilog((ctx, lc) =>
             {
                 lc.WriteTo.Logger(consoleLogger =>
@@ -33,7 +32,7 @@ namespace FlashCards.IdentityProvider.App
                     {
                         fileLogger
                             .WriteTo.File("./diagnostics/diagnostic.log", rollingInterval: RollingInterval.Day,
-                                fileSizeLimitBytes: 1024 * 1024 * 10, // 10 MB
+                                fileSizeLimitBytes: 1024 * 1024 * 10,
                                 rollOnFileSizeLimit: true,
                                 outputTemplate: "[{Timestamp:HH:mm:ss} {Level}] {SourceContext}{NewLine}{Message:lj}{NewLine}{Exception}{NewLine}",
                                 formatProvider: CultureInfo.InvariantCulture)
@@ -49,9 +48,14 @@ namespace FlashCards.IdentityProvider.App
         {
             builder.Services.AddRazorPages();
 
+            // Global CORS: allow everything
+            builder.Services.AddCors();
+
+            // Duende CORS: allow everything (affects discovery, token, authorize, etc.)
+            builder.Services.AddSingleton<ICorsPolicyService, AllowAllCorsPolicyService>();
+
             builder.Services.AddIdentityServer(options =>
                 {
-                    // https://docs.duendesoftware.com/identityserver/v6/fundamentals/resources/api_scopes#authorization-based-on-scopes
                     options.EmitStaticAudienceClaim = true;
                 })
                 .AddInMemoryIdentityResources(Config.IdentityResources)
@@ -59,9 +63,7 @@ namespace FlashCards.IdentityProvider.App
                 .AddInMemoryApiScopes(Config.ApiScopes)
                 .AddInMemoryClients(Config.Clients)
                 .AddResourceOwnerValidator<ResourceOwnerPasswordValidator>()
-                .AddProfileService<LocalAppUserProfileService>()
-                //.AddTestUsers(TestUsers.Users)
-                ;
+                .AddProfileService<LocalAppUserProfileService>();
 
             return builder.Build();
         }
@@ -69,29 +71,25 @@ namespace FlashCards.IdentityProvider.App
         public static WebApplication ConfigurePipeline(this WebApplication app)
         {
             app.UseSerilogRequestLogging();
-            app.UseCors(policy =>
-            {
-                policy.AllowAnyHeader();
-                policy.AllowAnyMethod();
-                policy.AllowAnyOrigin();
-            });
+
+            // Allow everything, including preflight
+            app.UseCors(policy => policy
+                .AllowAnyOrigin()
+                .AllowAnyHeader()
+                .AllowAnyMethod());
 
             if (app.Environment.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
             }
 
-            
-            // uncomment if you want to add a UI
             app.UseStaticFiles();
             app.UseRouting();
 
             app.UseIdentityServer();
 
-            // uncomment if you want to add a UI
             app.UseAuthorization();
             app.MapRazorPages().RequireAuthorization();
-            //app.UseUserEndpoints();
 
             return app;
         }
@@ -102,7 +100,6 @@ namespace FlashCards.IdentityProvider.App
             {
                 var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<AppRoleEntity>>();
 
-                // Create default roles if they don't exist
                 string[] roleNames = { "admin", "user" };
                 foreach (var roleName in roleNames)
                 {
