@@ -1,10 +1,11 @@
-﻿using FlashCards.IdentityProvider.App.Services;
+﻿using Flashcards.IdentityProvider.App.Services;
+using FlashCards.IdentityProvider.App.Endpoints;
+using FlashCards.IdentityProvider.App.Services;
+using FlashCards.IdentityProvider.DAL.Entities;
+using Microsoft.AspNetCore.Identity;
 using Serilog;
 using Serilog.Filters;
 using System.Globalization;
-using Flashcards.IdentityProvider.App.Services;
-using FlashCards.IdentityProvider.DAL.Entities;
-using Microsoft.AspNetCore.Identity;
 
 namespace FlashCards.IdentityProvider.App
 {
@@ -46,34 +47,21 @@ namespace FlashCards.IdentityProvider.App
 
         public static WebApplication ConfigureServices(this WebApplicationBuilder builder)
         {
-            builder.Services.AddCors(options =>
-            {
-                options.AddPolicy("BrowserClients", policy =>
-                {
-                    policy
-                        .WithOrigins(
-                            "https://localhost:7048",  // Development Blazor WebAssembly app
-                            "https://app-iw5-2025-team-247112-web-g4era9cebhcqadad.swedencentral-01.azurewebsites.net"  // Production frontend
-                        )
-                        .AllowAnyHeader()
-                        .AllowAnyMethod()
-                        .AllowCredentials()
-                        .SetIsOriginAllowedToAllowWildcardSubdomains();
-                });
-            });
-
-
-            // uncomment if you want to add a UI
             builder.Services.AddRazorPages();
 
-            builder.Services.AddIdentityServer()
+            builder.Services.AddIdentityServer(options =>
+                {
+                    // https://docs.duendesoftware.com/identityserver/v6/fundamentals/resources/api_scopes#authorization-based-on-scopes
+                    options.EmitStaticAudienceClaim = true;
+                })
                 .AddInMemoryIdentityResources(Config.IdentityResources)
-                .AddInMemoryApiResources(Config.ApiResources)  // ✅ ADD THIS LINE
+                .AddInMemoryApiResources(Config.ApiResources)
                 .AddInMemoryApiScopes(Config.ApiScopes)
                 .AddInMemoryClients(Config.Clients)
                 .AddResourceOwnerValidator<ResourceOwnerPasswordValidator>()
                 .AddProfileService<LocalAppUserProfileService>()
-                .AddLicenseSummary();
+                //.AddTestUsers(TestUsers.Users)
+                ;
 
             return builder.Build();
         }
@@ -103,6 +91,7 @@ namespace FlashCards.IdentityProvider.App
             // uncomment if you want to add a UI
             app.UseAuthorization();
             app.MapRazorPages().RequireAuthorization();
+            app.UseUserEndpoints();
 
             return app;
         }

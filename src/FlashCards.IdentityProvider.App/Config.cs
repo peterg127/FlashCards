@@ -73,7 +73,6 @@ namespace FlashCards.IdentityProvider.App
                     ClientName = "FlashCards Web Client",
                     ClientId = "flashcardsweb",
                     AllowedGrantTypes = GrantTypes.Code,
-                    RequirePkce = true,
                     RequireClientSecret = false,
                     AllowAccessTokensViaBrowser = true,
                     RedirectUris =
@@ -86,11 +85,11 @@ namespace FlashCards.IdentityProvider.App
                         //"https://localhost:7048/authentication/logout-callback",
                         "https://app-iw5-2025-team-247112-web-g4era9cebhcqadad.swedencentral-01.azurewebsites.net/authentication/logout-callback"
                     },
-                    AllowedCorsOrigins =
-                    {
-                        //"https://localhost:7048",
-                        "https://app-iw5-2025-team-247112-web-g4era9cebhcqadad.swedencentral-01.azurewebsites.net"
-                    },
+                    //AllowedCorsOrigins =
+                    //{
+                    //    //"https://localhost:7048",
+                    //    "https://app-iw5-2025-team-247112-web-g4era9cebhcqadad.swedencentral-01.azurewebsites.net"
+                    //},
                     AllowedScopes =
                     {
                         IdentityServerConstants.StandardScopes.OpenId,
@@ -102,17 +101,7 @@ namespace FlashCards.IdentityProvider.App
                 },
 
                 // For Backend-to-Backend Communication
-                new Client
-                {
-                    ClientName = "FlashCards Backend Client",
-                    ClientId = "flashcardsbackend",
-                    AllowedGrantTypes = GrantTypes.ClientCredentials,
-                    ClientSecrets =
-                    {
-                        new Secret("backend-secret".Sha256())
-                    },
-                    AllowedScopes = { "flashcardsapi" }
-                }
+                
             };
     }
 }
