@@ -11,6 +11,7 @@ var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
 builder.RootComponents.Add<HeadOutlet>("head::after");
 
+builder.Configuration.AddJsonFile("appsettings.json");
 var apiBaseUrl = builder.Configuration.GetValue<string>("ApiBaseUrl");
 var identityOptions = builder.Configuration.GetSection(nameof(IdentityOptions)).Get<IdentityOptions>();
 if (identityOptions is null)
@@ -22,17 +23,22 @@ builder.Services.Configure<IdentityOptions>(builder.Configuration.GetSection(nam
 builder.Services.AddOidcAuthentication(options =>
 {
     builder.Configuration.Bind(nameof(IdentityOptions), options.ProviderOptions);
+
+    // Map the 'role' claim from JWT to ClaimTypes.Role for authorization
     options.UserOptions.RoleClaim = "role";
-    options.ProviderOptions.Authority = "https://localhost:5001";
 });
 
+// Add cascading authentication state for AuthorizeView components
 builder.Services.AddCascadingAuthenticationState();
 
+// named client that automatically attaches access token
 builder.Services.AddHttpClient("API", client => client.BaseAddress = new Uri(apiBaseUrl))
     .AddHttpMessageHandler<BaseAddressAuthorizationMessageHandler>();
 
+// default HttpClient uses authorized API client
 builder.Services.AddScoped(sp => sp.GetRequiredService<IHttpClientFactory>().CreateClient("API"));
 
+// register BL services (installer will resolve IHttpClientFactory)
 builder.Services.AddInstaller<WebBLInstaller>(identityOptions, apiBaseUrl);
 
 await builder.Build().RunAsync();
