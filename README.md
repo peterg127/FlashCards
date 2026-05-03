@@ -1,20 +1,29 @@
-# Introduction 
-TODO: Give a short introduction of your project. Let this section explain the objectives or the motivation behind this project. 
+# Flash Cards Web Application
 
-# Getting Started
-TODO: Guide users through getting your code up and running on their own system. In this section you can talk about:
-1.	Installation process
-2.	Software dependencies
-3.	Latest releases
-4.	API references
+## Overview
+This project is a web application for creating and managing flash cards for learning purposes (inspired by tools like Quizlet).  
+It is developed as part of a university course project.
 
-# Build and Test
-TODO: Describe and show how to build your code and run the tests. 
+## Features
+- Create, edit, delete flash cards
+- Organize cards into collections
+- View lists and detail pages for all entities
+- Search, filter, sort, and paginate data
+- Track user progress and statistics
 
-# Contribute
-TODO: Explain how other users and developers can contribute to make your code better. 
+## Architecture
+- Backend: ASP.NET Web API  
+- Frontend: Blazor WebAssembly  
+- Layered architecture 
+- REST API with OpenAPI (Swagger)
+- Authentication: Duende IdentityServer  
 
-If you want to learn more about creating good readme files then refer the following [guidelines](https://docs.microsoft.com/en-us/azure/devops/repos/git/create-a-readme?view=azure-devops). You can also seek inspiration from the below readme files:
-- [ASP.NET Core](https://github.com/aspnet/Home)
-- [Visual Studio Code](https://github.com/Microsoft/vscode)
-- [Chakra Core](https://github.com/Microsoft/ChakraCore)
+## Running the Project
+1. Clone the repository  
+2. Run the API project  
+3. Open Swagger UI for API testing  
+4. Run the Blazor frontend  
+
+
+## Authors
+Team project (3 members)
